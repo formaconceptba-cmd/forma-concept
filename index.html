@@ -15,7 +15,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:wght@400&family=Inter+Tight:wght@300;400;500&family=Outfit:wght@500&family=Archivo:wght@400&family=Space+Grotesk:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:wght@400&family=Inter+Tight:wght@300;400;500&family=Outfit:wght@400;500&family=Archivo:wght@400&family=Space+Grotesk:wght@400;500&display=swap">
 <style>
 :root{--bg:#F7F7F5;--box:#ECECEA;--ink:#141414;--soft:#77756F;--line:#DDDBD6;--f:"Helvetica Neue",Helvetica,"Inter Tight",Arial,sans-serif;--g:20px;--ease:cubic-bezier(.7,0,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -656,7 +656,9 @@ body.fopen{overflow:hidden}
 .pz::after{content:"";position:absolute;left:-3%;bottom:-.38em;width:106%;height:.5em;min-height:6px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7.5C40 5 82 8.6 122 6S176 5.2 198 4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M5 8.8C52 6.8 98 9.2 142 7.2S184 6.4 195 6' fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' opacity='.45'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7.5C40 5 82 8.6 122 6S176 5.2 198 4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M5 8.8C52 6.8 98 9.2 142 7.2S184 6.4 195 6' fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' opacity='.45'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;clip-path:inset(0 100% 0 0);transition:clip-path .5s cubic-bezier(.65,.05,.36,1);pointer-events:none}
 .pz:hover::after{clip-path:inset(0 0 0 0)}
 /* la primera imagen ocupa toda la pantalla (también en el celular) */
-.hero-cd{height:100vh!important;height:100lvh!important}
+.hero-cd{height:100vh!important;height:100lvh!important;border-bottom:0!important}
+/* logo un poco más fino en la compu */
+@media(min-width:721px){.mark .fcl b{font-weight:400!important}}
 /* categorías: flecha más marcada en la compu */
 @media(min-width:721px){.cs .ar{width:30px;height:86px;background:#fff;color:#8c8a83;box-shadow:0 2px 14px rgba(0,0,0,.12)}.cs .ar svg{stroke-width:2.2}}
 /* puntitos de Destacados más grandes */
