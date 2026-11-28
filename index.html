@@ -655,8 +655,6 @@ body.fopen{overflow:hidden}
 .pzr{position:relative}
 .pz::after{content:"";position:absolute;left:-3%;bottom:-.38em;width:106%;height:.5em;min-height:6px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7.5C40 5 82 8.6 122 6S176 5.2 198 4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M5 8.8C52 6.8 98 9.2 142 7.2S184 6.4 195 6' fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' opacity='.45'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7.5C40 5 82 8.6 122 6S176 5.2 198 4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M5 8.8C52 6.8 98 9.2 142 7.2S184 6.4 195 6' fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' opacity='.45'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;clip-path:inset(0 100% 0 0);transition:clip-path .5s cubic-bezier(.65,.05,.36,1);pointer-events:none}
 .pz:hover::after{clip-path:inset(0 0 0 0)}
-/* FRM Studio y Profesionales en negrita */
-header nav.r a[data-r=frm],header nav.r a[data-r=proyectos]{font-weight:700!important}
 /* la primera imagen ocupa toda la pantalla (también en el celular) */
 .hero-cd{height:100vh!important;height:100lvh!important}
 /* categorías: flecha más marcada en la compu */
@@ -753,7 +751,7 @@ let SF={},SP={};
 /* editor visual de fotos: el panel abre la tienda con ?editar=1 adentro de un recuadro y cada foto editable muestra "Cambiar foto" */
 const EDIT=/[?&]editar=1/.test(location.search)&&window.parent!==window;let FXU={};
 const FX=(k,d)=>{const v=SF[k]||d;if(EDIT)try{FXU[src(v)]=k}catch(e){}return v};
-const FDEF={inicio_portada:'ctx_pause',inicio_fresno:'fresno-comedor',banda_probalo:'hv_varilla',inicio_acero:'hv_acanalada60',banda_nacional:'nac_1',frm_portada:'std_hero',nacional_1:'nac_1',nacional_2:'nac_2',nacional_3:'nac_3',profesionales_1:'prj_obra-fachada',profesionales_2:'std_14',embalaje:'pack',estudio_1:'std_06',estudio_2:'std_02',estudio_3:'std_11',estudio_4:'std_05',estudio_5:'prj_cocina-acero',estudio_6:'std_hero','cat_Sillas':'MC-282','cat_Sillones':'C537','cat_Mesas':'1021T1.35','cat_Mesas bajas':'102E1.0','cat_Bancos':'WS-035'};
+const FDEF={inicio_portada:'ctx_pause',inicio_laca:'ln_laca',banda_probalo:'hv_varilla',inicio_acero:'hv_acanalada60',banda_nacional:'nac_1',frm_portada:'std_hero',nacional_1:'nac_1',nacional_2:'nac_2',nacional_3:'nac_3',profesionales_1:'prj_obra-fachada',profesionales_2:'std_14',embalaje:'pack',estudio_1:'std_06',estudio_2:'std_02',estudio_3:'std_11',estudio_4:'std_05',estudio_5:'prj_cocina-acero',estudio_6:'std_hero','cat_Sillas':'MC-282','cat_Sillones':'C537','cat_Mesas':'1021T1.35','cat_Mesas bajas':'102E1.0','cat_Bancos':'WS-035'};
 /* encuadre elegido en el panel: se aplica a la foto donde aparezca */
 function applyPos(){const ks=Object.keys(SP);if(!ks.length)return;const imgs=[...document.querySelectorAll('img')];ks.forEach(k=>{const u=src(FX(k,FDEF[k]||''));imgs.forEach(i=>{if(i.getAttribute('src')===u)i.style.objectPosition=SP[k]})})}
 async function sfLoad(){try{const r=await fetch(SB_URL+'/rest/v1/sitio_fotos?select=clave,url,pos',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});if(!r.ok)return;const d=await r.json();SF=Object.fromEntries(d.filter(x=>x.url).map(x=>[x.clave,x.url]));SP=Object.fromEntries(d.filter(x=>x.pos).map(x=>[x.clave,x.pos]));if(d.length&&!animating)render()}catch(e){}}
@@ -1600,7 +1598,7 @@ document.addEventListener('change',e=>{if(!e.target.matches||!e.target.matches('
 function hpromoPos(){const h=document.getElementById('hpromo'),b=document.querySelector('header a[data-r="Bancos"]');if(!h)return;if(b&&b.offsetParent&&innerWidth>720){h.style.setProperty('--hpx',b.getBoundingClientRect().left+'px')}else h.style.removeProperty('--hpx')}
 addEventListener('resize',hpromoPos);
 /* ---- editor visual de fotos (sólo dentro del panel) ---- */
-const EDLBL={inicio_portada:'Portada',inicio_acero:'Colección Acero',inicio_fresno:'Colección Fresno',frm_portada:'Portada de FRM Studio',nacional_1:'Foto grande',nacional_2:'Foto 2',nacional_3:'Foto 3',profesionales_1:'Foto principal',profesionales_2:'Proyecto a medida',embalaje:'Embalaje'};
+const EDLBL={inicio_portada:'Portada',inicio_acero:'Colección Acero',inicio_laca:'Laqueados',frm_portada:'Portada de FRM Studio',nacional_1:'Foto grande',nacional_2:'Foto 2',nacional_3:'Foto 3',profesionales_1:'Foto principal',profesionales_2:'Proyecto a medida',embalaje:'Embalaje'};
 const edLbl=k=>EDLBL[k]||(k.startsWith('cat_')?'Categoría '+k.slice(4):k.startsWith('estudio_')?'FRM Studio · foto '+k.slice(8):k);
 function edMark(){if(!EDIT)return;document.querySelectorAll('.ed-b').forEach(b=>b.remove());document.querySelectorAll('.ed-on').forEach(i=>i.classList.remove('ed-on'));
   document.querySelectorAll('#app img').forEach(im=>{const k=FXU[im.getAttribute('src')];if(!k)return;const r=im.getBoundingClientRect(),cs=getComputedStyle(im);
