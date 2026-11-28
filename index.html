@@ -15,7 +15,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:wght@400&family=Inter+Tight:wght@300;400;500&family=Outfit:wght@400;500&family=Archivo:wght@400&family=Space+Grotesk:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:wght@400&family=Inter+Tight:wght@300;400;500&family=Outfit:wght@500&family=Archivo:wght@400&family=Space+Grotesk:wght@400;500&display=swap">
 <style>
 :root{--bg:#F7F7F5;--box:#ECECEA;--ink:#141414;--soft:#77756F;--line:#DDDBD6;--f:"Helvetica Neue",Helvetica,"Inter Tight",Arial,sans-serif;--g:20px;--ease:cubic-bezier(.7,0,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -657,20 +657,23 @@ body.fopen{overflow:hidden}
 .pz:hover::after{clip-path:inset(0 0 0 0)}
 /* la primera imagen ocupa toda la pantalla (también en el celular) */
 .hero-cd{height:100vh!important;height:100lvh!important;border-bottom:0!important}
-/* logo un poco más fino en la compu */
-@media(min-width:721px){.mark .fcl b{font-weight:400!important}}
 /* categorías: flecha más marcada en la compu */
-@media(min-width:721px){.cs .ar{width:30px;height:86px;background:#fff;color:#8c8a83;box-shadow:0 2px 14px rgba(0,0,0,.12)}.cs .ar svg{stroke-width:2.2}}
+@media(min-width:721px){.cs .tr{padding:0 14px;scroll-padding:0 14px}.cs a{flex:0 0 calc(43% - 7px)!important;aspect-ratio:1.35!important}.cs .ar svg{stroke-width:2}}
 /* puntitos de Destacados más grandes */
-.fpg-d{gap:16px}.fpg-d button{width:14px;height:14px}
+.fpg-d{gap:16px;padding:33px 0 35px}.fpg-d button{width:14px;height:14px}
+/* destacados: aire entre una tanda y la siguiente al pasar */
+.fpg-t{gap:28px}
 /* bloques imagen + texto (como Vical): sólo compu */
 .vk{background:#fff}.vk-r{display:grid;grid-template-columns:1fr 1fr;align-items:center}
-.vk-m{display:block;aspect-ratio:1/1;overflow:hidden;position:relative;max-height:100vh;width:100%}.vk-m img{width:100%;height:100%;object-fit:cover;animation:vkz 24s ease-in-out infinite alternate;transform-origin:50% 60%}
-@keyframes vkz{from{transform:scale(1)}to{transform:scale(1.15)}}
+.vk-m{display:block;overflow:hidden;position:relative;height:100vh;width:100%}.vk-m img{width:100%;height:100%;object-fit:cover;animation:vkz 28s ease-in-out infinite;will-change:transform}
+@keyframes vkz{0%{transform:scale(1) translate(0,0)}30%,42%{transform:scale(1.2) translate(var(--x1,4%),var(--y1,-3%))}78%,86%{transform:scale(1.35) translate(var(--x2,-8%),var(--y2,6%))}100%{transform:scale(1) translate(0,0)}}
+.vk-m.lq img{--x1:-6%;--y1:4%;--x2:9%;--y2:-4%}
 .vk-t{padding:0 12%}
 body .vk-t h2{font-family:"Playfair Display",Georgia,serif!important;font-size:42px!important;line-height:1.12!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;white-space:pre-line;margin:0 0 30px;color:#000}
 body .vk-t p{font-family:"Inter Tight",sans-serif!important;font-size:15px!important;line-height:27px!important;font-weight:300!important;letter-spacing:.3px!important;text-transform:none!important;max-width:500px;margin:0 0 34px;color:#000}
-body .vk-b,body .vk-b span{font-size:12px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#000}body .vk-b{border-bottom:1px solid #000;padding-bottom:3px;display:inline-block}
+body .vk-b,body .vk-b span{font-size:12px!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:#000}body .vk-b{display:inline-block;padding-bottom:3px}
+/* botones con recuadro: al pasar, fondo negro y letra blanca en negrita */
+.ob{transition:background .25s,color .25s,border-color .25s}.ob:hover,a:hover>.ob.hero-btn{background:#000!important;color:#fff!important;border-color:#000!important;font-weight:700!important}
 @media(prefers-reduced-motion:reduce){.vk-m img{animation:none}}
 /* productos nacionales: título más grande arriba del carrusel, provincias más chicas */
 body .nac-big{display:flex;justify-content:center;align-items:baseline;gap:18px;padding:80px var(--g) 0;margin:0;font-weight:400}
@@ -753,7 +756,7 @@ let SF={},SP={};
 /* editor visual de fotos: el panel abre la tienda con ?editar=1 adentro de un recuadro y cada foto editable muestra "Cambiar foto" */
 const EDIT=/[?&]editar=1/.test(location.search)&&window.parent!==window;let FXU={};
 const FX=(k,d)=>{const v=SF[k]||d;if(EDIT)try{FXU[src(v)]=k}catch(e){}return v};
-const FDEF={inicio_portada:'ctx_pause',inicio_laca:'ln_laca',banda_probalo:'hv_varilla',inicio_acero:'hv_acanalada60',banda_nacional:'nac_1',frm_portada:'std_hero',nacional_1:'nac_1',nacional_2:'nac_2',nacional_3:'nac_3',profesionales_1:'prj_obra-fachada',profesionales_2:'std_14',embalaje:'pack',estudio_1:'std_06',estudio_2:'std_02',estudio_3:'std_11',estudio_4:'std_05',estudio_5:'prj_cocina-acero',estudio_6:'std_hero','cat_Sillas':'MC-282','cat_Sillones':'C537','cat_Mesas':'1021T1.35','cat_Mesas bajas':'102E1.0','cat_Bancos':'WS-035'};
+const FDEF={inicio_portada:'ctx_pause',inicio_laca:'laca_ambiente',banda_probalo:'hv_varilla',inicio_acero:'hv_acanalada60',banda_nacional:'nac_1',frm_portada:'std_hero',nacional_1:'nac_1',nacional_2:'nac_2',nacional_3:'nac_3',profesionales_1:'prj_obra-fachada',profesionales_2:'std_14',embalaje:'pack',estudio_1:'std_06',estudio_2:'std_02',estudio_3:'std_11',estudio_4:'std_05',estudio_5:'prj_cocina-acero',estudio_6:'std_hero','cat_Sillas':'MC-282','cat_Sillones':'C537','cat_Mesas':'1021T1.35','cat_Mesas bajas':'102E1.0','cat_Bancos':'WS-035'};
 /* encuadre elegido en el panel: se aplica a la foto donde aparezca */
 function applyPos(){const ks=Object.keys(SP);if(!ks.length)return;const imgs=[...document.querySelectorAll('img')];ks.forEach(k=>{const u=src(FX(k,FDEF[k]||''));imgs.forEach(i=>{if(i.getAttribute('src')===u)i.style.objectPosition=SP[k]})})}
 async function sfLoad(){try{const r=await fetch(SB_URL+'/rest/v1/sitio_fotos?select=clave,url,pos',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});if(!r.ok)return;const d=await r.json();SF=Object.fromEntries(d.filter(x=>x.url).map(x=>[x.clave,x.url]));SP=Object.fromEntries(d.filter(x=>x.pos).map(x=>[x.clave,x.pos]));if(d.length&&!animating)render()}catch(e){}}
@@ -938,7 +941,7 @@ function viewHome(){
   ${full(FX('inicio_acero','hv_acanalada60'),'Colección Acero','','Ver Acero','#tienda/Acero','acero solo-m','acero')}
   <section class="vk solo-d">
    <div class="vk-r"><a class="vk-m" href="#tienda/Acero"><img src="${src(FX('inicio_acero','hv_acanalada60'))}" alt="Colección Acero" loading="lazy"></a><div class="vk-t">${tx('vac_t','Colección Acero,\nestructura que se nota','h2')}${tx('vac_p','Acero con terminación acanalada y madera maciza. Piezas firmes y livianas a la vista, pensadas para durar y para convivir con espacios contemporáneos.','p')}<a class="vk-b" href="#tienda/Acero">${tx('vac_b','Descubrir')}</a></div></div>
-   <div class="vk-r"><div class="vk-t">${tx('vlq_t','Laqueados,\ncolor con terminación perfecta','h2')}${tx('vlq_p','Superficies laqueadas, lisas al tacto y fáciles de limpiar. Mesas y piezas que suman color y brillo sin perder sobriedad.','p')}<a class="vk-b" href="#tienda/Laca">${tx('vlq_b','Descubrir')}</a></div><a class="vk-m" href="#tienda/Laca"><img src="${src(FX('inicio_laca','ln_laca'))}" alt="Laqueados" loading="lazy"></a></div>
+   <div class="vk-r"><div class="vk-t">${tx('vlq_t','Laqueados,\ncolor con terminación perfecta','h2')}${tx('vlq_p','Superficies laqueadas, lisas al tacto y fáciles de limpiar. Mesas y piezas que suman color y brillo sin perder sobriedad.','p')}<a class="vk-b" href="#tienda/Laca">${tx('vlq_b','Descubrir')}</a></div><a class="vk-m lq" href="#tienda/Laca"><img src="${src(FX('inicio_laca','laca_ambiente'))}" alt="Laqueados" loading="lazy"></a></div>
   </section>
   ${P.some(p=>p.fam==='Nacional'&&p.img)?`<h3 class="nac-big">${tx('nac_t','Productos nacionales')}<a href="#nacional">${tx('nac_v','Ver todos')}</a></h3>`:''}
   ${(window.PROV||[]).length?`<section class="sil sil-prov on" aria-hidden="true"><div class="sil-t" data-dur="45000"><div class="sil-s">${PROV.map(p=>{const R=p[3].split(/(?=M)/),mal=p[0]==='Tierra del Fuego'?R.filter(r=>+r.slice(1).split(' ')[0]>=60):[],resto=R.filter(r=>!mal.includes(r));return `<svg viewBox="-2 -2 ${p[1]+4} ${p[2]+4}"><path d="${resto.join('')}"/>${mal.length?`<defs><linearGradient id="arg" x1="0" y1="0" x2="0" y2="1"><stop offset=".33" stop-color="#74ACDF"/><stop offset=".33" stop-color="#fff"/><stop offset=".67" stop-color="#fff"/><stop offset=".67" stop-color="#74ACDF"/></linearGradient></defs><path class="malv" d="${mal.join('')}"/>`:''}</svg>`}).join('')}</div></div></section>`:''}
@@ -1264,8 +1267,10 @@ function pdpPics(p){const G=galeria(p,col),dr=p.d.every(x=>x>0);
    ${G.length+(dr?1:0)>1?`<div class="psw-d">${[...G,...(dr?[0]:[])].map((u,i)=>`<button data-psw="${i}" class="${i?'':'on'}" aria-label="Foto ${i+1}"></button>`).join('')}</div>`:''}</div>`}
 /* galería del celular: se pasa con el dedo y los puntitos marcan la foto */
 /* destacados de a 4: los puntitos siguen a la página que se ve */
-document.addEventListener('scroll',e=>{const t=e.target;if(!t.matches||!t.matches('[data-pg]'))return;const i=Math.round(t.scrollLeft/t.clientWidth);t.parentElement.querySelectorAll('[data-fpg]').forEach((b,j)=>b.classList.toggle('on',j===i))},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-fpg]');if(!b)return;const t=b.closest('.fpg').querySelector('[data-pg]');t.scrollTo({left:t.clientWidth*+b.dataset.fpg,behavior:'smooth'})});
+document.addEventListener('scroll',e=>{const t=e.target;if(!t.matches||!t.matches('[data-pg]'))return;const i=Math.round(t.scrollLeft/(t.clientWidth+(parseFloat(getComputedStyle(t).columnGap)||0)));t.parentElement.querySelectorAll('[data-fpg]').forEach((b,j)=>b.classList.toggle('on',j===i))},true);
+const fpgIr=b=>{const t=b.closest('.fpg').querySelector('[data-pg]');clearTimeout(t._sn);t.style.scrollSnapType='none';t.scrollTo({left:(t.clientWidth+(parseFloat(getComputedStyle(t).columnGap)||0))*+b.dataset.fpg,behavior:'smooth'});t._sn=setTimeout(()=>t.style.scrollSnapType='',900)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fpg]');if(b)fpgIr(b)});
+document.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('[data-fpg]');if(b&&!b.classList.contains('on'))fpgIr(b)});
 document.addEventListener('scroll',e=>{const t=e.target;if(!t.id||t.id!=='pswt')return;const i=Math.round(t.scrollLeft/t.clientWidth);t.parentElement.querySelectorAll('[data-psw]').forEach((b,j)=>b.classList.toggle('on',j===i))},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-psw]');if(!b)return;const t=$('#pswt');t.scrollTo({left:t.clientWidth*+b.dataset.psw,behavior:'smooth'})});
 function viewProduct(p){
@@ -1585,9 +1590,9 @@ function silRun(t){t.dataset.ok=1;const DUR=+t.dataset.dur||15000;
   let x=-1,last=0,hold=0,set=-1,drag=null;const now=()=>performance.now();
   const stop=()=>{hold=Infinity},go=()=>{hold=now()+1400};
   t.addEventListener('touchstart',stop,{passive:true});t.addEventListener('touchend',go,{passive:true});t.addEventListener('wheel',go,{passive:true});
-  t.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;drag={x:e.clientX,s:t.scrollLeft};stop();t.classList.add('dr');t.setPointerCapture(e.pointerId)});
-  t.addEventListener('pointermove',e=>{if(drag){const W=s.offsetWidth;let v=drag.s-(e.clientX-drag.x);if(v<W*.5){v+=W;drag.s+=W}if(v>=W*1.5){v-=W;drag.s-=W}t.scrollLeft=v}});
-  const up=()=>{if(drag){drag=null;t.classList.remove('dr');go()}};t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);
+  let pend=null;t.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;pend={x:e.clientX,s:t.scrollLeft,id:e.pointerId}});
+  t.addEventListener('pointermove',e=>{if(pend&&!drag&&Math.abs(e.clientX-pend.x)>5){drag={x:pend.x,s:pend.s};stop();t.classList.add('dr');try{t.setPointerCapture(pend.id)}catch(_){}}if(drag){const W=s.offsetWidth;let v=drag.s-(e.clientX-drag.x);if(v<W*.5){v+=W;drag.s+=W}if(v>=W*1.5){v-=W;drag.s-=W}t.scrollLeft=v}});
+  const up=()=>{pend=null;if(drag){drag=null;t.classList.remove('dr');go()}};t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);
   const loop=ts=>{if(!t.isConnected)return;const dt=last?Math.min(120,ts-last):16;last=ts;const W=s.offsetWidth;
     if(set>=0&&Math.abs(t.scrollLeft-set)>2&&!drag)go();
     if(!REDUCED&&!drag&&ts>hold&&t.closest('.sil').classList.contains('on'))x+=W/DUR*dt;else x=t.scrollLeft;
