@@ -5,6 +5,7 @@ const IC={
  inicio:'<path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  alertas:'<path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17v.5"/>',
  stats:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ gastos:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
  ventas:'<path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
  prods:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
  clientes:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -16,24 +17,24 @@ const IC={
  config:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'};
 /* menú: [clave, etiqueta, [[pantalla, etiqueta], ...]] — mismas pantallas de siempre, ordenadas como Tiendanube */
 const MENU=[
- ['§ver','Para ver',[]],
+ ['§ver','Para analizar',[]],
  ['inicio','Inicio',[['inicio','Inicio']]],
  ['alertas','Alertas / pendientes',[['alertas','Alertas / pendientes']]],
  ['ventas','Ventas',[['pedidos','Lista de ventas'],['carritos','Carritos abandonados'],['ppedidos','Ventas a profesionales'],['facturas','Facturas'],['canales','Comparar canales']]],
  ['clientes','Clientes',[['clientes','Lista de clientes'],['pcuentas','Profesionales'],['pro','Mayoristas']]],
  ['stats','Estado de resultados',[['resultados','Estado de resultados']]],
+ ['gastos','Gastos e impuestos',[['gastos','Gastos e impuestos']]],
  ['§cargar','Para cargar, en este orden',[]],
- ['imp','1. Importación',[['maestro','Maestro de productos'],['maestro|nuevo','Nuevo producto'],['maestro|importar','Importar cotización (RFQ)'],['eco','Contenedores (proforma y precios)']]],
+ ['imp','1. Importación',[['maestro','Maestro de productos'],['eco','Contenedores']]],
  ['prods','2. Productos',[['productos','Lista de productos'],['paleta','Colores'],['nacionales','Productos nacionales'],['stock','Inventario y reposición']]],
  ['desc','3. Precios y promociones',[['promos','Promociones y códigos'],['rent','Reglas de precio y medios de pago'],['pprecios','Precios profesionales']]],
  ['online','4. Editar tienda',[['fotos','Fotos de la página'],['textos','Textos de la página'],['cartel','Cartel de arriba'],['portada','Cuenta regresiva (portada)'],['frm','FRM Studio'],['envios','Envíos y retiro']]],
  ['mkt','5. Anuncios',[['campanias','Campañas y gasto']]],
- ['mails','6. Mails',[['mailpromo','Mail a toda la lista'],['mails','Mails automáticos'],['subs','Suscriptores']]],
- ['gastos','7. Gastos',[['gastos','Gastos y depósito']]]];
+ ['mails','6. Mails',[['mailpromo','Mail a toda la lista'],['mails','Mails automáticos'],['subs','Suscriptores']]]];
 const PIE=['config','Configuración',[['ecopar','Costos y parámetros'],['backup','Copia de seguridad'],['guia','Cómo funciona todo']]];
 /* cualquier pantalla que exista y no esté en el menú, se suma para no perder nada */
 const todas=new Set([...MENU,PIE].flatMap(g=>g[2].map(s=>s[0])));
-const extra=GRUPOS.flatMap(g=>g[2]).filter(s=>!todas.has(s[0]));
+const extra=GRUPOS.flatMap(g=>g[2]).filter(s=>!todas.has(s[0])&&s[0]!=='compras');
 if(extra.length)MENU.push(['otros','Otros',extra]);
 GRUPOS.length=0;GRUPOS.push(...MENU,PIE);
 /* grupos desplegados: quedan como los dejaste (también al recargar). El de la pantalla actual arranca abierto salvo que lo cierres. */

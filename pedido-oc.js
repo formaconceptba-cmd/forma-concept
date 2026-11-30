@@ -16,6 +16,11 @@ button.mal{padding:0;border:0;background:none;cursor:pointer}button.mal .tag{cur
 .elg td{vertical-align:middle}.elg img{width:44px;height:44px;object-fit:cover;border-radius:6px;background:#eee}.elg tr.on{background:#f4f8ff}
 .pof label{display:block;font-size:12px;color:#77756f;margin:10px 0 3px}.pof textarea{width:100%;min-height:86px;font:13px/1.45 var(--f,system-ui)}.pof input{width:100%}
 .pof .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.pof .g2{grid-template-columns:1fr}}
+.epasos{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0 0 10px}@media(max-width:1000px){.epasos{grid-template-columns:repeat(3,1fr)}}@media(max-width:520px){.epasos{grid-template-columns:1fr 1fr}}
+.epasos button{border:1px solid #e4e3df;background:#fff;border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;font:13px var(--f,system-ui);color:inherit;display:grid;gap:2px}.epasos button:hover{border-color:#141414}.epasos button span{font-size:11.5px;color:#8a8f94}.epasos button.on{background:#141414;color:#fff;border-color:#141414}.epasos button.on span{color:#cfcfcf}
+.esub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.esub button{border:0;background:#ecebe6;border-radius:20px;padding:6px 13px;font:12.5px var(--f,system-ui);cursor:pointer;color:inherit}.esub button.on{background:#2f6fdf;color:#fff}
+.mtop>div{width:300px}.mtop>div button small{font-weight:400}
+.aloff{opacity:.55}.aloff b::after{content:' · silenciada';font-weight:400;font-size:12px}
 .pasos{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.pasos span{font-size:12.5px;padding:5px 10px;border-radius:20px;background:#f3f2ee;color:#5d5d5a}.pasos span.on{background:#141414;color:#fff}`;
 document.head.appendChild(css);
 
@@ -24,18 +29,27 @@ const nroPed=pe=>((String(pe.nombre||'').match(/\d+/)||[])[0]||String(pe.id)).pa
 const sufProv=cods=>{const s=cods.map(c=>String(c).split('-').pop()).filter(Boolean);return (s[0]||'SUP').toUpperCase().slice(0,3)};
 async function asegurarEco(){if(typeof ECO==='undefined'||!ECO.ped||!ECO.ped.length)await ecoLoad();if(!master.length)await loadMaster()}
 
-/* ===== Maestro: alertas que se pueden corregir ===== */
+/* ===== Maestro: alertas que se pueden corregir o silenciar =====
+   Silenciar = "está bien así" para ESE producto y ESE tipo de alerta (ej. viene desarmado y el m³ es correcto). Queda en config_tienda alertas_off. */
+let AOFF=null;
+async function aoffLoad(){if(AOFF)return AOFF;try{const {data}=await sb.from('config_tienda').select('value').eq('key','alertas_off').maybeSingle();AOFF=JSON.parse((data&&data.value)||'{}')||{}}catch(e){AOFF={}}return AOFF}
+const aoffSave=()=>sb.from('config_tienda').upsert({key:'alertas_off',value:JSON.stringify(AOFF)});
+if(typeof alertasM==='function'&&!window.alertasTodas){const _am=alertasM;window.alertasTodas=_am;alertasM=function(m){const A=_am(m),off=(AOFF||{})[m&&m.codigo]||[];return off.length?A.filter(a=>!off.includes(a.v)):A}}
+aoffLoad().then(()=>{if(typeof tab!=='undefined'&&tab==='maestro'&&typeof drawMaster==='function')drawMaster()});
 const VTXT={Packing:'Packing: cómo viene embalado',V1:'El m³ no coincide con las cajas',V2:'El m³ no coincide con las medidas',V4:'Faltan o están mal las medidas'};
-window.alertasDlg=function(cod){const m=byCod(cod);if(!m)return;const A=alertasM(m);
+window.alertasDlg=function(cod){const m=byCod(cod);if(!m)return;const off=(AOFF||{})[cod]||[],A=(window.alertasTodas||alertasM)(m);
   const d=dlg(`<div class="dh"><h2>Alertas de ${esc(m.descripcion||cod)}</h2><button class="btn" data-x>Cerrar</button></div><div class="db">
    <p class="hint" style="margin-top:0">${esc(cod)} · ${esc(m.proveedor||'')}. El m³ y el packing definen cuánto entra en el contenedor y el flete de todo el pedido.</p>
-   ${A.map(a=>`<div class="card pad" style="margin-bottom:8px;border-left:4px solid ${a.g==='bad'?'#d4453a':'#e0a100'}"><b>${VTXT[a.v]||a.v}</b><div style="margin-top:4px">${a.t}</div>${a.fix!=null?`<button class="btn dk" style="margin-top:8px" data-fixcbm="${a.fix}">Usar ${String(a.fix).replace('.',',')} m³ por pieza</button>`:''}</div>`).join('')||'<p>Ya no tiene alertas.</p>'}
+   ${A.map(a=>{const sil=off.includes(a.v);return `<div class="card pad${sil?' aloff':''}" style="margin-bottom:8px;border-left:4px solid ${a.g==='bad'?'#d4453a':'#e0a100'}"><b>${VTXT[a.v]||a.v}</b><div style="margin-top:4px">${a.t}</div><div class="bar" style="margin:8px 0 0;gap:6px">${a.fix!=null&&!sil?`<button class="btn dk" data-fixcbm="${a.fix}">Usar ${String(a.fix).replace('.',',')} m³ por pieza</button>`:''}${sil?`<button class="btn" data-aon="${a.v}">Volver a avisar</button>`:`<button class="btn" data-aoff="${a.v}" title="Por ejemplo: viene desarmado o apilado y el m³ está bien">Está bien así, no avisar más</button>`}</div></div>`}).join('')||'<p>Ya no tiene alertas.</p>'}
+   ${A.length?'<p class="hint">Si el producto viene desarmado o apilado y el m³ es correcto, tocá <b>Está bien así</b>: la alerta se apaga sólo para este producto.</p>':''}
    <h4 style="margin:14px 0 4px">Corregir acá</h4>
    <div class="g2d" style="gap:10px"><div><label>Medidas (mm, ancho × prof. × alto)</label><input id="al_med" value="${esc(m.medidas||'')}" placeholder="ej. 590*460*845"></div><div><label>m³ por pieza</label><input id="al_cbm" class="num" value="${m.cbm??''}" inputmode="decimal"></div>
     <div><label>Piezas por caja</label><input id="al_pc" class="num" value="${m.piezas_por_caja??''}" inputmode="numeric"></div><div><label>Cajas por producto</label><input id="al_cu" class="num" value="${m.cajas_por_unidad??''}" inputmode="numeric"></div></div>
    <div class="bar" style="margin-top:14px"><button class="btn" id="al_pack">Abrir la ficha de packing completa</button><span class="sp"></span><button class="btn dk" id="al_ok">Guardar</button></div></div>`,560);
   const save=async row=>{const {error}=await sb.from('master_productos').update(row).eq('codigo',cod);if(error)return toast('No se pudo: '+error.message);Object.assign(m,row);toast('Guardado');d.close();drawMaster();if(alertasM(m).length)alertasDlg(cod)};
   d.querySelectorAll('[data-fixcbm]').forEach(b=>b.onclick=()=>save({cbm:+b.dataset.fixcbm}));
+  const sil=async(v,on)=>{AOFF=AOFF||{};const s=new Set(AOFF[cod]||[]);on?s.delete(v):s.add(v);if(s.size)AOFF[cod]=[...s];else delete AOFF[cod];const {error}=await aoffSave();if(error)return toast('No se pudo guardar');toast(on?'La alerta vuelve a avisar':'Listo, no avisa más para este producto');d.close();drawMaster();alertasDlg(cod)};
+  d.querySelectorAll('[data-aoff]').forEach(b=>b.onclick=()=>sil(b.dataset.aoff,false));d.querySelectorAll('[data-aon]').forEach(b=>b.onclick=()=>sil(b.dataset.aon,true));
   d.querySelector('#al_pack').onclick=()=>{d.close();abrirPacking(cod)};
   d.querySelector('#al_ok').onclick=()=>{const q=s=>d.querySelector(s).value.trim(),n=v=>v===''?null:pnum(v);save({medidas:q('#al_med')||null,cbm:n(q('#al_cbm')),piezas_por_caja:n(q('#al_pc')),cajas_por_unidad:n(q('#al_cu'))})}};
 
@@ -96,17 +110,17 @@ async function stdLoad(){if(STDG)return STDG;const {data}=await sb.from('config_
 const ASM=v=>/desarm|kd|knock/i.test(v||'')?'KD':/arm|assem/i.test(v||'')?'Assembled':(v||'');
 function grupos(pe){const r=ecoCalc(pe),G={};r.items.forEach(i=>{const m=byCod(i.codigo)||{},k=m.proveedor||pe.proveedor||'Proveedor';(G[k]=G[k]||[]).push({i,m})});return G}
 
-async function ordenCompra(pe){await stdLoad();const G=grupos(pe),provs=Object.keys(G);if(!provs.length)return toast('Primero sumá productos al pedido');
+async function ordenCompra(pe,host){await stdLoad();const G=grupos(pe),provs=Object.keys(G);if(!provs.length){if(host)host.innerHTML='<div class="card pad"><p class="hint" style="margin:0">Todavía no hay productos. Sumalos en el paso <b>1. Elegir productos</b> y la orden se arma sola.</p></div>';return host?null:toast('Primero sumá productos al pedido')}
   let pv=provs[0];const par=()=>(((pe.par||{}).po)||{})[pv]||{};
-  const d=dlg(`<div class="dh"><h2>Orden de compra al proveedor</h2><button class="btn" data-x>Cerrar</button></div><div class="db pof" id="po_b"></div>`,860);
+  let d;if(host){host.innerHTML='<div class="card pad pof" id="po_b"></div>';d=host}else d=dlg(`<div class="dh"><h2>Orden de compra al proveedor</h2><button class="btn" data-x>Cerrar</button></div><div class="db pof" id="po_b"></div>`,860);
   const pintar=()=>{const L=G[pv],P=par(),cods=L.map(x=>x.i.codigo),po=P.po||`FC-${nroPed(pe)}-${sufProv(cods)}`,V=k=>P[k]!=null?P[k]:STDG[k];
     d.querySelector('#po_b').innerHTML=`${provs.length>1?`<div class="bar" style="margin-top:0;gap:6px">${provs.map(p=>`<button class="btn ${p===pv?'dk':''}" data-pv="${esc(p)}">${esc(p)} (${G[p].length})</button>`).join('')}</div><p class="hint">Una orden por proveedor.</p>`:''}
      <div class="g2"><div><label>N° de orden</label><input data-f="po" value="${esc(po)}"></div><div><label>Proveedor</label><input data-f="supplier" value="${esc(P.supplier||pv)}"></div>
       <div><label>Dirección del proveedor</label><input data-f="supplier_addr" value="${esc(P.supplier_addr||'')}" placeholder="[TO COMPLETE: factory address]"></div><div><label>Atención (nombre y mail)</label><input data-f="attn" value="${esc(P.attn||'')}" placeholder="ej. Melissa — sales17@…"></div>
       <div><label>Sus cotizaciones (números)</label><input data-f="quotes" value="${esc(P.quotes||'')}" placeholder="ej. Q26082501, Q26082601"></div><div><label>Embarque</label><input data-f="shipment" value="${esc(P.shipment||pe.nombre)}"></div></div>
-     <h4 style="margin:16px 0 4px">Productos (${L.length})</h4><p class="hint" style="margin:0 0 6px">Salen del pedido: cantidad, FOB y m³. El nombre y la terminación en inglés se pueden cambiar acá para esta orden.</p>
-     <div class="wrap"><table><thead><tr><th>Su código</th><th>Nuestro código</th><th>Item (inglés)</th><th>Terminación</th><th class="n">Cant.</th><th class="n">US$ u.</th><th class="n">m³</th></tr></thead><tbody>
-     ${L.map(({i,m})=>{const it=(P.items||{})[i.codigo]||{};return `<tr><td class="hint">${esc(m.cod_proveedor||'')}</td><td class="hint">${esc(i.codigo)}</td><td><input data-it="${esc(i.codigo)}.item" value="${esc(it.item||m.descripcion_en||m.descripcion||'')}"></td><td><input data-it="${esc(i.codigo)}.finish" value="${esc(it.finish||m.terminacion||'')}" style="width:130px"></td><td class="n">${i.cant}${m.moq&&i.cant<m.moq?' <b class="neg">*</b>':''}</td><td class="n">${eN(i.fobU)}</td><td class="n">${eN(i.cbmT)}</td></tr>`}).join('')}</tbody></table></div>
+     <h4 style="margin:16px 0 4px">Productos (${L.length})</h4><p class="hint" style="margin:0 0 6px">Salen del pedido: cantidad, FOB y m³. El nombre, la terminación y el <b>color</b> se escriben acá para esta orden (si no sabés el color exacto, poné lo que tengas, ej. "negro 60 / natural 40").</p>
+     <div class="wrap"><table><thead><tr><th>Su código</th><th>Nuestro código</th><th>Item (inglés)</th><th>Terminación</th><th>Color</th><th class="n">Cant.</th><th class="n">US$ u.</th><th class="n">m³</th></tr></thead><tbody>
+     ${L.map(({i,m})=>{const it=(P.items||{})[i.codigo]||{};return `<tr><td class="hint">${esc(m.cod_proveedor||'')}</td><td class="hint">${esc(i.codigo)}</td><td><input data-it="${esc(i.codigo)}.item" value="${esc(it.item||m.descripcion_en||m.descripcion||'')}"></td><td><input data-it="${esc(i.codigo)}.finish" value="${esc(it.finish||m.terminacion||'')}" style="width:130px"></td><td><input data-it="${esc(i.codigo)}.color" value="${esc(it.color||'')}" placeholder="a confirmar" style="width:150px"></td><td class="n">${i.cant}${m.moq&&i.cant<m.moq?' <b class="neg">*</b>':''}</td><td class="n">${eN(i.fobU)}</td><td class="n">${eN(i.cbmT)}</td></tr>`}).join('')}</tbody></table></div>
      <details class="bx-more" style="margin-top:12px"><summary>Datos del comprador y textos estándar (pago, entrega, rótulos, documentos)</summary>
       <p class="hint">Son iguales para todas las órdenes. Si los cambiás acá, cambian sólo en esta; con "Guardar como estándar" quedan para las próximas. {PO}, {LEAD}, {INCOTERM} y {MOQ} se completan solos.</p>
       <div class="g2">${CAMPOS.map(([k,t])=>`<div><label>${t}</label><input data-f="${k}" value="${esc(V(k))}"></div>`).join('')}</div>
@@ -143,9 +157,9 @@ function pdf(pe,pv,L,P){const V=k=>P[k]!=null?P[k]:STDG[k],e=s=>esc(String(s??''
   <table class="kv"><tbody><tr><td>PO number</td><td>${e(po)} (shipment ${e(P.shipment||pe.nombre)})</td></tr><tr><td>Buyer</td><td>${e(V('buyer'))}</td></tr><tr><td>Buyer address</td><td>${e(V('buyer_addr'))}</td></tr><tr><td>Buyer contact</td><td>${e(V('contact'))}</td></tr><tr><td>Brand</td><td>${e(V('brand'))}</td></tr>
    <tr><td>Supplier</td><td>${e(sup)}</td></tr><tr><td>Supplier address</td><td>${e(P.supplier_addr||'[TO COMPLETE: factory address]')}</td></tr><tr><td>Attn.</td><td>${e(P.attn||'[TO COMPLETE]')}</td></tr>${P.quotes?`<tr><td>Your quotations</td><td>${e(P.quotes)}</td></tr>`:''}<tr><td>Currency</td><td>${e(V('currency'))}</td></tr></tbody></table>
   <h2>Items</h2><p>${e(rep(V('intro')))}</p>
-  <table class="it"><thead><tr><th>Your code</th><th>Our code</th><th>Item</th><th>Finish</th><th>Size W×D×H mm</th><th>Assembly</th><th class="n">Qty pcs</th><th class="n">Unit USD</th><th class="n">Amount USD</th><th class="n">CBM</th></tr></thead><tbody>
-  ${L.map(({i,m})=>{const it=(P.items||{})[i.codigo]||{};return `<tr><td>${e(m.cod_proveedor||'')}</td><td>${e(i.codigo)}</td><td>${e(it.item||m.descripcion_en||m.descripcion||'')}</td><td>${e(it.finish||m.terminacion||'')}</td><td>${e(String(m.medidas||'').replace(/\s*[*xX]\s*/g,'×'))}</td><td>${e(ASM(m.armado))}</td><td class="n">${i.cant}${m.moq&&i.cant<m.moq?' (*)':''}</td><td class="n">${f2(i.fobU)}</td><td class="n">${f2(i.fobT)}</td><td class="n">${f2(i.cbmT)}</td></tr>`}).join('')}
-  </tbody><tfoot><tr><td>Total</td><td colspan="5"></td><td class="n">${n}</td><td></td><td class="n">${f2(fob)}</td><td class="n">${f2(cbm)}</td></tr></tfoot></table>
+  <table class="it"><thead><tr><th>Your code</th><th>Our code</th><th>Item</th><th>Finish</th><th>Color</th><th>Size W×D×H mm</th><th>Assembly</th><th class="n">Qty pcs</th><th class="n">Unit USD</th><th class="n">Amount USD</th><th class="n">CBM</th></tr></thead><tbody>
+  ${L.map(({i,m})=>{const it=(P.items||{})[i.codigo]||{};return `<tr><td>${e(m.cod_proveedor||'')}</td><td>${e(i.codigo)}</td><td>${e(it.item||m.descripcion_en||m.descripcion||'')}</td><td>${e(it.finish||m.terminacion||'')}</td><td>${e(it.color||'To confirm')}</td><td>${e(String(m.medidas||'').replace(/\s*[*xX]\s*/g,'×'))}</td><td>${e(ASM(m.armado))}</td><td class="n">${i.cant}${m.moq&&i.cant<m.moq?' (*)':''}</td><td class="n">${f2(i.fobU)}</td><td class="n">${f2(i.fobT)}</td><td class="n">${f2(i.cbmT)}</td></tr>`}).join('')}
+  </tbody><tfoot><tr><td>Total</td><td colspan="6"></td><td class="n">${n}</td><td></td><td class="n">${f2(fob)}</td><td class="n">${f2(cbm)}</td></tr></tfoot></table>
   ${bajo.length?`<p>(*) Below your MOQ${[...new Set(bajo.map(x=>x.m.moq))].length===1?' of '+bajo[0].m.moq+' pcs':''}. Please confirm you accept the quantity ordered, or quote the surcharge.</p>`:''}
   <h2>Colors and fabrics — to confirm</h2><p>${e(rep(V('colors_intro')))}</p>${ul(V('colors'))}
   <h2>Delivery</h2><p>${e(rep(V('delivery_intro')))}</p>${ul(V('delivery'))}
@@ -157,11 +171,9 @@ function pdf(pe,pv,L,P){const V=k=>P[k]!=null?P[k]:STDG[k],e=s=>esc(String(s??''
   const w=window.open('','_blank');if(!w)return toast('Habilitá las ventanas emergentes para ver la orden');w.document.write(html);w.document.close()}
 
 /* ===== enganches en Contenedores ===== */
+window.ordenCompra=ordenCompra;
 if(typeof drawEco==='function'){const _de=drawEco;drawEco=async function(){const r=await _de.apply(this,arguments);const b=document.getElementById('enew');if(b)b.onclick=nuevoPedido;return r}}
 if(typeof drawEcoPedido==='function'){const _dp=drawEcoPedido;drawEcoPedido=function(){const r=_dp.apply(this,arguments);const pe=ECO.ped.find(p=>p.id===ECO.sel);if(!pe)return r;const m=$('#m');
-  const dup=m.querySelector('#edup');if(dup&&!m.querySelector('#epo')){dup.insertAdjacentHTML('beforebegin','<button class="btn dk" id="epo">Orden de compra al proveedor</button>');m.querySelector('#epo').onclick=()=>ordenCompra(pe)}
-  const tabs=m.querySelectorAll('.bar')[1];const n=ECO.it.filter(i=>i.pedido_id===pe.id).length,V=ECO.vista;
-  if(tabs&&!m.querySelector('.pasos'))tabs.insertAdjacentHTML('beforebegin',`<div class="pasos"><span class="${!n?'on':''}">1. Elegir productos</span><span class="${n&&['productos','precios','costos','tablero'].includes(V)?'on':''}">2. Revisar precios y costos</span><span>3. Orden de compra al proveedor</span><span class="${['oc','ingreso','real','caja'].includes(V)&&n?'on':''}">4. Proforma, pago e ingreso</span></div>`);
   const add=m.querySelector('#eadd');if(add&&!m.querySelector('#eelg')){add.insertAdjacentHTML('beforebegin','<button class="btn dk" id="eelg">+ Elegir del Maestro</button>');m.querySelector('#eelg').onclick=()=>elegirDelMaestro(pe)}
   return r}}
 })();
