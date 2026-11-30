@@ -24,7 +24,7 @@ const MENU=[
  ['stats','Estado de resultados',[['resultados','Estado de resultados']]],
  ['§cargar','Para cargar, en este orden',[]],
  ['imp','1. Importación',[['maestro','Maestro de productos'],['maestro|nuevo','Nuevo producto'],['maestro|importar','Importar cotización (RFQ)'],['eco','Contenedores (proforma y precios)'],['compras','Órdenes a proveedores']]],
- ['prods','2. Productos',[['productos','Lista de productos'],['paleta','Colores'],['nacionales','Productos nacionales'],['stock','Inventario (Pailos)']]],
+ ['prods','2. Productos',[['productos','Lista de productos'],['paleta','Colores'],['nacionales','Productos nacionales'],['stock','Inventario y reposición']]],
  ['desc','3. Precios y promociones',[['promos','Promociones y códigos'],['rent','Reglas de precio y medios de pago'],['pprecios','Precios profesionales']]],
  ['online','4. Editar tienda',[['fotos','Fotos de la página'],['textos','Textos de la página'],['cartel','Cartel de arriba'],['portada','Cuenta regresiva (portada)'],['frm','FRM Studio'],['envios','Envíos y retiro']]],
  ['mkt','5. Anuncios',[['campanias','Campañas y gasto']]],

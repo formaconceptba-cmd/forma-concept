@@ -7,7 +7,8 @@
    · Costo de la mercadería por contenedor y punto de equilibrio (cuánto hay que vender por mes para cubrir los fijos).
    Inicio usa esto para la ganancia real: fijos + depósito (por mes, proporcional al período) + puntuales del período. */
 (function(){
-const CATS=['Sueldos y honorarios','Alquiler y oficina','Contador y estudio','Programas y suscripciones','Servicios (luz, internet, teléfono)','Marketing (fuera de los anuncios)','Fotos y contenido','Envíos y fletes','Depósito (extras)','Bancos y comisiones','Impuestos fijos','Otros'];
+const CATS=['Sueldos y honorarios','Cargas sociales (F.931)','Alquiler y oficina','Contador y estudio','Programas y suscripciones','Servicios (luz, internet, teléfono)','Marketing (fuera de los anuncios)','Fotos y contenido','Envíos y fletes','Depósito (extras)','Bancos y comisiones','Impuestos fijos','Seguros','Otros'];
+const HINT={'Sueldos y honorarios':'Sueldos (lo que cobra cada uno), honorarios y freelancers.','Cargas sociales (F.931)':'Aportes y contribuciones de los empleados (F.931). Suele ser un 25–30% del sueldo bruto.','Alquiler y oficina':'Alquiler, expensas, limpieza.','Contador y estudio':'Honorarios del contador, abogado, escribano.','Programas y suscripciones':'Vercel, Supabase, Google, Canva, dominio, etc.','Impuestos fijos':'Monotributo, autónomos, tasas municipales, sellos.','Depósito (extras)':'Lo que Pailos cobre aparte de lo que ya se calcula solo.'};
 let G=[],DEP=null,P={};
 const hoyISO=()=>new Date().toISOString().slice(0,10);
 const mesTxt=d=>new Date(d+'T12:00').toLocaleDateString('es-AR',{month:'long',year:'numeric'});
@@ -55,14 +56,15 @@ function html(){const hoy=hoyISO(),ym=hoy.slice(0,7),M=ult12(),prevYm=M[M.length
   const meses=[...new Set(DEP.serie.map(x=>x.d.slice(0,7)))].slice(-6).reverse();
   const depS=M.map(m=>({l:mesCorto(m),v:[DEP.serie.length?depMes(m).alm:0,DEP.serie.length?depMes(m).salida+depMes(m).recepcion:0,DEP.serie.length?depMes(m).canon:0]}));
   const m3S=DEP.serie.slice(-120);
-  return `<nav class="gnav">${[['g-eq','Punto de equilibrio'],['g-fij','Gastos fijos'],['g-dep','Depósito'],['g-imp','Impuestos'],['g-uni','Puntuales'],['g-merc','Mercadería']].map(([k,t])=>`<a href="#" data-ir="${k}">${t}</a>`).join('')}</nav>
+  const SU=subas();
+  return `${SU.length?`<section class="alb" style="--cc:var(--c-gastos)"><header><i></i><h3>Subieron mucho contra el mes pasado</h3><b>${SU.length}</b></header>${SU.map(s=>`<div class="card pad al iwarn" style="margin:0 0 6px"><span><b>${esc(s.t)}</b>: ${ars(s.b)} → ${ars(s.a)} <em class="neg">▲ ${s.p}%</em></span></div>`).join('')}</section>`:''}<nav class="gnav">${[['g-eq','Punto de equilibrio'],['g-fij','Gastos fijos'],['g-dep','Depósito'],['g-imp','Impuestos'],['g-uni','Puntuales'],['g-merc','Mercadería']].map(([k,t])=>`<a href="#" data-ir="${k}">${t}</a>`).join('')}</nav>
   ${UI.kpis([['Gastos fijos por mes',ars(fij),'',  '--c-gastos'],['Depósito este mes',ars(dm.total),`${eN(DEP.hoy,1)} m³ guardados hoy`,'--c-deposito'],['Puntuales este mes',ars(uni),'','--c-config'],['Total del mes',ars(fij+dm.total+uni),`${dl(tot(cur),tot(serie[serie.length-2]))} contra el mes pasado`,'--c-gastos']])}
   <section class="bx" id="g-eq" style="--cc:var(--c-ventas)"><header class="bx-h"><i></i><h3>Punto de equilibrio</h3><span class="hint">cuánto hay que vender por mes para no perder</span></header><div class="bx-b" id="gpe"><p class="hint">Calculando…</p></div></section>
   <section class="bx" id="g-fij" style="--cc:var(--c-gastos)"><header class="bx-h"><i></i><h3>Gastos fijos</h3><span class="hint">se pagan todos los meses, vendas o no</span><span class="sp"></span><select id="gcmp" style="width:auto"><option value="prev"${CMP==='prev'?' selected':''}>Contra el mes anterior</option><option value="anio"${CMP==='anio'?' selected':''}>Contra hace 12 meses</option></select><button class="btn dk" data-gnew="fijo">+ Gasto fijo</button></header>
    <div class="bx-b"><div class="g2c">
     <div><h4 class="bx-t">Últimos 12 meses</h4>${UI.barras(serie,['var(--c-gastos)','var(--c-deposito)','#b9b6ad'],kM)}${UI.leyenda([['Fijos','var(--c-gastos)'],['Depósito','var(--c-deposito)'],['Puntuales','#b9b6ad']])}
      <div class="kq kq3" style="margin-top:12px">${[['Este mes',ars(tot(cur))],[CMP==='anio'?'Hace 12 meses':'Mes anterior',ars(tot(cmp))],['Diferencia',`${tot(cur)-tot(cmp)>=0?'+':'−'} ${ars(Math.abs(tot(cur)-tot(cmp)))} ${dl(tot(cur),tot(cmp))}`]].map(([t,v])=>`<div><span>${t}</span><b>${v}</b></div>`).join('')}</div></div>
-    <div><h4 class="bx-t">En qué se van (este mes)</h4>${CL.length?UI.reparto(CL.map(([c,v])=>[c,v]),fij,'var(--c-gastos)'):'<p class="hint">Todavía no cargaste gastos fijos.</p>'}</div></div>
+    <div><h4 class="bx-t">En qué se van este mes <span class="hint">· tocá una para ver o cargar</span></h4>${catsHTML(hoy,fij)}</div></div>
     ${F.length?`<details class="bx-more"><summary>Ver y editar los ${F.length} gastos fijos</summary><div class="wrap"><table><thead><tr><th>Qué</th><th>Categoría</th><th class="n">Por mes</th><th>Desde</th><th>Hasta</th><th></th></tr></thead><tbody>${F.map(g=>`<tr${activoEn(g,hoy)?'':' class="off"'}><td><b>${esc(g.descripcion||g.categoria)}</b>${g.nota?`<div class="hint">${esc(g.nota)}</div>`:''}</td><td class="hint">${esc(g.categoria)}</td><td class="n"><b>${ars(g.monto)}</b></td><td class="hint">${g.desde?mesTxt(g.desde):'—'}</td><td class="hint">${g.hasta?mesTxt(g.hasta):'sigue'}</td><td style="white-space:nowrap"><button class="lnk" data-ged="${g.id}">Editar</button> · <button class="lnk" data-gdel="${g.id}">Borrar</button></td></tr>`).join('')}</tbody></table></div></details>`:''}</div></section>
   <section class="bx" id="g-dep" style="--cc:var(--c-deposito)"><header class="bx-h"><i></i><h3>Depósito Pailos</h3><span class="hint">se calcula solo con el stock real</span></header>
    <div class="bx-b">${UI.kpis([['m³ guardados hoy',eN(DEP.hoy,1),'','--c-deposito'],['Costo este mes',ars(dm.total),dl(dm.total,depMes(prevYm).total)+' contra el mes pasado','--c-deposito'],['m³ despachados este mes',eN(dm.sal,2),'','--c-deposito'],['Contenedores recibidos este mes',dm.rec,'','--c-deposito']])}
@@ -71,10 +73,35 @@ function html(){const hoy=hoyISO(),ym=hoy.slice(0,7),M=ult12(),prevYm=M[M.length
     ${DEP.sinMedida.length?`<p class="hint" style="margin:10px 0 0;color:#b26a00">${DEP.sinMedida.length} caja(s) sin medidas no suman m³ (cargalas en Maestro → Colores y cajas).</p>`:''}
     <details class="bx-more"><summary>Tarifas de Pailos</summary><div class="tars">${TARS.map(([k,t,u])=>`<label><span>${t}</span><span style="white-space:nowrap">${u} <input class="num" data-par="${k}" style="width:${u==='USD'?70:100}px" value="${P[k]!=null?(u==='USD'?String(P[k]).replace('.',','):Math.round(P[k]).toLocaleString('es-AR')):''}" inputmode="decimal"></span></label>`).join('')}</div><p class="hint">Más IVA. Tipo de cambio ${ars(P.tc)} (Configuración → Costos y parámetros).</p></details>
     ${meses.length?`<details class="bx-more"><summary>Detalle mes por mes</summary><div class="wrap"><table><thead><tr><th>Mes</th><th class="n">m³ al cierre</th><th class="n">Almacenamiento</th><th class="n">m³ despachados</th><th class="n">Salidas</th><th class="n">Recepción</th><th class="n">API</th><th class="n">Total</th></tr></thead><tbody>${meses.map(m=>{const x=depMes(m);return `<tr><td>${mesTxt(m+'-01')}${m===ym?' <span class="hint">(en curso)</span>':''}</td><td class="n">${eN(x.m3,1)}</td><td class="n">${ars(x.alm)}</td><td class="n">${eN(x.sal,2)}</td><td class="n">${ars(x.salida)}</td><td class="n">${x.rec?ars(x.recepcion):'—'}</td><td class="n">${x.canon?ars(x.canon):'—'}</td><td class="n"><b>${ars(x.total)}</b></td></tr>`}).join('')}</tbody></table></div></details>`:''}</div></section>
-  <section class="bx" id="g-imp" style="--cc:var(--c-impuestos)"><header class="bx-h"><i></i><h3>Impuestos</h3><span class="hint">los que generan las ventas, mes a mes</span></header><div class="bx-b" id="gimp"><p class="hint">Calculando…</p></div></section>
+  <section class="bx" id="g-imp" style="--cc:var(--c-impuestos)"><header class="bx-h"><i></i><h3>Impuestos</h3><span class="hint">cuánto y cuándo se paga cada uno</span></header><div class="bx-b" id="gimp"><p class="hint">Calculando…</p></div></section>
   <section class="bx" id="g-uni" style="--cc:var(--c-config)"><header class="bx-h"><i></i><h3>Gastos puntuales</h3><span class="hint">se pagan una vez</span><span class="sp"></span><button class="btn dk" data-gnew="unico">+ Gasto puntual</button></header>
    <div class="bx-b">${U.length?`<div class="wrap"><table><thead><tr><th>Fecha</th><th>Qué</th><th>Categoría</th><th class="n">Monto</th><th></th></tr></thead><tbody>${U.sort((a,b)=>String(b.fecha).localeCompare(a.fecha)).map(g=>`<tr><td class="hint">${g.fecha?new Date(g.fecha+'T12:00').toLocaleDateString('es-AR'):'—'}</td><td><b>${esc(g.descripcion||g.categoria)}</b>${g.nota?`<div class="hint">${esc(g.nota)}</div>`:''}</td><td class="hint">${esc(g.categoria)}</td><td class="n"><b>${ars(g.monto)}</b></td><td style="white-space:nowrap"><button class="lnk" data-ged="${g.id}">Editar</button> · <button class="lnk" data-gdel="${g.id}">Borrar</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Todavía no hay gastos puntuales.</p>'}</div></section>
   <section class="bx" id="g-merc" style="--cc:var(--c-producto)"><header class="bx-h"><i></i><h3>Costo de la mercadería</h3><span class="hint">cada contenedor puesto en el depósito</span></header><div class="bx-b" id="gmerc"><p class="hint">Calculando…</p></div></section>`}
+
+/* gastos fijos por categoría: están todas, aunque sea en $0; al tocar una se abre lo que tiene y se puede cargar */
+function catsHTML(hoy,fij){const act=G.filter(g=>activoEn(g,hoy)),C=[...new Set([...CATS,...act.map(g=>g.categoria)])];
+  const L=C.map(c=>{const it=act.filter(g=>g.categoria===c);return {c,it,v:it.reduce((a,g)=>a+(+g.monto),0)}}).sort((a,b)=>b.v-a.v);
+  return `<div class="gcat">${L.map(x=>`<details${x.v?'':' class="cero"'}><summary><span>${esc(x.c)}</span><b>${ars(x.v)}</b><em>${fij?Math.round(x.v/fij*100):0}%</em><div class="tr"><i style="width:${fij?x.v/fij*100:0}%"></i></div></summary>
+   <div class="gcat-b">${x.it.length?x.it.map(g=>`<div><span>${esc(g.descripcion||g.categoria)}</span><b>${ars(g.monto)}</b><button class="lnk" data-ged="${g.id}">Editar</button></div>`).join(''):`<p class="hint">${esc(HINT[x.c]||'Nada cargado todavía.')}</p>`}<button class="lnk" data-gcat="${esc(x.c)}">+ Cargar en ${esc(x.c)}</button></div></details>`).join('')}</div>`}
+
+/* qué subió mucho de un mes al otro: cada categoría de fijos, el depósito y los puntuales (más de 25% y más de $30.000) */
+function subas(){const M=ult12(),a=M[M.length-1],b=M[M.length-2],fa=finMes(a),fb=finMes(b),o=[];
+  const cat=(d,c)=>G.filter(g=>activoEn(g,d)&&g.categoria===c).reduce((s,g)=>s+(+g.monto),0);
+  const L=[...new Set(G.filter(g=>g.tipo==='fijo').map(g=>g.categoria))].map(c=>[c,cat(fa,c),cat(fb,c)]);
+  if(DEP&&DEP.serie.length)L.push(['Depósito Pailos',depMes(a).total,depMes(b).total]);
+  L.push(['Gastos puntuales',unicosMes(a),unicosMes(b)]);
+  L.forEach(([t,x,y])=>{if(y>0&&x>y*1.25&&x-y>30000)o.push({t,a:x,b:y,p:Math.round((x-y)/y*100)})});return o}
+
+/* vencimientos de impuestos: día de cada mes (cambia según el último número del CUIT), se pueden marcar como pagados */
+const VDEF=[{k:'iva',t:'IVA (F.2002)',dia:20,on:1},{k:'iibb',t:'Ingresos Brutos',dia:15,on:1},{k:'f931',t:'Cargas sociales (F.931)',dia:10,on:1},{k:'gan',t:'Anticipo de Ganancias',dia:13,on:1},{k:'aut',t:'Autónomos / Monotributo',dia:5,on:0}];
+let VC=null;
+async function vcLoad(){if(VC)return VC;const {data}=await sb.from('config_tienda').select('value').eq('key','imp_venc').maybeSingle();try{VC=JSON.parse((data&&data.value)||'{}')||{}}catch(e){VC={}}return VC}
+const vcSave=()=>sb.from('config_tienda').upsert({key:'imp_venc',value:JSON.stringify(VC)});
+const ymOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+function proximos(){const h=new Date();h.setHours(0,0,0,0);return VDEF.map(x=>{const c=Object.assign({},x,(VC||{})[x.k]||{});
+  let d=new Date(h.getFullYear(),h.getMonth(),+c.dia),per=ymOf(new Date(d.getFullYear(),d.getMonth()-1,15));
+  if((c.pago||'')>=per||(h-d)/864e5>10){d=new Date(h.getFullYear(),h.getMonth()+1,+c.dia);per=ymOf(new Date(d.getFullYear(),d.getMonth()-1,15))}
+  return Object.assign(c,{fecha:d,per,dias:Math.round((d-h)/864e5),pagado:(c.pago||'')>=per})})}
 
 /* punto de equilibrio: número grande + barra del mes + a dónde va cada $100 (cada renglón lleva a su lugar) */
 let SIMV=null;
@@ -87,9 +114,12 @@ async function equilibrio(){const w=$('#m').querySelector('#gpe');if(!w)return;a
   const partes=[['El producto (fábrica, flete, aduana)',C.reduce((a,c)=>a+c.costo,0)]];
   const g={};C.forEach(c=>c.gs.forEach(([t,v])=>{const n=t.replace(/ \(.*\)$/,'');g[n]=(g[n]||0)+v}));Object.entries(g).forEach(e=>{if(e[1]>0)partes.push(e)});
   partes.push(['Depósito mientras se vende',C.reduce((a,c)=>a+c.galpon,0)]);
+  const hoy=hoyISO(),act=G.filter(g=>activoEn(g,hoy)),fCats=[...new Set([...CATS,...act.map(g=>g.categoria)])].map(c=>[c,act.filter(g=>g.categoria===c).reduce((a,g)=>a+(+g.monto),0)]).sort((a,b)=>b[1]-a[1]);
   const cm=C.reduce((a,c)=>a+c.antes,0)/venta,fij=fijosMes(hoyISO())+depMes(hoyISO().slice(0,7)).total,need=cm>0?fij/cm:null,vpu=venta/C.length;
-  let vMes=0;try{const V=await ventasRent();const ym=hoyISO().slice(0,7);vMes=V.filter(v=>String(v.f).slice(0,7)===ym).reduce((a,v)=>a+v.venta,0)}catch(e){}
-  if(!w.isConnected)return;const pr=need?Math.min(1,vMes/need):0;
+  let vMes=0,v30=0;try{const V=await ventasRent();const ym=hoyISO().slice(0,7),t30=Date.now()-30*864e5;vMes=V.filter(v=>String(v.f).slice(0,7)===ym).reduce((a,v)=>a+v.venta,0);v30=V.filter(v=>new Date(v.f)>=t30).reduce((a,v)=>a+v.venta,0)}catch(e){}
+  if(!w.isConnected)return;const pr=need?Math.min(1,vMes/need):0,dmT=depMes(hoy.slice(0,7)).total,fCat=[...fCats,['Depósito Pailos (por mes)',dmT]].sort((a,b)=>b[1]-a[1]);
+  /* gastos fijos por cada $100: lo que costaron los fijos del mes dividido lo vendido en los últimos 30 días */
+  const fp=v30>0?fij/v30*100:null,qd=cm*100-(fp||0);
   w.innerHTML=`<div class="g2c">
    <div class="eq-l">${need&&fij>0?`<span class="hint">Para no perder, por mes tenés que vender</span><b class="eq-n">${ars(need)}</b><span class="hint">sin IVA (${ars(need*1.21)} con IVA) · unas <b>${Math.ceil(need/vpu)}</b> unidades al precio promedio</span>
      <div class="eq-bar"><i style="width:${pr*100}%;background:${pr>=1?'var(--c-stock)':'var(--c-ventas)'}"></i></div>
@@ -98,20 +128,31 @@ async function equilibrio(){const w=$('#m').querySelector('#gpe');if(!w)return;a
      :'<p class="hint">Cargá los gastos fijos para ver cuánto hay que vender por mes.</p>'}
     <div class="eq-sim"><label>Probá: si vendo por mes $ <input class="num" id="gsim" style="width:140px" value="${SIMV?Math.round(SIMV).toLocaleString('es-AR'):need?Math.round(need*1.2).toLocaleString('es-AR'):''}" inputmode="numeric"> sin IVA</label><p id="gsimr"></p></div></div>
    <div><h4 class="bx-t">En qué se va cada $100 que vendés</h4>
-    <div class="st100">${partes.map(([t,v],i)=>`<i style="width:${k(v)}%;background:${COLS[i%COLS.length]}" title="${esc(t)}: $${eN(k(v),1)}"></i>`).join('')}<i style="width:${Math.max(0,cm*100)}%;background:var(--c-stock)" title="Te queda"></i></div>
+    <div class="st100">${partes.map(([t,v],i)=>`<i style="width:${k(v)}%;background:${COLS[i%COLS.length]}" title="${esc(t)}: $${eN(k(v),1)}"></i>`).join('')}${fp?`<i style="width:${Math.min(Math.max(0,cm*100),fp)}%;background:var(--c-gastos)" title="Gastos fijos"></i>`:''}<i style="width:${Math.max(0,qd)}%;background:var(--c-stock)" title="Te queda"></i></div>
     <div class="l100">${partes.map(([t,v],i)=>{const d=destino(t);return `<${d?'button':'div'} class="r100"${d?` data-ir="${d[0]}"`:''}><i style="background:${COLS[i%COLS.length]}"></i><span>${esc(t)}${d?` <small>→ ${d[1]}</small>`:''}</span><b>$${eN(k(v),1)}</b></${d?'button':'div'}>`}).join('')}
-     <div class="r100 tot"><i style="background:var(--c-stock)"></i><span>Te queda para pagar los gastos fijos</span><b>$${eN(cm*100,1)}</b></div></div>
-    <p class="hint" style="margin:8px 0 0">Promedio de los productos publicados, a precio de lista. Tocá un renglón para ir a su detalle.</p></div></div>`;
+     <details class="r100d"><summary class="r100"><i style="background:var(--c-gastos)"></i><span>Gastos fijos: sueldos, alquiler, depósito… <small>▾ ver cuáles</small></span><b>${fp==null?(fij?'—':'$0'):'$'+eN(fp,1)}</b></summary>
+      <div class="gcat-b">${fij?'':'<p class="hint">Todavía no cargaste ningún gasto fijo, por eso da $0.</p>'}${fp==null&&fij?'<p class="hint">No hubo ventas en los últimos 30 días: no se puede repartir por cada $100.</p>':''}${fCat.map(([c,v])=>`<div class="${v?'':'cero'}"><span>${esc(c)}</span><b>${fp==null?ars(v):'$'+eN(v/v30*100,1)}</b></div>`).join('')}<button class="lnk" data-ir="g-fij">Cargar o editar gastos fijos →</button></div></details>
+     <div class="r100 tot"><i style="background:var(--c-stock)"></i><span>${fp==null?'Te queda para pagar los gastos fijos':'Te queda de ganancia'}</span><b class="${qd<0?'neg':''}">$${eN(qd,1)}</b></div></div>
+    <p class="hint" style="margin:8px 0 0">Promedio de los productos publicados, a precio de lista. Los gastos fijos, contra lo vendido en los últimos 30 días (${ars(v30)} sin IVA). Tocá un renglón para ir a su detalle.</p></div></div>`;
   const inp=w.querySelector('#gsim'),out=w.querySelector('#gsimr'),go=()=>{const v=+String(inp.value).replace(/\D/g,'')||0;SIMV=v||null;const r=v*cm-fij;out.innerHTML=v?`Te quedarían ${ars(v*cm)} − ${ars(fij)} de fijos = <b class="${r<0?'neg':'pos'}">${r<0?'perdés '+ars(-r):'ganás '+ars(r)}</b> por mes`:''};inp.oninput=go;go();ir(w)}
 
 /* impuestos que generan las ventas: IVA (va a ARCA), Ingresos Brutos e impuesto al cheque, por mes */
-async function impuestos(){const w=$('#m').querySelector('#gimp');if(!w)return;let V=[];try{V=await ventasRent()}catch(e){}if(!w.isConnected)return;
+async function impuestos(){const w=$('#m').querySelector('#gimp');if(!w)return;let V=[];await vcLoad().catch(()=>{VC={}});try{V=await ventasRent()}catch(e){}if(!w.isConnected)return;
   const M=ult12().slice(-6),S=(a,f)=>a.reduce((s,v)=>s+f(v),0),por=m=>V.filter(v=>String(v.f).slice(0,7)===m);
   const ser=M.map(m=>{const x=por(m);return {l:mesCorto(m),v:[S(x,v=>v.total-v.venta),S(x,v=>v.iibb||0),S(x,v=>v.chq||0)]}});
   const cur=ser[ser.length-1],fijImp=G.filter(g=>g.categoria==='Impuestos fijos'&&activoEn(g,hoyISO())).reduce((a,g)=>a+(+g.monto),0);
   w.innerHTML=`${UI.kpis([['IVA de las ventas (este mes)',ars(cur.v[0]),'lo cobrás y va a ARCA','--c-impuestos'],['Ingresos Brutos',ars(cur.v[1]),'','--c-impuestos'],['Impuesto al cheque',ars(cur.v[2]),'','--c-impuestos'],['Impuestos fijos cargados',ars(fijImp),'categoría "Impuestos fijos"','--c-impuestos']])}
-   <div class="g2c"><div><h4 class="bx-t">Últimos 6 meses</h4>${UI.barras(ser,['#e7a0a8','var(--c-impuestos)','#8c2f3a'],kM)}${UI.leyenda([['IVA','#e7a0a8'],['Ingresos Brutos','var(--c-impuestos)'],['Cheque','#8c2f3a']])}</div>
-    <div><h4 class="bx-t">Para tener en cuenta</h4><ul class="bx-ul"><li>El <b>IVA</b> no es tuyo: lo cobrás y se paga a ARCA (menos el IVA de lo que compraste).</li><li><b>Ingresos Brutos</b> y el <b>cheque</b> sí son costo: ya se descuentan en la ganancia de cada venta.</li><li>El <b>impuesto a las Ganancias</b> (estimado) está en <button class="lnk" data-ir="@resultados">Estado de resultados</button>.</li></ul></div></div>`;ir(w)}
+   <h4 class="bx-t" style="margin-top:6px">Próximos vencimientos</h4>${venc(ser,M)}
+   <div class="g2c" style="margin-top:16px"><div><h4 class="bx-t">Últimos 6 meses</h4>${UI.barras(ser,['#e7a0a8','var(--c-impuestos)','#8c2f3a'],kM)}${UI.leyenda([['IVA','#e7a0a8'],['Ingresos Brutos','var(--c-impuestos)'],['Cheque','#8c2f3a']])}</div>
+    <div><h4 class="bx-t">Para tener en cuenta</h4><ul class="bx-ul"><li>El <b>IVA</b> no es tuyo: lo cobrás y se paga a ARCA (menos el IVA de lo que compraste). El monto de arriba es el máximo: el contador te dice el final.</li><li>Los días de vencimiento dependen del <b>último número del CUIT</b>: ajustalos una vez con el calendario de ARCA y quedan.</li><li><b>Ingresos Brutos</b> y el <b>cheque</b> sí son costo: ya se descuentan en la ganancia de cada venta.</li><li>El <b>impuesto a las Ganancias</b> (estimado) está en <button class="lnk" data-ir="@resultados">Estado de resultados</button>.</li></ul></div></div>`;ir(w);
+  w.querySelectorAll('[data-vpag]').forEach(b=>b.onclick=async()=>{const k=b.dataset.vpag;VC[k]=Object.assign({},VC[k],{pago:b.dataset.per});await vcSave();toast('Marcado como pagado');impuestos()});
+  w.querySelectorAll('[data-vc]').forEach(i=>i.onchange=async()=>{const [k,f]=i.dataset.vc.split('.');VC[k]=Object.assign({},VC[k]);VC[k][f]=i.type==='checkbox'?(i.checked?1:0):(f==='monto'?(+String(i.value).replace(/\D/g,'')||null):Math.min(28,Math.max(1,+i.value||1)));await vcSave();toast('Guardado');impuestos()})}
+function venc(ser,M){const P=proximos(),mon={},cs=G.filter(g=>g.categoria==='Cargas sociales (F.931)'&&activoEn(g,hoyISO())).reduce((a,g)=>a+(+g.monto),0);
+  M.forEach((m,i)=>mon[m]=ser[i].v);
+  const est=x=>{const v=mon[x.per]||[0,0,0];return x.monto?+x.monto:x.k==='iva'?v[0]:x.k==='iibb'?v[1]:x.k==='f931'?cs:null};
+  return `<div class="vnc">${P.filter(x=>+x.on).sort((a,b)=>a.fecha-b.fecha).map(x=>{const m=est(x),cl=x.pagado?'ok':x.dias<0?'bad':x.dias<=5?'warn':'';
+   return `<div class="vnc-r ${cl}"><div class="vnc-d"><b>${x.fecha.getDate()}</b><span>${x.fecha.toLocaleDateString('es-AR',{month:'short'}).replace('.','')}</span></div><div><b>${esc(x.t)}</b><div class="hint">de ${mesTxt(x.per+'-01')} · ${x.pagado?'pagado ✓':x.dias<0?`venció hace ${-x.dias} día${x.dias===-1?'':'s'}`:x.dias===0?'vence hoy':`faltan ${x.dias} día${x.dias===1?'':'s'}`}</div></div><b class="n">${m==null?'<span class="hint">a definir</span>':x.k==='f931'&&!m?'<span class="hint">$0 · sin sueldos cargados</span>':ars(m)}</b>${x.pagado?'':`<button class="btn" data-vpag="${x.k}" data-per="${x.per}">Ya lo pagué</button>`}</div>`}).join('')}</div>
+   <details class="bx-more"><summary>Ajustar días y montos</summary><div class="wrap"><table><thead><tr><th>Impuesto</th><th>Lo pago</th><th>Día que vence</th><th>Monto fijo (opcional)</th></tr></thead><tbody>${P.map(x=>`<tr><td>${esc(x.t)}</td><td><input type="checkbox" data-vc="${x.k}.on"${+x.on?' checked':''}></td><td><input class="num" style="width:60px" data-vc="${x.k}.dia" value="${x.dia}" inputmode="numeric"></td><td><input class="num" style="width:120px" data-vc="${x.k}.monto" value="${x.monto?Math.round(x.monto).toLocaleString('es-AR'):''}" placeholder="${x.k==='iva'||x.k==='iibb'?'se calcula solo':x.k==='f931'?'sale de Cargas sociales':'ej. el anticipo'}" inputmode="numeric"></td></tr>`).join('')}</tbody></table></div><p class="hint">Si el día cae feriado o fin de semana, pasa al día hábil siguiente.</p></details>`}
 
 function ir(root){(root||$('#m')).querySelectorAll('[data-ir]').forEach(b=>b.onclick=e=>{e.preventDefault();const k=b.dataset.ir;if(k[0]==='@'){tab=k.slice(1);draw();return}const t=document.getElementById(k);if(t){t.scrollIntoView({behavior:'smooth',block:'start'});t.classList.add('bx-fl');setTimeout(()=>t.classList.remove('bx-fl'),1400)}})}
 
@@ -120,7 +161,7 @@ async function mercaderia(){const w=$('#m').querySelector('#gmerc');if(!w)return
   w.innerHTML=PE.length?`<div class="wrap"><table><thead><tr><th>Contenedor</th><th>Estado</th><th class="n">Unidades</th><th class="n">Costo total</th><th class="n">Plata a poner (con IVA y percepciones)</th><th></th></tr></thead><tbody>${PE.map(pe=>{const r=ecoCalc(pe);return `<tr><td><b>${esc(pe.nombre)}</b></td><td class="hint">${esc(pe.estado)}</td><td class="n">${r.unidades}</td><td class="n"><b>${eU(r.costoFinal)}</b><div class="hint">${ars(r.costoFinal*tc)}</div></td><td class="n">${eU(r.desembolso)}</td><td><button class="lnk" data-gpe="${pe.id}">Ver costos por producto</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="hint">No hay contenedores.</p>';
   w.querySelectorAll('[data-gpe]').forEach(b=>b.onclick=()=>{tab='eco';ECO.sel=+b.dataset.gpe;ECO.vista='costos';draw()})}
 
-function editar(g,tipo){g=g||{tipo,categoria:CATS[0],monto:'',desde:hoyISO().slice(0,8)+'01',fecha:hoyISO()};const F=g.tipo==='fijo';
+function editar(g,tipo){g=Object.assign({tipo,categoria:CATS[0],monto:'',desde:hoyISO().slice(0,8)+'01',fecha:hoyISO()},g||{});const F=g.tipo==='fijo';
   const d=document.createElement('dialog');d.style.maxWidth='520px';document.body.appendChild(d);
   d.innerHTML=`<div class="dh"><h2>${g.id?'Editar':'Nuevo'} gasto ${F?'fijo':'puntual'}</h2><button class="btn" data-x>Cerrar</button></div><div class="db">
    <label>Qué es</label><input id="g_d" value="${esc(g.descripcion||'')}" placeholder="${F?'ej. Sueldo, Alquiler oficina':'ej. Sesión de fotos noviembre'}">
@@ -140,6 +181,7 @@ function editar(g,tipo){g=g||{tipo,categoria:CATS[0],monto:'',desde:hoyISO().sli
 async function pintar(){if(tab!=='gastos')return;$('#m').innerHTML='<p class="hint">Cargando…</p>';await cargar();if(tab!=='gastos')return;$('#m').innerHTML=html();const m=$('#m');
   sincronizar();mercaderia();equilibrio();impuestos();ir();{const c=m.querySelector("#gcmp");if(c)c.onchange=()=>{CMP=c.value;pintar()}}
   m.querySelectorAll('[data-gnew]').forEach(b=>b.onclick=()=>editar(null,b.dataset.gnew));
+  m.querySelectorAll('[data-gcat]').forEach(b=>b.onclick=()=>editar({tipo:'fijo',categoria:b.dataset.gcat}));
   m.querySelectorAll('[data-ged]').forEach(b=>b.onclick=()=>editar(G.find(x=>x.id==b.dataset.ged)));
   m.querySelectorAll('[data-gdel]').forEach(b=>b.onclick=async()=>{const g=G.find(x=>x.id==b.dataset.gdel);if(!confirm(`¿Borrar "${g.descripcion||g.categoria}"?${g.tipo==='fijo'?' Si dejó de pagarse, mejor editalo y poné "Hasta": así queda en los meses anteriores.':''}`))return;const {error}=await sb.from('gastos').delete().eq('id',g.id);toast(error?'No se pudo':'Borrado');pintar()});
   /* tarifas de Pailos: se guardan en los mismos parámetros que usa la proyección de cada contenedor */
@@ -148,7 +190,7 @@ async function pintar(){if(tab!=='gastos')return;$('#m').innerHTML='<p class="hi
     toast(error?'No se pudo guardar':'Guardado: el depósito real y los precios ya lo usan');pintar()})}
 
 /* para el Estado de resultados: gastos de cualquier período (fijos y depósito prorrateados por día, puntuales por fecha) */
-window.GST={cargar:async()=>{await cargar()},
+window.GST={cargar:async()=>{await cargar()},subas:()=>subas(),vencimientos:async()=>{await vcLoad();return proximos().filter(x=>+x.on)},
   rango(d0,d1){const out={fijos:0,cats:{},dep:0,unicos:0,unicosL:[]},memo={};
     for(let d=new Date(d0);d<d1&&d<=new Date();d.setDate(d.getDate()+1)){const iso=d.toISOString().slice(0,10),ym=iso.slice(0,7),dm=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();
       G.filter(g=>activoEn(g,iso)).forEach(g=>{const v=+g.monto/dm;out.fijos+=v;out.cats[g.categoria]=(out.cats[g.categoria]||0)+v});
