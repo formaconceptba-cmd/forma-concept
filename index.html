@@ -652,9 +652,11 @@ body.fopen{overflow:hidden}
 /* cursor más chico */
 #cur{width:6px!important;height:6px!important;margin:-3px 0 0 -3px!important}#cur.big{width:10px!important;height:10px!important;margin:-5px 0 0 -5px!important}
 /* subrayado a lápiz al pasar por un texto que se puede tocar */
-.pzr{position:relative}
-.pz::after{content:"";position:absolute;left:-3%;bottom:-.38em;width:106%;height:.5em;min-height:6px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7.5C40 5 82 8.6 122 6S176 5.2 198 4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M5 8.8C52 6.8 98 9.2 142 7.2S184 6.4 195 6' fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' opacity='.45'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7.5C40 5 82 8.6 122 6S176 5.2 198 4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M5 8.8C52 6.8 98 9.2 142 7.2S184 6.4 195 6' fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' opacity='.45'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;clip-path:inset(0 100% 0 0);transition:clip-path .5s cubic-bezier(.65,.05,.36,1);pointer-events:none}
-.pz:hover::after{clip-path:inset(0 0 0 0)}
+.lpzr{position:relative}
+.lpz::after{content:"";position:absolute;left:-3%;bottom:-.38em;width:106%;height:.5em;min-height:6px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7.5C40 5 82 8.6 122 6S176 5.2 198 4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M5 8.8C52 6.8 98 9.2 142 7.2S184 6.4 195 6' fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' opacity='.45'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7.5C40 5 82 8.6 122 6S176 5.2 198 4' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' opacity='.9'/%3E%3Cpath d='M5 8.8C52 6.8 98 9.2 142 7.2S184 6.4 195 6' fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' opacity='.45'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;clip-path:inset(0 100% 0 0);transition:clip-path .5s cubic-bezier(.65,.05,.36,1);pointer-events:none}
+.lpz:hover::after{clip-path:inset(0 0 0 0)}
+/* celular: "¿Sos profesional…?" al final, más chico */
+@media(max-width:720px){.pro-m .full{height:42svh!important;min-height:280px!important}body .pro-m .full h2{font-size:17px!important;line-height:1.2!important}}
 /* la primera imagen ocupa toda la pantalla (también en el celular) */
 .hero-cd{height:100vh!important;height:100lvh!important;border-bottom:0!important}
 /* categorías: flecha más marcada en la compu */
@@ -683,10 +685,10 @@ body .nac-big>span{font-size:30px!important;letter-spacing:.06em!important;text-
 .sec-nac h3{display:none}
 </style>
 <script>
-if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('a,button,summary');if(!el||el.classList.contains('pz')||el.dataset.nopz)return;
+if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('a,button,summary');if(!el||el.classList.contains('lpz')||el.dataset.nopz)return;
   if(el.querySelector('img,video')||el.closest('.full,.cs,.c,.fpg-d,.dots,.car,.vk-m,.ico')||!el.textContent.trim()||el.offsetHeight>70)return;
   const cs=getComputedStyle(el),bg=cs.backgroundColor;if(bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent')return;if(parseFloat(cs.borderBottomWidth)>0||parseFloat(cs.borderTopWidth)>0||cs.textDecorationLine==='underline')return;
-  el.classList.add('pz');if(cs.position==='static')el.classList.add('pzr')},true);
+  el.classList.add('lpz');if(cs.position==='static')el.classList.add('lpzr')},true);
 </script>
 <header>
   <nav><button class="mbtn" id="menuBtn" aria-expanded="false" aria-controls="mn"><i></i>Menú</button><a class="hide-m" href="#tienda/Sillas" data-r="Sillas">Sillas</a><a class="hide-m" href="#tienda/Butacas" data-r="Butacas">Sillones</a><a class="hide-m" href="#tienda/Mesas" data-r="Mesas">Mesas</a><a class="hide-m" href="#tienda/Mesas bajas" data-r="Mesas bajas">Mesas bajas</a><a class="hide-m" href="#tienda/Bancos" data-r="Bancos">Bancos</a><a class="hide-m" href="#tienda" data-r="tienda">Ver todo</a><a class="hide-m" href="#nacional" data-r="nacional">Nacional</a></nav>
@@ -947,7 +949,8 @@ function viewHome(){
   ${(window.PROV||[]).length?`<section class="sil sil-prov on" aria-hidden="true"><div class="sil-t" data-dur="45000"><div class="sil-s">${PROV.map(p=>{const R=p[3].split(/(?=M)/),mal=p[0]==='Tierra del Fuego'?R.filter(r=>+r.slice(1).split(' ')[0]>=60):[],resto=R.filter(r=>!mal.includes(r));return `<svg viewBox="-2 -2 ${p[1]+4} ${p[2]+4}"><path d="${resto.join('')}"/>${mal.length?`<defs><linearGradient id="arg" x1="0" y1="0" x2="0" y2="1"><stop offset=".33" stop-color="#74ACDF"/><stop offset=".33" stop-color="#fff"/><stop offset=".67" stop-color="#fff"/><stop offset=".67" stop-color="#74ACDF"/></linearGradient></defs><path class="malv" d="${mal.join('')}"/>`:''}</svg>`}).join('')}</div></div></section>`:''}
   ${(()=>{const N=P.filter(p=>p.fam==='Nacional'&&p.img);return N.length?`<section class="sec ctr sec-nac"><h3>${tx('nac_t','Productos nacionales')}<a href="#nacional">${tx('nac_v','Ver todos')}</a></h3><div class="grid">${N.slice(0,8).map(x=>card(x)).join('')}</div></section>`:''})()}
   <section class="std" id="estudio"><div><span class="k"><b>FRM</b> Studio</span>${tx('frm_t','El estudio detrás de FORMA Concept','h2')}${tx('frm_p','Proyectamos interiores y arquitectura. Elegimos cada pieza de la tienda pensando en cómo convive con los espacios que diseñamos.','p')}<a class="ob" href="#frm" style="margin-top:28px">${tx('frm_b','Conocé el estudio')}</a></div>
-   <div class="car" id="car">${STD.map((s,i)=>`<img class="${i?'':'on'}" src="${src(FX('estudio_'+(i+1),s[0]))}" alt="${s[1]}, proyecto de FRM Studio" loading="lazy">`).join('')}<div class="dots">${STD.map((s,i)=>`<button class="${i?'':'on'}" data-car="${i}" aria-label="Ver foto ${i+1}"></button>`).join('')}</div></div></section>`;
+   <div class="car" id="car">${STD.map((s,i)=>`<img class="${i?'':'on'}" src="${src(FX('estudio_'+(i+1),s[0]))}" alt="${s[1]}, proyecto de FRM Studio" loading="lazy">`).join('')}<div class="dots">${STD.map((s,i)=>`<button class="${i?'':'on'}" data-car="${i}" aria-label="Ver foto ${i+1}"></button>`).join('')}</div></div></section>
+  <div class="one pro-m">${proTile()}</div>`;
 }
 const EMPRESA={razon:'DEL GRUPPO S.R.L.',cuit:'30-71294990-9',dom:'Domicilio legal: Av. Belgrano 148, piso 7, Ciudad Autónoma de Buenos Aires',mail:'formaconcept.ba@gmail.com',wa:'+54 11 3944 3055'};
 function viewLegal(k){
