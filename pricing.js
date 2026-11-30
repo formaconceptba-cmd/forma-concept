@@ -41,9 +41,10 @@ async function vista(){const m=$('#m');m.querySelector('.prv-w')?.remove();const
 
 /* detalle de un producto: de dónde sale el sugerido, por medio de pago, por canal, cuenta completa y simulador */
 function detalle(f){if(!f)return;const R=reglas(),L=f.L,x=f.x;
-  const caso=(t,precio,o)=>{const c=precio>0?MG.cuentas(f.p.id,precio,o):null;return {t,precio,c}};
-  const medios=L?[caso('Tarjeta en 1 pago',L,{medio:'mp'}),caso(`Transferencia (−${Math.round(R.tr*100)}%)`,L*(1-R.tr),{medio:'transf'}),caso('3 cuotas sin interés',L,{medio:'cuotas'}),caso('Mezcla de siempre',L,{medio:'mix'})]:[];
-  const canales=L?[caso('Público',L,{medio:'mix'}),caso(`Profesional (−${Math.round(R.pro*100)}%)`,L*(1-R.pro),{medio:'mix'}),caso(`Mayorista (−${Math.round(R.may*100)}% sobre transferencia)`,L*(1-R.tr)*(1-R.may),{medio:'transf',mkt:false})]:[];
+  /* ojo: con medio 'transf' la cuenta ya descuenta el % de transferencia: se le pasa el precio SIN ese descuento (base) y se muestra el que paga */
+  const caso=(t,precio,o,base)=>{const b=base??precio,c=b>0?MG.cuentas(f.p.id,b,o):null;return {t,precio,c}};
+  const medios=L?[caso('Tarjeta en 1 pago',L,{medio:'mp'}),caso(`Transferencia (−${Math.round(R.tr*100)}%)`,L*(1-R.tr),{medio:'transf'},L),caso('3 cuotas sin interés',L,{medio:'cuotas'}),caso('Mezcla de siempre',L,{medio:'mix'})]:[];
+  const canales=L?[caso('Público',L,{medio:'mix'}),caso(`Profesional (−${Math.round(R.pro*100)}%)`,L*(1-R.pro),{medio:'mix'}),caso(`Mayorista (−${Math.round(R.may*100)}% sobre transferencia)`,L*(1-R.tr)*(1-R.may),{medio:'transf',mkt:false},L*(1-R.may))]:[];
   const tabla=(T,arr)=>`<h4 class="bx-t">${T}</h4><div class="wrap"><table class="nosort"><thead><tr><th></th><th class="n">Paga</th><th class="n">Te queda</th><th class="n">Margen</th><th class="n">Retorno</th></tr></thead><tbody>${arr.map(a=>`<tr><td>${a.t}</td><td class="n">${ars(a.precio)}</td><td class="n"><b class="${a.c&&a.c.neto<0?'neg':''}">${a.c?ars(a.c.neto):'—'}</b></td><td class="n">${a.c?pctTxt(a.c.margen):'—'}</td><td class="n">${a.c?pctTxt(a.c.ret):'—'}</td></tr>`).join('')}</tbody></table></div>`;
   const d=document.createElement('dialog');d.style.maxWidth='980px';d.style.width='96vw';document.body.appendChild(d);
   d.innerHTML=`<div class="dh"><h2>${esc(f.p.tipo+' '+f.p.nombre)} · precio</h2><button class="btn" data-x>Cerrar</button></div><div class="db">
