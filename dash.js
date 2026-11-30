@@ -52,7 +52,7 @@ const x2=v=>v==null||!isFinite(v)?'—':v.toFixed(2).replace('.',',');
 const pc=v=>v==null||!isFinite(v)?'—':(v*100).toFixed(1).replace('.',',')+'%';
 const K=(t,v,info,sub)=>`<div class="dk-k"><div class="dk-h"><span>${t}</span><i title="${esc(info)}">i</i></div><b>${v}</b><small>${sub||'&nbsp;'}</small></div>`;
 /* curva suave con área */
-function curva(vals,labels,fmt){const W=620,H=250,L=8,R=58,T=14,B=26,iw=W-L-R,ih=H-T-B,n=vals.length;
+function curva(vals,labels,fmt){const W=620,H=300,L=8,R=58,T=14,B=26,iw=W-L-R,ih=H-T-B,n=vals.length;
   const mx=Math.max(...vals,0),mn=Math.min(...vals,0),rg=(mx-mn)||1,X=i=>L+(n>1?i/(n-1):.5)*iw,Y=v=>T+(mx-v)/rg*ih;
   const P=vals.map((v,i)=>[X(i),Y(v)]);let d=`M${P[0][0]},${P[0][1]}`;
   for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;d+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}
@@ -94,8 +94,8 @@ window.iniTop=function(o){const {R,RP,D,V,pend,FIJ,dl}=o,n=R.n,tk=n?R.total/n:0,
     ${K('Ganancia por pedido',np==null?'—':fm(np),'Ganancia neta dividida por la cantidad de pedidos.')}
     ${K('ROAS neto',x2(nroas),'Por cada $1 de anuncio, cuánta ganancia te dejaron las ventas (ya sin costo, comisiones ni impuestos). Si es menor a 1, los anuncios pierden plata.')}
    </div></div></div>
-   <div class="dk-ch"><div class="dk-tabs">${Object.entries(SER).map(([k,s],i)=>`<button data-dk="${k}" class="${i?'':'on'}">${s.t}</button>`).join('')}</div>
-    <div id="dkc"></div></div></div>
+   <div class="dk-rc"><div class="dk-grp"><h3>Evolución</h3></div><div class="dk-ch"><div class="dk-tabs">${Object.entries(SER).map(([k,s],i)=>`<button data-dk="${k}" class="${i?'':'on'}">${s.t}</button>`).join('')}</div>
+    <div id="dkc"></div></div></div></div>
   <div class="dk-oh"><h3>Últimas ventas</h3><button class="btn" data-go2="pedidos">Ver todas →</button></div>
   <div class="dk-ord"><div class="wrap"><table><thead><tr><th>N°</th><th>Cliente</th><th class="hide-m">Canal</th><th>Estado</th><th class="hide-m">Fecha</th><th class="n">Total</th><th class="n hide-m">Te deja</th></tr></thead><tbody>
    ${L.map(x=>`<tr${/^#\d+$/.test(x.id)?` data-ord="${x.id.slice(1)}" data-oc="${x.canal}" style="cursor:pointer"`:''}><td>${esc(x.id)}</td><td><b>${esc(x.cli||'—')}</b></td><td class="hide-m">${CN[x.canal]||x.canal}</td><td><span class="dk-pill ${x.ok?(/entreg|envi|pag/i.test(x.est)?'dk-ok':'dk-ot'):'dk-pe'}">${esc(x.est)}</span></td><td class="hide-m">${fch(x.f)}</td><td class="n">${ars(x.tot)}</td><td class="n hide-m">${x.neto==null?'—':ars(x.neto)}</td></tr>`).join('')||'<tr><td colspan="7" class="hint">Todavía no hay ventas.</td></tr>'}

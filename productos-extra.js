@@ -27,6 +27,8 @@ async function extras(){const m=$('#m');if(!m||tab!=='productos')return;const tb
   /* 4a) colores quitados (ocultos y sin contenedor): no se muestran; se pueden ver con un clic */
   const quit=[...m.querySelectorAll('tr.vrow')].filter(tr=>{const ck=tr.querySelector('[data-vpub]');if(!ck)return false;const v=VARS.find(x=>x.sku===ck.dataset.vpub);return v&&v.publicado===false&&!ENPED.has(v.sku)});
   quit.forEach(tr=>{tr.hidden=true;tr.dataset.quit=1});
+  /* el "N colores" cuenta sólo los colores que se ven (los quitados no) */
+  tbl.querySelectorAll('tr[data-id]').forEach(tr=>{let n=0,x=tr.nextElementSibling;while(x&&x.classList.contains('vrow')){if(!x.hidden&&x.querySelector('[data-vpub]'))n++;x=x.nextElementSibling}const h=[...tr.querySelectorAll('td .hint')].find(e=>/colores? ↓/.test(e.textContent));if(h)h.textContent=n?`${n} color${n>1?'es':''} ↓`:'sin colores ↓'});
   if(quit.length&&!m.querySelector('[data-vqv]'))tbl.insertAdjacentHTML('afterend',`<p class="hint" style="margin-top:8px">${quit.length} color${quit.length>1?'es quitados':' quitado'} no se muestra${quit.length>1?'n':''} (no vienen en ningún contenedor). <button class="lnk" data-vqv>Ver</button></p>`);
   const vq=m.querySelector('[data-vqv]');if(vq)vq.onclick=()=>{m.querySelectorAll('tr[data-quit]').forEach(tr=>tr.hidden=!tr.hidden)};
   /* 4) colores que no vienen en ningún contenedor */
