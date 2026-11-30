@@ -50,7 +50,7 @@ window.skEnviar=function(e){if(e)e.preventDefault();const q=document.getElementB
 const fm=n=>{const a=Math.abs(n||0),s=n<0?'−':'';return a>=1e6?s+'$'+(a/1e6).toFixed(1).replace('.',',')+' M':a>=1e3?s+'$'+(a/1e3).toFixed(a>=1e5?0:1).replace('.',',')+' mil':s+'$'+Math.round(a)};
 const x2=v=>v==null||!isFinite(v)?'—':v.toFixed(2).replace('.',',');
 const pc=v=>v==null||!isFinite(v)?'—':(v*100).toFixed(1).replace('.',',')+'%';
-const K=(t,v,info,sub)=>`<div class="dk-k"><div class="dk-h"><span>${t}</span><i title="${esc(info)}">i</i></div><b>${v}</b><small>${sub||'&nbsp;'}</small></div>`;
+const K=(t,v,info,sub)=>`<div class="dk-k"><div class="dk-h"><span>${t}</span><i data-tip="${esc(info)}">i</i></div><b>${v}</b><small>${sub||'&nbsp;'}</small></div>`;
 /* curva suave con área */
 function curva(vals,labels,fmt){const W=620,H=300,L=8,R=58,T=14,B=26,iw=W-L-R,ih=H-T-B,n=vals.length;
   const mx=Math.max(...vals,0),mn=Math.min(...vals,0),rg=(mx-mn)||1,X=i=>L+(n>1?i/(n-1):.5)*iw,Y=v=>T+(mx-v)/rg*ih;
@@ -66,7 +66,7 @@ function curva(vals,labels,fmt){const W=620,H=300,L=8,R=58,T=14,B=26,iw=W-L-R,ih
   </svg><div class="dk-tip" hidden></div></div>`}
 
 window.iniTop=function(o){const {R,RP,D,V,pend,FIJ,dl}=o,n=R.n,tk=n?R.total/n:0,mrg=R.venta?R.neto/R.venta:null;
-  const mer=R.total&&R.ads?R.ads/R.total:null,roas=R.ads?R.total/R.ads:null,cpa=R.ads&&n?R.ads/n:null,np=n?R.neto/n:null,nroas=R.ads?R.g/R.ads:null;
+  const mer=R.total&&R.ads?R.ads/R.total:null,roas=R.ads?R.total/R.ads:null,cpa=R.ads&&n?R.ads/n:null,np=n?R.neto/n:null,nroas=R.ads?R.g/R.ads:null,beroas=R.g>0?R.total/R.g:null;
   const SER={gan:{t:'Ganancia neta',v:fm(R.neto),s:D.map(d=>Math.round(d.g-(d.ad||0)-FIJ/30)),f:fm},
     roas:{t:'ROAS neto',v:x2(nroas),s:D.map(d=>d.ad?+(d.g/d.ad).toFixed(2):0),f:x2},
     ped:{t:'Pedidos',v:String(n),s:D.map(d=>d.n),f:v=>String(Math.round(v))}};
@@ -91,7 +91,7 @@ window.iniTop=function(o){const {R,RP,D,V,pend,FIJ,dl}=o,n=R.n,tk=n?R.total/n:0,
     ${K('MER',pc(mer),'Qué parte de la facturación se va en anuncios. Cuanto más bajo, mejor.')}
     ${K('ROAS',x2(roas),'Por cada $1 de anuncio, cuánto facturaste (con IVA). Es el número que muestra Meta.')}
     ${K('Costo por venta',cpa==null?'—':fm(cpa),'Cuánto te costó en anuncios conseguir cada venta (CPA real).')}
-    ${K('Ganancia por pedido',np==null?'—':fm(np),'Ganancia neta dividida por la cantidad de pedidos.')}
+    ${K('ROAS de equilibrio',x2(beroas),'El ROAS mínimo para no perder plata con los anuncios. Si el ROAS de arriba es más alto que este número, los anuncios ganan plata; si es más bajo, pierden.',roas&&beroas?`<span class="${roas>=beroas?'pos':'neg'}">${roas>=beroas?'▲ estás por encima':'▼ estás por debajo'}</span>`:'')}
     ${K('ROAS neto',x2(nroas),'Por cada $1 de anuncio, cuánta ganancia te dejaron las ventas (ya sin costo, comisiones ni impuestos). Si es menor a 1, los anuncios pierden plata.')}
    </div></div></div>
    <div class="dk-rc"><div class="dk-grp"><h3>Evolución</h3></div><div class="dk-ch"><div class="dk-tabs">${Object.entries(SER).map(([k,s],i)=>`<button data-dk="${k}" class="${i?'':'on'}">${s.t}</button>`).join('')}</div>

@@ -77,6 +77,17 @@ window.UI={
     const val=tr=>{const c=tr.cells[i];if(!c)return '';const inp=c.querySelector('input:not([type=checkbox]),select');const t=(inp?inp.value:c.innerText).trim();const ck=c.querySelector('input[type=checkbox]');if(ck)return ck.checked?1:0;return fecha(t)??num(t)??t.toLowerCase()};
     const R=[...b.rows].map(tr=>[val(tr),tr]);R.sort((a,c)=>{const x=a[0],y=c[0];if(typeof x==='number'&&typeof y==='number')return (x-y)*d;return String(x).localeCompare(String(y),'es',{numeric:true})*d});R.forEach(r=>b.appendChild(r[1]))})})();
 
+/* globos de ayuda: pasar el mouse (o tocar en el celu) por un ⓘ muestra qué es */
+(function(){let tp=null;const show=el=>{const t=el.getAttribute('data-tip');if(!t)return;tp=tp||Object.assign(document.createElement('div'),{className:'ui-tip'});tp.textContent=t;document.body.appendChild(tp);
+  const r=el.getBoundingClientRect(),w=Math.min(280,innerWidth-24);tp.style.maxWidth=w+'px';const tw=tp.offsetWidth;tp.style.left=Math.max(12,Math.min(innerWidth-tw-12,r.left+r.width/2-tw/2))+'px';
+  const top=r.top-tp.offsetHeight-8;tp.style.top=(top<8?r.bottom+8:top)+'px'};const hide=()=>{if(tp)tp.remove()};
+  const fix=e=>{const el=e.target.closest&&e.target.closest('i[title],.dk-h i[title]');if(el){el.setAttribute('data-tip',el.getAttribute('title'));el.removeAttribute('title')}};
+  document.addEventListener('mouseover',e=>{fix(e);const el=e.target.closest&&e.target.closest('[data-tip]');if(el)show(el)});
+  document.addEventListener('mouseout',e=>{if(e.target.closest&&e.target.closest('[data-tip]'))hide()});
+  document.addEventListener('click',e=>{fix(e);const el=e.target.closest&&e.target.closest('[data-tip]');if(el){show(el);setTimeout(hide,3500)}else hide()},true);
+  addEventListener('scroll',hide,true)})();
+document.head.insertAdjacentHTML('beforeend','<style>.ui-tip{position:fixed;z-index:9999;background:#141414;color:#fff;font:12.5px/1.4 var(--f,system-ui);padding:8px 11px;border-radius:9px;box-shadow:0 6px 20px rgba(0,0,0,.18);pointer-events:none}[data-tip]{cursor:help}</style>');
+
 /* fotos: tocar para agrandar */
 document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('#m td img,.od-it img');if(!im||im.closest('a,button,label')||!im.src)return;e.preventDefault();e.stopPropagation();
   const v=document.createElement('div');v.className='ui-lb';v.innerHTML=`<img src="${im.currentSrc||im.src}" alt="">`;v.onclick=()=>v.remove();document.body.appendChild(v);

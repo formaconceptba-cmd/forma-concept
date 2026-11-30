@@ -92,6 +92,16 @@ async function cambiarEstado(o,est){let tr_=null;
   if(est==='cancelado'&&!confirm(`¿Cancelar la venta #${o.id}? Si ya tenía factura, se genera la nota de crédito.`))return;
   const {data:{session}}=await sb.auth.getSession();const rr=await fetch('/api/estado',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({id:o.id,estado:est,...(tr_?{tracking_envio:tr_}:{})})});const dd=await rr.json().catch(()=>({}));
   if(!rr.ok)return toast(dd.error||'No se pudo cambiar el estado');toast(dd.mail?'Listo, y le avisamos al cliente por mail':'Listo');await loadOrders();drawOrders()}
+/* cuánto te deja la venta: las mismas cuentas que Inicio y Estado de resultados (ventasRent) */
+function ganHTML(o){const T=TX(),its=o.order_items||[],venta=o.total/(1+T.IVA),iva=o.total-venta;let falta=false;
+  const cprod=its.reduce((a,i)=>{const c=i.costo_unit!=null?+i.costo_unit:(typeof cuR==='function'?cuR(i.product_id):null);if(c==null){falta=true;return a}return a+c*i.cantidad},0);
+  const com=o.comision_real!=null?+o.comision_real:o.total*T.COM,env=/gratis|express/i.test(o.envio||'')?T.ENV:0,iibb=venta*T.IIBB,chq=o.total*T.CHQ,g=venta-cprod-com-env-iibb-chq;
+  const R=(t,v,h)=>`<div><b style="text-align:left;font-weight:400">${t}</b><span>${h||''}</span><em class="neg">− ${ars(v)}</em></div>`;
+  return `<div class="od-sec"><h3>Cuánto te deja</h3></div><div class="od-card"><div class="od-pay">
+   <div><b style="text-align:left;font-weight:400">Cobraste</b><span></span><em>${ars(o.total)}</em></div>
+   ${R('IVA',iva,'va a ARCA')}${R('Costo de los productos',cprod,falta?'falta el costo de algún producto':'puesto en Argentina')}${R('Comisión de cobro',com,o.comision_real!=null?'la real de Mercado Pago':'estimada')}${env?R('Envío que pagás vos',env):''}${R('Ingresos Brutos',iibb)}${R('Impuesto al cheque',chq)}
+   <div class="tot"><b style="text-align:left">Te queda</b><span>${venta?Math.round(g/venta*100)+'% de la venta sin IVA':''}</span><b class="${g<0?'neg':'pos'}">${ars(g)}</b></div></div>
+   <div class="od-foot"><span>Antes de anuncios y gastos fijos</span><span>Igual que la columna "Te deja" de Inicio</span></div></div>`}
 async function ordDet(o){
   const [{data:fa},{data:dv},{data:dp},{data:ot}]=await Promise.all([sb.from('facturas').select('*').eq('order_id',o.id),sb.from('devoluciones').select('*').eq('order_id',o.id),sb.from('despachos').select('*').eq('order_id',o.id),
     o.email?sb.from('orders').select('id,created_at,estado,total').eq('email',o.email).order('created_at'):Promise.resolve({data:[]})]);
@@ -125,6 +135,7 @@ async function ordDet(o){
     <div><b style="text-align:left;font-weight:400">Envío</b><span>${esc(o.envio||'')}</span><em>${o.costo_envio?ars(o.costo_envio):'Gratis'}</em></div>
     <div class="tot"><b style="text-align:left">Total</b><span></span><b>${ars(o.total)}</b></div></div>
     <div class="od-foot"><span>${esc(medioTxt(o))}</span><span>${o.comision_real!=null?'Comisión Mercado Pago '+ars(o.comision_real):o.medio_pago==='transferencia'?'Sin comisión':'Comisión de Mercado Pago: se completa cuando se acredita'}</span></div></div>
+   ${['pagado','en_camino','entregado'].includes(o.estado)?ganHTML(o):''}
   </div>
   <aside class="od-side">
    <div><h2>${esc(o.nombre||'Cliente')}</h2>${o.email?`<div class="ln">${icS('mail')}<a href="mailto:${esc(o.email)}">${esc(o.email)}</a></div>`:''}${o.telefono?`<div class="ln">${icS('tel')}${esc(o.telefono)}</div>`:''}<div class="ln">${icS('bag')}${okC.length} compra${okC.length===1?'':'s'}</div>${o.dni?`<div class="ln">${icS('id')}DNI ${esc(o.dni)}</div>`:''}</div>
