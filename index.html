@@ -700,12 +700,12 @@ body.home:not(.scrolled) header{background:transparent!important;-webkit-backdro
 /* inicio: títulos de Acero y Laqueados con la tipografía de siempre */
 body .vk-t h2{font-family:var(--f)!important;font-size:34px!important;line-height:1.15!important;letter-spacing:-.01em!important;font-weight:400!important}
 /* ficha de producto */
-.pdp .pp{font-size:28px!important;line-height:1.1;font-weight:500!important}.pdp .pp s{font-size:15px!important;font-weight:400}
+.pdp .pp{font-size:20px!important;line-height:1.15;font-weight:400!important}.pdp .pp,.pdp .pp *{font-weight:400!important}.pdp .pp s{font-size:15px!important;font-weight:400}
 .pr1{justify-content:flex-start!important;align-items:center!important}
 .pdp .ptag{margin:0;padding:3px 9px;border-radius:999px;background:#6E1F2B;color:#fff;font-size:11px!important}
 .pdp .psi{font-size:12px!important;margin:6px 0 12px}
 .pdp .ptr{border-left:3px solid #6E1F2B;padding:2px 0 2px 10px;font-size:13px!important}
-.pdp .ptr b{font-size:21px!important}.pdp .ptr .ptr-o{display:inline-block;margin-left:6px;color:#6E1F2B;font-weight:600!important;font-size:12px!important}
+.pdp .ptr b{font-size:24px!important;font-weight:700!important}.pdp .ptr .ptr-o{display:inline-block;margin-left:6px;color:#6E1F2B;font-weight:600!important;font-size:12px!important}
 .pdp .ptr small{display:block;margin-top:3px;font-size:12px!important;color:#55534d}.pdp .ptr0{border-left-color:var(--line)}
 .pdp .pcl{margin:20px 0 10px}.pdp .pcl .swn{font-size:12px!important;color:var(--ink)!important}
 .chips.sw{gap:10px;margin-bottom:6px}
@@ -728,7 +728,7 @@ body .vk-t h2{font-family:var(--f)!important;font-size:34px!important;line-heigh
  .pmw{display:flex}.pmw .ph{height:auto!important;flex:1;min-height:calc(100svh - 110px)!important}
  .pdp .info .pdesc{margin-top:auto;padding-top:22px}
 }
-@media (max-width:900px){.pdp .pp{font-size:25px!important}}
+@media (max-width:900px){.pdp .pp{font-size:19px!important}.pdp .ptr b{font-size:23px!important}}
 /* carrito */
 .dr aside{border-radius:20px 0 0 20px}
 .dr aside .ls *,.dr aside .ft *{text-transform:none!important;letter-spacing:0!important}
@@ -756,6 +756,7 @@ body .vk-t h2{font-family:var(--f)!important;font-size:34px!important;line-heigh
 .cbar2-l small{position:absolute;top:0;width:100px;transform:translateX(-50%);text-align:center;font-size:10.5px;line-height:1.3;color:var(--soft);text-transform:none;letter-spacing:0}
 .cbar2-l small.r{transform:translateX(-100%);text-align:right}.cbar2-l small.l{transform:none;text-align:left}
 .cbar2-l small b{display:block;color:var(--ink);font-size:11.5px}.cbar2-l small.ok{color:#6E1F2B}
+.cbar2-l{display:flex;gap:10px;height:auto!important}.cbar2-l small{position:static!important;transform:none!important;width:auto!important;flex:1;text-align:center!important}.cbar2-l small:first-child{text-align:left!important}.cbar2-l small:last-child{text-align:right!important}
 /* checkout (estilo Shopify / David) */
 body.ckp header,body.ckp .ftr,body.ckp .pbar{display:none!important}
 .ck3{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:100svh;text-transform:none;letter-spacing:0;font-size:14px}
@@ -794,10 +795,10 @@ body.ckp header,body.ckp .ftr,body.ckp .pbar{display:none!important}
 .ck3 .cbar2{margin:6px 0 0}
 @media (max-width:900px){.ck3{grid-template-columns:1fr}.ck3-l{padding:22px 16px 48px}.ck3-f{grid-template-columns:1fr}.ck3-lg{font-size:34px!important}}
 /* cartel de cookies: chico, abajo, con el diseño de la página */
-.ck{left:16px!important;right:auto!important;bottom:16px!important;max-width:min(380px,calc(100% - 32px))!important;background:#fff!important;color:var(--ink)!important;border:1px solid var(--line);border-radius:18px;padding:16px 18px!important;box-shadow:0 12px 34px rgba(0,0,0,.12);font-size:13px!important;gap:12px!important}
+.ck{left:16px!important;right:auto!important;bottom:16px!important;max-width:min(380px,calc(100% - 32px))!important;background:rgba(226,225,221,.72)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--ink)!important;border:1px solid var(--line);border-radius:18px;padding:16px 18px!important;box-shadow:0 12px 34px rgba(0,0,0,.12);font-size:13px!important;gap:12px!important}
 .ck,.ck *{text-transform:none!important;letter-spacing:0!important}
 .ck a{color:var(--ink)!important}.ck div{justify-content:flex-start!important}
-.ck button{border:1px solid var(--line)!important;color:var(--ink)!important;border-radius:999px;padding:9px 18px!important;background:#fff!important}
+.ck button{border:1px solid rgba(0,0,0,.12)!important;color:var(--ink)!important;border-radius:999px;padding:9px 18px!important;background:rgba(255,255,255,.55)!important}
 .ck button.ok{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
 /* cartel de bienvenida (a los 20 s en el inicio) */
 .nlp2{position:fixed;inset:0;z-index:70;background:rgba(20,20,20,.45);display:grid;place-items:center;padding:16px;opacity:0;transition:opacity .4s}
@@ -1012,8 +1013,17 @@ function retiroTxt(){const c=typeof CFGT!=='undefined'?CFGT:{};return `Retiro si
 function MIL(){const M=[],T=TRT(),g=envGratisDesde();if(T)T.forEach(([d,q])=>M.push([d,q+'% off con transferencia']));if(g)M.push([g,'envío gratis']);const by={};M.forEach(([d,t])=>(by[d]=by[d]||[]).push(t));return Object.keys(by).map(Number).sort((a,b)=>a-b).map(d=>({d,t:by[d].join(' + ')}))}
 function barra(sub){const M=MIL();if(!M.length||esProfT())return '';const max=M[M.length-1].d,nx=M.find(m=>sub<m.d),ok=M.filter(m=>sub>=m.d),par=[];
   ok.forEach(m=>m.t.split(' + ').forEach(t=>{const i=/transferencia/.test(t)?par.findIndex(u=>/transferencia/.test(u)):-1;if(i>=0)par[i]=t;else par.push(t)}));
-  const msg=nx?`Te faltan <b>${ars(nx.d-sub)}</b> para ${nx.t}`:`¡Genial! Tenés ${par.join(' y ')}`,pos=d=>d/max*100;
-  return `<div class="cbar2"><p>${msg}</p><div class="cbar2-t"><i style="width:${Math.min(100,sub/max*100)}%"></i>${M.map(m=>`<span class="${sub>=m.d?'ok':''}" style="left:${pos(m.d)}%"></span>`).join('')}</div><div class="cbar2-l">${M.map(m=>`<small class="${sub>=m.d?'ok':''} ${pos(m.d)>=90?'r':pos(m.d)<25?'l':''}" style="left:${pos(m.d)}%"><b>${ars(m.d)}</b>${m.t}</small>`).join('')}</div></div>`}
+  const msg=nx?`Te faltan <b>${ars(nx.d-sub)}</b> para ${nx.t}`:`Tenés ${par.join(' y ')}`,pos=d=>d/max*100,T=Math.min(100,sub/max*100),P0=Math.min(BAR_PREV,T);
+  return `<div class="cbar2"><p>${msg}</p><div class="cbar2-t"><i style="width:${BAR_PREV}%" data-w="${T}"></i>${M.map(m=>`<span class="${pos(m.d)<=P0?'ok':''}" data-p="${pos(m.d)}" style="left:${pos(m.d)}%"></span>`).join('')}</div><div class="cbar2-l">${M.map(m=>`<small class="${pos(m.d)<=P0?'ok':''} ${pos(m.d)>=90?'r':pos(m.d)<25?'l':''}" style="left:${pos(m.d)}%"><b>${ars(m.d)}</b>${m.t}</small>`).join('')}</div></div>`}
+/* la barrita se llena de a poco desde donde estaba: al llegar a cada beneficio hace una pausa y se prende */
+let BAR_PREV=0;
+function animBar(root,delay){const b=(root||document).querySelector('.cbar2');if(!b||b.dataset.an)return;b.dataset.an=1;const i=b.querySelector('.cbar2-t i'),T=+i.dataset.w,S=[...b.querySelectorAll('.cbar2-t span')],L=[...b.querySelectorAll('.cbar2-l small')];
+  const on=(k,v)=>{S[k]&&S[k].classList.toggle('ok',v);L[k]&&L[k].classList.toggle('ok',v)};let cur=BAR_PREV;BAR_PREV=T;
+  if(T<cur){S.forEach((s,k)=>{if(+s.dataset.p>T)on(k,false)});i.style.transition='width .5s ease';requestAnimationFrame(()=>i.style.width=T+'%');return}
+  const stops=S.map(s=>+s.dataset.p).filter(p=>p>cur&&p<=T);
+  const step=()=>{const nx=stops.find(p=>p>cur),to=nx!=null?nx:T,dur=Math.max(300,(to-cur)*16);i.style.transition=`width ${dur}ms cubic-bezier(.4,0,.2,1)`;i.style.width=to+'%';
+    setTimeout(()=>{cur=to;if(nx!=null){on(S.findIndex(s=>+s.dataset.p===nx),true);setTimeout(step,450)}},dur)};
+  setTimeout(()=>requestAnimationFrame(step),delay||60)}
 /* precio final en el checkout: promo o código (el mayor, no se suman). Profesionales: su precio, sin promos. */
 function precioCk(p,tr){if(!p)return 0;if(esProfT())return (tr&&p.transf?p.transf:p.price)||0;
   if(tr&&TRT()){const q=trPct(cart.reduce((a,l)=>a+precioCk(byId(l.id),false)*l.q,0))||0;return Math.round(precioCk(p,false)*(1-q))}
@@ -1501,6 +1511,7 @@ function drawCart(){
   $('#cartList').innerHTML=cart.length?barra(t)+cart.map((l,i)=>{const p=byId(l.id);return `<div class="ci"><div class="ph"><img src="${src(p.img)}" alt=""></div>
     <div><b class="ci-n">${esc(title(p))}</b><small>${esc(p.colors[l.c][0])}</small><div class="q"><span class="qb"><button data-q="${i},-1" aria-label="Uno menos">−</button><span>${l.q}</span><button data-q="${i},1" aria-label="Uno más">+</button></span><button class="ci-x" data-rm="${i}">Quitar</button></div></div>
     <div class="ci-p">${ars(precioCk(p,false)*l.q)}</div></div>`}).join(''):'<p class="empty">Tu carrito está vacío.</p>';
+  setTimeout(()=>animBar($('#cartList'),$('#dr').classList.contains('on')?60:420),0);
   if(location.hash==='#checkout'&&!animating&&$('.ck3'))setTimeout(render,0);
   if(false){const cbm=cart.reduce((s,l)=>s+(byId(l.id).cbm||0)*l.q,0),tot=CONT.usado+cbm,pc=Math.min(100,Math.round(tot/CONT.cap*100)),pc0=Math.min(100,Math.round(CONT.usado/CONT.cap*100)),bad=cart.filter(l=>l.q<(byId(l.id).moq||1));
     $('#cartFt').innerHTML=cart.length?`<div><span>Total profesional</span><span>${ars(t)}</span></div><div style="color:var(--soft)"><span>IVA incluido</span><span>${ars(Math.round(t-t/1.21))}</span></div>
@@ -1629,7 +1640,7 @@ function render(){
   document.body.classList.toggle('frm',h==='frm'||h.startsWith('frm/'));
   document.body.classList.toggle('home',home);document.body.classList.toggle('ckp',h==='checkout'&&cart.length>0);
   app.innerHTML=html;
-  if(h==='en-tu-casa')arInit();else if(arStream)arStop();
+  if(h==='en-tu-casa')arInit();else if(arStream)arStop();if(h==='checkout')animBar($('#app'),300);
   applyPos();rvPar();silInit();hsInit();{const s=document.querySelector(".sil");if(s){if(!("IntersectionObserver" in window))s.classList.add("on");else{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){s.classList.add("on");o.disconnect()}},{threshold:.3});o.observe(s)}}}
   document.querySelectorAll('header [data-r]').forEach(a=>a.classList.toggle('on',h==='tienda'&&a.dataset.r==='tienda'||h==='tienda/'+a.dataset.r||h===a.dataset.r));
   carI=0; carStart();
