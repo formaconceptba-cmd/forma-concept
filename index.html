@@ -685,7 +685,7 @@ body .nac-big>span{font-size:30px!important;letter-spacing:.06em!important;text-
 .sec-nac h3{display:none}
 /* ===== diseño 2 (dic 2026) ===== */
 /* menú de arriba: blanco al 90% con desenfoque, como davidprotein */
-header{background:rgba(247,247,245,.9)!important;-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px)}
+header{background:rgba(247,247,245,.1)!important;-webkit-backdrop-filter:saturate(1.8) blur(18px);backdrop-filter:saturate(1.8) blur(18px)}
 body.home:not(.scrolled) header{background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 /* portada: video y foto con dos barritas que avanzan (como cúmulo) */
 .hs{position:relative;overflow:hidden;background:#111}
@@ -1037,7 +1037,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-cupx]')){CUP=nu
 /* franja con cuenta regresiva arriba del inicio */
 function promoBar(){if(esProfT())return '';const x=PROMOS.find(y=>y.cuenta_regresiva&&y.hasta);
   if(!x){const c=typeof CFGT!=='undefined'?CFGT:{};const cp=cuPromo();if(+c.cartel_on===1&&c.cartel_txt)return `<div class="pbar"><b>${esc(c.cartel_txt)}</b>${c.cartel_link?`<a href="${esc(c.cartel_link)}">${esc(c.cartel_btn||'Ver más')}</a>`:''}</div>`;
-    if(cp)return `<div class="pbar"><b>Hasta ${cp.n} cuotas sin interés</b><span>en compras desde ${ars(cp.desde)}</span><a href="#tienda">Ver productos</a></div>`;return ''}return `<div class="pbar"><b>${esc(x.banner||(x.nombre+' · '+Math.round(x.pct*100)+'% OFF'))}</b><span>Termina en <em data-cd="${esc(x.hasta)}">${cdTxt(x.hasta)}</em></span><a href="#tienda">Ver productos</a></div>`}
+    if(cp&&c.cartel_cuotas!=='0')return `<div class="pbar"><b>Hasta ${cp.n} cuotas sin interés</b><span>en compras desde ${ars(cp.desde)}</span><a href="#tienda">Ver productos</a></div>`;return ''}return `<div class="pbar"><b>${esc(x.banner||(x.nombre+' · '+Math.round(x.pct*100)+'% OFF'))}</b><span>Termina en <em data-cd="${esc(x.hasta)}">${cdTxt(x.hasta)}</em></span><a href="#tienda">Ver productos</a></div>`}
 /* cuenta regresiva de la portada: hasta el 20/03/2027 (hora de Buenos Aires) */
 const cdCfg=()=>typeof CFGT!=='undefined'?CFGT:{};
 const cdFin=()=>new Date((cdCfg().cd_fecha||'2027-03-20')+'T00:00:00-03:00');
@@ -1809,7 +1809,8 @@ function openMenu(){document.body.classList.add('menu-on');$('#menuBtn').setAttr
 function closeMenu(){document.body.classList.remove('menu-on');$('#menuBtn').setAttribute('aria-expanded','false')}
 $('#msh').addEventListener('click',closeMenu);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeMenu()}});
-const onScroll=()=>{document.body.classList.toggle('scrolled',scrollY>20);fsScroll()};
+/* en el inicio, el menú de arriba queda transparente hasta pasar el video y la foto de la portada; después, 90% transparente con desenfoque */
+const onScroll=()=>{const hs=document.body.classList.contains('home')&&document.querySelector('.hs');document.body.classList.toggle('scrolled',scrollY>(hs?hs.offsetHeight-60:20));fsScroll()};
 addEventListener('scroll',onScroll,{passive:true});
 /* cinta de siluetas: avanza sola (15 s por vuelta) y se puede arrastrar con el dedo o el mouse */
 function silInit(){document.querySelectorAll('.sil-t:not([data-ok])').forEach(silRun);vidInit();setTimeout(edMark,400);hpromoPos()}
