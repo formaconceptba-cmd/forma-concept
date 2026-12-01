@@ -93,7 +93,7 @@ export default async function handler(req, res) {
     for (const i of items) {
       const K = i.sku ? KJ.filter(k => k.sku === i.sku) : [], m = M[i.p.id] || {};
       bultos += i.q * (K.length || m.cajas_por_unidad || 1);
-      m3 += i.q * (K.length && K.every(k => k.cbm) ? K.reduce((a, k) => a + +k.cbm, 0) : (+m.cbm || 0) * (m.piezas_por_caja || 1));
+      if (i.p.linea !== 'Nacional') m3 += i.q * (K.length && K.every(k => k.cbm) ? K.reduce((a, k) => a + +k.cbm, 0) : (+m.cbm || 0) * (m.piezas_por_caja || 1));
     }
     // Envío por volumen: queda apagado hasta que se carguen las tarifas de Pailos (config_tienda.envio_m3_activo = 1 y tabla envio_tarifas)
     const CT = Object.fromEntries((await (await sb('config_tienda?select=key,value')).json()).map(x => [x.key, x.value]));
@@ -103,7 +103,11 @@ export default async function handler(req, res) {
     const interior = zona === 'int';
     let TZ = null; if (cpN) { try { [TZ] = await (await sb(`envio_tarifas?select=*&activo=eq.true&desde_cp=lte.${cpN}&hasta_cp=gte.${cpN}&order=orden&limit=1`)).json(); } catch (e) {} }
     const pM3 = TZ && TZ.precio_m3 != null ? +TZ.precio_m3 : +EP.lmcEnvioM3 || 60000, pMin = TZ && TZ.minimo != null ? +TZ.minimo : +EP.lmcEnvioMin || 15000, prep = +EP.lmcPrep || 1200;
-    const lmcEnv = Math.round(Math.max(pMin, m3 * pM3)), subtotal = items.reduce((a, i) => a + i.precio * i.q, 0);
+    // Los nacionales no salen de LMC: los despacha FORMA aparte (después de la compra). Se cobra un aproximado con la misma tarifa por m³ (m³ cargados en el panel: config_tienda.m3_nac).
+    let M3N = {}; try { M3N = JSON.parse(CT.m3_nac || '{}') || {}; } catch (e) {}
+    const NAC = items.filter(i => i.p.linea === 'Nacional'), hayImp = items.length > NAC.length, m3Nac = NAC.reduce((a, i) => a + i.q * (+M3N[i.p.id] || 0), 0);
+    const nacEnv = NAC.length ? Math.round(Math.max(pMin, m3Nac * pM3)) : 0;
+    const lmcEnv = hayImp ? Math.round(Math.max(pMin, m3 * pM3)) : 0, prepL = hayImp ? prep : 0, subtotal = items.reduce((a, i) => a + i.precio * i.q, 0);
     // Regla base: 'real' = costo LMC × % que se le cobra al cliente (100 = todo; 70 = absorbemos 30%); 'zona' = fijo por zona. ('gratis' = la versión vieja: real + gratis desde.)
     // Encima se combinan: gratis desde un monto y una promo de envío gratis entre dos fechas (cada una dice si incluye el interior).
     const regla = CT.envio_regla === 'gratis' ? 'real' : ['real', 'zona'].includes(CT.envio_regla) ? CT.envio_regla : '';
@@ -113,10 +117,10 @@ export default async function handler(req, res) {
     const pOn = CT.envio_promo_desde && CT.envio_promo_hasta && hoyAR >= CT.envio_promo_desde && hoyAR <= CT.envio_promo_hasta;
     const pOk = pOn && subtotal >= (+CT.envio_promo_min || 0) && (!interior || CT.envio_promo_int === '1');
     const motivo = gOk ? 'gratis_desde' : pOk ? 'promo' : null;
-    const cobrar = () => motivo ? 0 : regla === 'zona' ? Math.round(+CT[interior ? 'envio_fijo_int' : 'envio_fijo_amba'] || 0) : conIva((lmcEnv + prep) * pct / 100);
+    const cobrar = () => motivo ? 0 : regla === 'zona' ? Math.round(+CT[interior ? 'envio_fijo_int' : 'envio_fijo_amba'] || 0) : conIva((lmcEnv + prepL + nacEnv) * pct / 100);
     if (regla && zona && envio !== 'retiro') { envio = interior ? 'interior_lmc' : 'domicilio'; costoEnvio = cobrar(); }
-    const lmc = { zona: envio === 'retiro' ? 'retiro' : interior ? 'interior' : 'amba', m3: Math.round(m3 * 1000) / 1000, envio: envio === 'retiro' ? 0 : lmcEnv, prep, regla: regla || null, pct: regla === 'real' ? pct : null, motivo };
-    if (body.cotizar) return res.status(200).json({ regla, zona, m3: lmc.m3, subtotal, precio: regla && zona ? cobrar() : null, envio: regla && zona ? (interior ? 'interior_lmc' : 'domicilio') : null, motivo, promoHasta: pOn ? CT.envio_promo_hasta : null,
+    const lmc = { zona: envio === 'retiro' ? 'retiro' : interior ? 'interior' : 'amba', m3: Math.round(m3 * 1000) / 1000, envio: envio === 'retiro' ? 0 : lmcEnv, prep: prepL, nac: NAC.length ? { m3: Math.round(m3Nac * 1000) / 1000, est: envio === 'retiro' ? 0 : nacEnv } : null, regla: regla || null, pct: regla === 'real' ? pct : null, motivo };
+    if (body.cotizar) return res.status(200).json({ regla, zona, m3: lmc.m3, subtotal, precio: regla && zona ? cobrar() : null, envio: regla && zona ? (interior ? 'interior_lmc' : 'domicilio') : null, motivo, nac: NAC.length > 0, promoHasta: pOn ? CT.envio_promo_hasta : null,
       gratisDesde: gDesde && (!interior || CT.envio_gratis_int === '1') ? gDesde : null });
     if (!regla && CT.envio_m3_activo === '1' && (envio === 'gratis' || envio === 'interior') && cpN) {
       const [t] = await (await sb(`envio_tarifas?select=*&activo=eq.true&desde_cp=lte.${cpN}&hasta_cp=gte.${cpN}&order=orden&limit=1`)).json();

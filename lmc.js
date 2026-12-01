@@ -40,10 +40,10 @@ async function real(P){const w=$('#m').querySelector('#lreal');if(!w)return;cons
   const O=(data||[]).filter(o=>['pagado','en_camino','entregado'].includes(o.estado)&&o.tracking&&o.tracking.lmc);
   const proy=+P.envioEnPrecio===1?'el envío de cada producto va dentro de su precio sugerido':`se reserva el ${eP(+P.entrega||0)} de cada venta para envíos`;
   if(!O.length){w.innerHTML=`<p style="margin:0">En la proyección, ${proy}.</p><p class="hint" style="margin:6px 0 0">Todavía no hay ventas con LMC. Cuando empiecen, acá vas a ver cuánto costaron los envíos, cuánto cobraste y cuánto absorbiste, contra lo proyectado.</p>`;return}
-  const venta=O.reduce((a,o)=>a+(+o.total-(+o.costo_envio||0))/1.21,0),costo=O.reduce((a,o)=>a+(+o.tracking.lmc.envio||0)+(+o.tracking.lmc.prep||0),0),cobrado=O.reduce((a,o)=>a+(+o.costo_envio||0)/1.21,0),abs=costo-cobrado,pr=venta?abs/venta:0,pp=+P.envioEnPrecio===1?null:+P.entrega||0;
+  const venta=O.reduce((a,o)=>a+(+o.total-(+o.costo_envio||0))/1.21,0),costo=O.reduce((a,o)=>a+(+o.tracking.lmc.envio||0)+(+o.tracking.lmc.prep||0)+(o.tracking.lmc.nac?+o.tracking.lmc.nac.est||0:0),0),cobrado=O.reduce((a,o)=>a+(+o.costo_envio||0)/1.21,0),abs=costo-cobrado,pr=venta?abs/venta:0,pp=+P.envioEnPrecio===1?null:+P.entrega||0;
   w.innerHTML=`<div class="kq kq3">${[['Ventas con LMC',O.length+' · '+ars(venta)+' sin IVA'],['Costo de envíos LMC',ars(costo)+' + IVA'],['Cobrado a clientes',ars(cobrado)+' sin IVA'],['Absorbiste',`${ars(abs)} · ${eP(pr)} de la venta`]].map(([t,v])=>`<div><span>${t}</span><b>${v}</b></div>`).join('')}</div>
    <p class="hint" style="margin:8px 0 0">En la proyección, ${proy}.${pp!=null?` Real: ${eP(pr)} → ${pr>pp?'<b class="neg">absorbés más de lo proyectado</b>':'<b class="pos">dentro de lo proyectado</b>'}.`:''}</p>`}
-function m3Cod(cod){const m=typeof byCod==='function'?byCod(cod):null;return m?(+m.cbm||0)*(+m.piezas_por_caja||1):0}
+function m3Cod(cod){const m=typeof byCod==='function'?byCod(cod):null;return m?(+m.cbm||0)*(+m.piezas_por_caja||1):+(window.M3NAC||{})[cod]||0}
 async function guardarPar(k,v){ECO.par[k]=v;const {error}=await sb.from('eco_param').upsert({id:1,par:ECO.par,aranceles:ECO.ar,updated_at:new Date().toISOString()});if(window.MG)MG.ok=false;return !error}
 const cfgSet=(k,v)=>sb.from('config_tienda').upsert({key:k,value:String(v)});
 
@@ -52,7 +52,8 @@ async function drawLMC(){const m=$('#m');m.innerHTML='<p class="hint">Cargando�
   const [{data:ct},{data:tz}]=await Promise.all([sb.from('config_tienda').select('key,value'),sb.from('envio_tarifas').select('*').order('orden')]);if(tab!=='envios')return;
   CT=Object.fromEntries((ct||[]).map(r=>[r.key,r.value]));TZ=tz||[];const P=ECO.par,tc=+P.tc||1,reg=CT.envio_regla||'';
   const ingreso=(+P.lmcRetiroPuerto||0)+(+P.lmcVacio||0)+(+P.lmcDescarga||0),m3mes=(+P.lmcPosDia||0)*30/((+P.lmcPalletM3||1.8)*(+P.lmcOcup||0.75));
-  const PL=(typeof prods!=='undefined'?prods:[]).filter(p=>p.linea!=='Nacional'&&m3Cod(p.id)>0);
+  try{window.M3NAC=JSON.parse(CT.m3_nac||'{}')||{}}catch(e){window.M3NAC={}}
+  const PL=(typeof prods!=='undefined'?prods:[]).filter(p=>m3Cod(p.id)>0);
   m.innerHTML=`<div class="bar"><b style="font:500 20px Outfit,sans-serif">Depósito y envíos · LMC</b><span class="sp"></span><button class="btn dk" id="lmcIA">Cargar una cotización con IA</button></div>
    <p class="hint" style="max-width:860px">LMC Logística (Moreno) reemplaza a Pailos. Cobra cada pedido según sus m³, la posición de pallet por día y el ingreso de cada contenedor. Todos los valores son <b>+ IVA</b> y se pueden cambiar cuando llegue la propuesta firmada.</p>
    <section class="bx" style="--cc:var(--c-deposito)"><header class="bx-h"><i></i><h3>Tarifas de LMC</h3><span class="hint">+ IVA · las usan contenedores, precios, Gastos y la tienda</span></header><div class="bx-b">
