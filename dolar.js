@@ -9,7 +9,7 @@
 const CASAS=[['oficial','Oficial (banco)'],['mayorista','Mayorista'],['bolsa','MEP'],['blue','Blue']];
 let DV=null,HOY=null,HOYT=0;
 const pc=v=>(v>=0?'+':'')+(v*100).toFixed(1).replace('.',',')+'%';
-async function cfg(){if(!DV)try{const {data}=await sb.from('config_tienda').select('value').eq('key','dolar').maybeSingle();DV=JSON.parse((data&&data.value)||'{}')||{}}catch(e){return {casa:'oficial',colchon:0,hist:[]}}
+async function cfg(){if(!DV)try{const {data}=await sb.from('config_tienda').select('value').eq('key','dolar').maybeSingle();DV=JSON.parse((data&&data.value)||'{}')||{}}catch(e){DV={}}
   DV.casa=DV.casa||'oficial';DV.colchon=+DV.colchon||0;DV.hist=DV.hist||[];if(!DV.precios&&typeof ST!=='undefined'&&+ST.tc){DV.precios=+ST.tc;guardar()}return DV}
 const guardar=()=>sb.from('config_tienda').upsert({key:'dolar',value:JSON.stringify(DV)});
 async function hoy(){if(HOY&&Date.now()-HOYT<6e5)return HOY;try{const r=await fetch('https://dolarapi.com/v1/dolares');const a=await r.json();HOY=Object.fromEntries(a.map(x=>[x.casa,x]));HOYT=Date.now()}catch(e){}return HOY}

@@ -200,7 +200,14 @@ function editar(g,tipo){g=Object.assign({tipo,categoria:CATS[0],monto:'',desde:h
     const {error}=g.id?await sb.from('gastos').update(row).eq('id',g.id):await sb.from('gastos').insert(row);if(error)return q('#g_e').textContent='No se pudo: '+error.message;
     d.close();d.remove();toast('Guardado');pintar()}}
 
-async function pintar(){if(tab!=='gastos')return;$('#m').innerHTML='<p class="hint">Cargando…</p>';await cargar();if(tab!=='gastos')return;$('#m').innerHTML=html();const m=$('#m');
+/* una misma página, dos vistas: Rentabilidad (sólo mirar) y Gastos e impuestos (sólo cargar) */
+const GV=()=>tab==='gastos'||tab==='rentab';
+const SOLO={rentab:['g-eq','g-dia','g-merc'],gastos:['g-fij','g-dep','g-imp','g-uni']};
+function separar(m){const keep=SOLO[tab]||[];m.querySelectorAll('section.bx[id^="g-"]').forEach(s=>{if(!keep.includes(s.id))s.remove()});
+  m.querySelectorAll('nav.gnav [data-ir]').forEach(a=>{if(!keep.includes(a.dataset.ir))a.remove()});
+  if(tab==='gastos'){m.querySelectorAll(':scope > .kq, :scope > .alb').forEach(e=>e.remove());m.insertAdjacentHTML('afterbegin','<p class="hint" style="margin:0 0 10px">Acá se cargan los gastos. Para ver qué tan sano está el negocio (punto de equilibrio, en qué se va cada $100), andá a <a href="#" id="gtoR">Para analizar → Rentabilidad</a>.</p>');m.querySelector('#gtoR').onclick=e=>{e.preventDefault();tab='rentab';draw()}}
+  else m.insertAdjacentHTML('beforeend','<p class="hint" style="margin:12px 0 0">Los gastos se cargan en <a href="#" id="gtoG">Para cargar → Costos y logística → Gastos e impuestos</a>.</p>'),m.querySelector('#gtoG').onclick=e=>{e.preventDefault();tab='gastos';draw()}}
+async function pintar(){if(!GV())return;$('#m').innerHTML='<p class="hint">Cargando…</p>';await cargar();if(!GV())return;$('#m').innerHTML=html();const m=$('#m');separar(m);
   sincronizar();mercaderia();equilibrio();impuestos();ir();{const c=m.querySelector("#gcmp");if(c)c.onchange=()=>{CMP=c.value;pintar()}}
   m.querySelectorAll('[data-gnew]').forEach(b=>b.onclick=()=>editar(null,b.dataset.gnew));
   m.querySelectorAll('[data-gcat]').forEach(b=>b.onclick=()=>editar({tipo:'fijo',categoria:b.dataset.gcat}));
@@ -219,6 +226,6 @@ window.GST={cargar:async()=>{await cargar()},subas:()=>subas(),vencimientos:asyn
       if(DEP){if(memo[ym]==null)memo[ym]=depMes(ym).total;out.dep+=memo[ym]/dm}}
     G.filter(g=>g.tipo==='unico'&&g.fecha).forEach(g=>{const t=new Date(g.fecha+'T12:00');if(t>=d0&&t<d1){out.unicos+=+g.monto;out.unicosL.push(g)}});
     return out}};
-if(typeof draw==='function'){const _d=draw;draw=async function(){if(tab==='gastos'){if(typeof drawNav==='function')drawNav();return pintar()}return _d.apply(this,arguments)}}
+if(typeof draw==='function'){const _d=draw;draw=async function(){if(GV()){if(typeof drawNav==='function')drawNav();return pintar()}return _d.apply(this,arguments)}}
 if(window.AYUDA)AYUDA.gastos='Todos los gastos reales: fijos de cada mes, puntuales, el depósito Pailos (se calcula solo con el stock real y las tarifas) y el costo de la mercadería. Muestra el punto de equilibrio. Inicio los usa para la ganancia real.';
 })();
