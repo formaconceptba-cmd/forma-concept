@@ -104,13 +104,20 @@ export default async function handler(req, res) {
     let TZ = null; if (cpN) { try { [TZ] = await (await sb(`envio_tarifas?select=*&activo=eq.true&desde_cp=lte.${cpN}&hasta_cp=gte.${cpN}&order=orden&limit=1`)).json(); } catch (e) {} }
     const pM3 = TZ && TZ.precio_m3 != null ? +TZ.precio_m3 : +EP.lmcEnvioM3 || 60000, pMin = TZ && TZ.minimo != null ? +TZ.minimo : +EP.lmcEnvioMin || 15000, prep = +EP.lmcPrep || 1200;
     const lmcEnv = Math.round(Math.max(pMin, m3 * pM3)), subtotal = items.reduce((a, i) => a + i.precio * i.q, 0);
-    const regla = ['real', 'zona', 'gratis'].includes(CT.envio_regla) ? CT.envio_regla : '';
-    const conIva = v => Math.ceil(v * 1.21 / 1000) * 1000;
-    const cobrar = () => regla === 'real' ? conIva(lmcEnv + prep) : regla === 'zona' ? Math.round(+CT[interior ? 'envio_fijo_int' : 'envio_fijo_amba'] || 0)
-      : (!interior && +CT.envio_gratis_desde > 0 && subtotal >= +CT.envio_gratis_desde) ? 0 : conIva(lmcEnv + prep);
+    // Regla base: 'real' = costo LMC × % que se le cobra al cliente (100 = todo; 70 = absorbemos 30%); 'zona' = fijo por zona. ('gratis' = la versión vieja: real + gratis desde.)
+    // Encima se combinan: gratis desde un monto y una promo de envío gratis entre dos fechas (cada una dice si incluye el interior).
+    const regla = CT.envio_regla === 'gratis' ? 'real' : ['real', 'zona'].includes(CT.envio_regla) ? CT.envio_regla : '';
+    const conIva = v => Math.ceil(v * 1.21 / 1000) * 1000, pct = CT.envio_pct != null && CT.envio_pct !== '' ? +CT.envio_pct : 100;
+    const hoyAR = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+    const gDesde = +CT.envio_gratis_desde || 0, gOk = gDesde > 0 && subtotal >= gDesde && (!interior || CT.envio_gratis_int === '1');
+    const pOn = CT.envio_promo_desde && CT.envio_promo_hasta && hoyAR >= CT.envio_promo_desde && hoyAR <= CT.envio_promo_hasta;
+    const pOk = pOn && subtotal >= (+CT.envio_promo_min || 0) && (!interior || CT.envio_promo_int === '1');
+    const motivo = gOk ? 'gratis_desde' : pOk ? 'promo' : null;
+    const cobrar = () => motivo ? 0 : regla === 'zona' ? Math.round(+CT[interior ? 'envio_fijo_int' : 'envio_fijo_amba'] || 0) : conIva((lmcEnv + prep) * pct / 100);
     if (regla && zona && envio !== 'retiro') { envio = interior ? 'interior_lmc' : 'domicilio'; costoEnvio = cobrar(); }
-    const lmc = { zona: envio === 'retiro' ? 'retiro' : interior ? 'interior' : 'amba', m3: Math.round(m3 * 1000) / 1000, envio: envio === 'retiro' ? 0 : lmcEnv, prep, regla: regla || null };
-    if (body.cotizar) return res.status(200).json({ regla, zona, m3: lmc.m3, subtotal, precio: regla && zona ? cobrar() : null, envio: regla && zona ? (interior ? 'interior_lmc' : 'domicilio') : null, gratisDesde: +CT.envio_gratis_desde || null });
+    const lmc = { zona: envio === 'retiro' ? 'retiro' : interior ? 'interior' : 'amba', m3: Math.round(m3 * 1000) / 1000, envio: envio === 'retiro' ? 0 : lmcEnv, prep, regla: regla || null, pct: regla === 'real' ? pct : null, motivo };
+    if (body.cotizar) return res.status(200).json({ regla, zona, m3: lmc.m3, subtotal, precio: regla && zona ? cobrar() : null, envio: regla && zona ? (interior ? 'interior_lmc' : 'domicilio') : null, motivo, promoHasta: pOn ? CT.envio_promo_hasta : null,
+      gratisDesde: gDesde && (!interior || CT.envio_gratis_int === '1') ? gDesde : null });
     if (!regla && CT.envio_m3_activo === '1' && (envio === 'gratis' || envio === 'interior') && cpN) {
       const [t] = await (await sb(`envio_tarifas?select=*&activo=eq.true&desde_cp=lte.${cpN}&hasta_cp=gte.${cpN}&order=orden&limit=1`)).json();
       if (t && t.precio_m3 != null) { costoEnvio = Math.round(Math.max(+t.minimo || 0, m3 * +t.precio_m3)); envio = 'domicilio'; }

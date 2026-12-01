@@ -1354,9 +1354,10 @@ const zonaCP=cp=>{const n=parseInt(cp,10);if(!(n>=1000&&n<=9999))return null;ret
 let CPV='';try{CPV=localStorage.getItem('fc_cp')||''}catch(e){}
 function envOps(z){
   if(!z)return [];
-  if(REGLA()){const p=quoP(),pt=p==null?'Calculando…':p?ars(p):'Gratis';
-    if(z==='int')return [['interior_lmc','Envío al interior','Lo llevamos hasta el expreso que elijas en Capital. El flete del expreso lo pagás al recibir.',pt],retiroOp()];
-    return [['domicilio','Envío a domicilio','Entrega en 24 a 48 h hábiles. Te escribimos por WhatsApp para coordinar.',pt],retiroOp()]}
+  if(REGLA()){const p=quoP(),pt=p==null?'Calculando…':p?ars(p):'Gratis',q=(QUO.k===quoSig()&&QUO.d)||{};
+    const nota=q.motivo==='promo'?` <b>Promo de envío gratis hasta el ${String(q.promoHasta).slice(8,10)}/${String(q.promoHasta).slice(5,7)}.</b>`:q.motivo==='gratis_desde'?' <b>Tu compra tiene envío gratis.</b>':q.gratisDesde&&p>0&&q.gratisDesde>q.subtotal?` Te faltan <b>${ars(q.gratisDesde-q.subtotal)}</b> para el envío gratis.`:'';
+    if(z==='int')return [['interior_lmc','Envío al interior','Lo llevamos hasta el expreso que elijas en Capital. El flete del expreso lo pagás al recibir.'+nota,pt],retiroOp()];
+    return [['domicilio','Envío a domicilio','Entrega en 24 a 48 h hábiles. Te escribimos por WhatsApp para coordinar.'+nota,pt],retiroOp()]}
   if(z==='int')return [['interior','Envío al interior','Lo despachamos por transporte a tu localidad. Te pasamos el costo por WhatsApp antes de despachar y lo abonás al recibir.','A cotizar'],retiroOp()];
   return [['gratis','Envío gratis',`En ${ZONAS[z].n} entregamos los ${ZONAS[z].dias}. Te escribimos por WhatsApp para elegir el día.`,'Gratis'],
     ['express','Envío express 24 h','Despacho prioritario: te lo llevamos dentro de las 24 h hábiles desde que el producto está disponible, el día que elijas.',ars(ENV_EXP)],
