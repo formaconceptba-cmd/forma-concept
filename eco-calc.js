@@ -14,7 +14,16 @@ const PAR_DEF={tc:1540,flete20:4500,cbm20:28,flete40:4500,cbm40:60,fleteHQ:4500,
   merma:0.03,marketing:0.05,entrega:0.03,garantia:0.02,comisionVenta:0,imprevistos:0.02,unidPorVenta:1.5,
   meses:10,pctLiquidado:0,descLiquidacion:0.3,pctNoVendido:0,
   estructuraMes:0,pctEstructura:1,
-  objetivo:0.25,costoOportunidad:0.08,retornoMinProd:0.3,margenMinProd:0.45,markupDefault:0.8};
+  objetivo:0.25,costoOportunidad:0.08,retornoMinProd:0.3,margenMinProd:0.45,markupDefault:0.8,
+  /* depósito LMC (reemplaza a Pailos): cobra por posición de pallet por día, ingreso del contenedor, preparación y envío por m³. Todo + IVA. */
+  depLMC:1,lmcRetiroPuerto:570000,lmcVacio:285000,lmcDescarga:570000,lmcPosDia:390,lmcPosLargaDia:450,lmcPalletM3:1.8,lmcOcup:0.75,lmcPrep:1200,
+  lmcEnvioM3:60000,lmcEnvioMin:15000,lmcReingreso:900,lmcReacond:1900,lmcDescarte:900,envioEnPrecio:0};
+/* con LMC, los parámetros viejos del galpón salen de sus tarifas: almacenaje por m³ y mes = posición por día × 30 ÷ m³ útiles del pallet ÷ dólar */
+function lmcAplicar(p){if(!+p.depLMC)return p;const tc=+p.tc||1;
+  p.galponMes=(+p.lmcPosDia||0)*30/((+p.lmcPalletM3||1.8)*(+p.lmcOcup||0.75))/tc;
+  p.recepcionARS=(+p.lmcRetiroPuerto||0)+(+p.lmcVacio||0)+(+p.lmcDescarga||0);
+  p.movimientoARS=0;p.transporte=0;p.prepPedidos=+p.lmcPrep||0;p.apiCanonMes=0;p.apiImplARS=0;p.seguroDeposito=0;
+  if(+p.envioEnPrecio)p.entrega=0;return p}
 
 function contenedores(cbm,p){
   if (p.contHQ>0) return {n20:0,n40:0,nHQ:+p.contHQ};
@@ -40,7 +49,7 @@ function costoCobro(p){
 
 function calcular(pedido,cat,parBase,aranceles){
   const AR=aranceles||{};
-  const p=Object.assign({},parBase,pedido.par||{});
+  const p=lmcAplicar(Object.assign({},parBase,pedido.par||{}));
   const by=Object.fromEntries(cat.map(x=>[x.codigo,x]));
   const items=(pedido.items||[]).map(it=>{
     const pr=by[it.codigo]||{}, cant=Number(it.cant)||0;
@@ -99,10 +108,12 @@ function calcular(pedido,cat,parBase,aranceles){
     it.costoU=it.cant>0?it.costoT/it.cant:0;
     it.desembolsoU=it.cant>0?(it.costoT+creditoTotal*sc)/it.cant:0;
     it.almacenajeU=it.cbmU*p.galponMes*p.meses*p.factorStock;
+    /* envío LMC incluido en el precio (cuando el envío al cliente es gratis): m³ de la unidad × tarifa por m³ */
+    it.envioU=+p.envioEnPrecio&&+p.depLMC?it.cbmU*(+p.lmcEnvioM3||0)/p.tc:0;
 
     /* precio sugerido = el que cubre TODOS los costos (producto, cobro/cuotas, IIBB, marketing, envío, garantía,
        galpón y Ganancias) y deja el retorno mínimo. Si hay un markup manual cargado, manda ese. */
-    it.minSinPerder=(it.costoU+it.almacenajeU)/(1-gvar);
+    it.minSinPerder=(it.costoU+it.almacenajeU+it.envioU)/(1-gvar);
     it.minObjetivo=(p.retornoMinProd*it.desembolsoU/(1-p.ganancias)+it.costoU+it.almacenajeU)/(1-gvar);
     const mk=it.markupManual!=null?it.markupManual:null;
     it.sugeridoUsd=mk!=null?it.costoU*(1+mk):it.minObjetivo;
@@ -117,11 +128,11 @@ function calcular(pedido,cat,parBase,aranceles){
     it.margenPct=it.precioUsd>0?it.margenU/it.precioUsd:null;
     it.ventaT=it.precioUsd*it.cant;
     it.margenT=it.margenU*it.cant;
-    const antesImp=it.margenU-it.precioUsd*gvar-it.almacenajeU;it.netoU=antesImp-Math.max(0,antesImp)*p.ganancias;
+    const antesImp=it.margenU-it.precioUsd*gvar-it.almacenajeU-it.envioU;it.netoU=antesImp-Math.max(0,antesImp)*p.ganancias;
     it.netoT=it.netoU*it.cant;
     it.retorno=it.desembolsoU>0?it.netoU/it.desembolsoU:null;
     it.cobradoU=it.precioUsd*(1-cc.total);
-    it.minSinPerder=(it.costoU+it.almacenajeU)/(1-gvar);
+    it.minSinPerder=(it.costoU+it.almacenajeU+it.envioU)/(1-gvar);
     it.minObjetivo=(p.retornoMinProd*it.desembolsoU/(1-p.ganancias)+it.costoU+it.almacenajeU)/(1-gvar);
     it.minSinPerderARS=it.minSinPerder*(1+p.iva)*p.tc;
     it.minObjetivoARS=it.minObjetivo*(1+p.iva)*p.tc;
@@ -152,7 +163,8 @@ function calcular(pedido,cat,parBase,aranceles){
     prepPedidos:-(p.prepPedidos*ventasEst/p.tc),
     seguroDeposito:-p.seguroDeposito,
     cobro:-venta*cc.total,
-    garantia:-venta*p.garantia
+    garantia:-venta*p.garantia,
+    envioPrecio:-items.reduce((a,i)=>a+(i.envioU||0)*i.cant,0)
   };
   const gastos=Object.values(g).reduce((a,b)=>a+b,0);
   const iibbVenta=venta*p.iibb;

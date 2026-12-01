@@ -20,7 +20,8 @@ const clean = (s, n = 200) => String(s ?? '').trim().slice(0, n);
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
-  if (!process.env.MP_ACCESS_TOKEN || !process.env.SUPABASE_SECRET_KEY)
+  const soloCotizar = !!(req.body && typeof req.body === 'object' && req.body.cotizar);
+  if (!process.env.SUPABASE_SECRET_KEY || (!process.env.MP_ACCESS_TOKEN && !soloCotizar))
     return res.status(503).json({ error: 'El pago todavía no está configurado.' });
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
@@ -77,7 +78,7 @@ export default async function handler(req, res) {
       descuento += (base - precio) * l.q;
       items.push({ p, q: l.q, color: l.color, sku: v ? l.sku : null, precio, lista: c.lista, promo, regla: [prof ? 'profesional' : c.regla, transf ? 'transferencia' : '', promo ? promo + ' −' + Math.round(pct * 100) + '%' : ''].filter(Boolean).join(' + ') });
     }
-    const ENVIOS = { gratis: 'Envío gratis (día a coordinar)', express: 'Envío express 24 h', retiro: 'Retiro en depósito (Lanús)', interior: 'Envío al interior (a cotizar)', domicilio: 'Envío a domicilio' };
+    const ENVIOS = { gratis: 'Envío gratis (día a coordinar)', express: 'Envío express 24 h', retiro: 'Retiro en depósito', interior: 'Envío al interior (a cotizar)', domicilio: 'Envío a domicilio (24-48 h hábiles)', interior_lmc: 'Envío al interior (hasta el expreso; el expreso se paga al recibir)' };
     const cpN = parseInt(body.cp, 10), zona = cpN >= 1000 && cpN <= 9999 ? (cpN < 1500 ? 'caba' : cpN < 1900 ? 'gba' : 'int') : null;
     let envio = ENVIOS[body.envio] ? body.envio : 'gratis';
     if (zona === 'int' && (envio === 'gratis' || envio === 'express')) envio = 'interior';
@@ -96,7 +97,21 @@ export default async function handler(req, res) {
     }
     // Envío por volumen: queda apagado hasta que se carguen las tarifas de Pailos (config_tienda.envio_m3_activo = 1 y tabla envio_tarifas)
     const CT = Object.fromEntries((await (await sb('config_tienda?select=key,value')).json()).map(x => [x.key, x.value]));
-    if (CT.envio_m3_activo === '1' && (envio === 'gratis' || envio === 'interior') && cpN) {
+    // Depósito LMC: el costo real del envío de este pedido se calcula siempre (para saber cuánto cuesta cada venta).
+    // Si en el panel hay una regla elegida (Para cargar → Costos y logística → Depósito y envíos), también define lo que se le cobra al cliente.
+    let EP = {}; try { const [e] = await (await sb('eco_param?select=par&id=eq.1')).json(); EP = (e && e.par) || {}; } catch (e) {}
+    const interior = zona === 'int';
+    let TZ = null; if (cpN) { try { [TZ] = await (await sb(`envio_tarifas?select=*&activo=eq.true&desde_cp=lte.${cpN}&hasta_cp=gte.${cpN}&order=orden&limit=1`)).json(); } catch (e) {} }
+    const pM3 = TZ && TZ.precio_m3 != null ? +TZ.precio_m3 : +EP.lmcEnvioM3 || 60000, pMin = TZ && TZ.minimo != null ? +TZ.minimo : +EP.lmcEnvioMin || 15000, prep = +EP.lmcPrep || 1200;
+    const lmcEnv = Math.round(Math.max(pMin, m3 * pM3)), subtotal = items.reduce((a, i) => a + i.precio * i.q, 0);
+    const regla = ['real', 'zona', 'gratis'].includes(CT.envio_regla) ? CT.envio_regla : '';
+    const conIva = v => Math.ceil(v * 1.21 / 1000) * 1000;
+    const cobrar = () => regla === 'real' ? conIva(lmcEnv + prep) : regla === 'zona' ? Math.round(+CT[interior ? 'envio_fijo_int' : 'envio_fijo_amba'] || 0)
+      : (!interior && +CT.envio_gratis_desde > 0 && subtotal >= +CT.envio_gratis_desde) ? 0 : conIva(lmcEnv + prep);
+    if (regla && zona && envio !== 'retiro') { envio = interior ? 'interior_lmc' : 'domicilio'; costoEnvio = cobrar(); }
+    const lmc = { zona: envio === 'retiro' ? 'retiro' : interior ? 'interior' : 'amba', m3: Math.round(m3 * 1000) / 1000, envio: envio === 'retiro' ? 0 : lmcEnv, prep, regla: regla || null };
+    if (body.cotizar) return res.status(200).json({ regla, zona, m3: lmc.m3, subtotal, precio: regla && zona ? cobrar() : null, envio: regla && zona ? (interior ? 'interior_lmc' : 'domicilio') : null, gratisDesde: +CT.envio_gratis_desde || null });
+    if (!regla && CT.envio_m3_activo === '1' && (envio === 'gratis' || envio === 'interior') && cpN) {
       const [t] = await (await sb(`envio_tarifas?select=*&activo=eq.true&desde_cp=lte.${cpN}&hasta_cp=gte.${cpN}&order=orden&limit=1`)).json();
       if (t && t.precio_m3 != null) { costoEnvio = Math.round(Math.max(+t.minimo || 0, m3 * +t.precio_m3)); envio = 'domicilio'; }
     }
@@ -108,7 +123,7 @@ export default async function handler(req, res) {
     const total = items.reduce((a, i) => a + i.precio * i.q, 0) + costoEnvio;
     // Datos de seguimiento capturados en el navegador antes del pago (después ya no existen). event_id = id del pedido.
     const tk = body.tracking || {}, cl = (s, n) => String(s ?? '').slice(0, n);
-    const tracking = { fbp: cl(tk.fbp, 120) || null, fbc: cl(tk.fbc, 300) || null, ga_client_id: cl(tk.ga_client_id, 80) || null, gclid: cl(tk.gclid, 200) || null, ttclid: cl(tk.ttclid, 200) || null, landing_url: cl(tk.landing_url, 1000) || null, referrer: cl(tk.referrer, 500) || null, utm: tk.utm && typeof tk.utm === 'object' ? Object.fromEntries(Object.entries(tk.utm).slice(0, 6).map(([k, v]) => [cl(k, 20), cl(v, 200)])) : null, clic_ts: +tk.clic_ts || null, checkout_url: cl(tk.checkout_url, 500) || null, ip: cl((req.headers['x-forwarded-for'] || '').split(',')[0].trim(), 60), user_agent: cl(req.headers['user-agent'], 400) };
+    const tracking = { fbp: cl(tk.fbp, 120) || null, fbc: cl(tk.fbc, 300) || null, ga_client_id: cl(tk.ga_client_id, 80) || null, gclid: cl(tk.gclid, 200) || null, ttclid: cl(tk.ttclid, 200) || null, landing_url: cl(tk.landing_url, 1000) || null, referrer: cl(tk.referrer, 500) || null, utm: tk.utm && typeof tk.utm === 'object' ? Object.fromEntries(Object.entries(tk.utm).slice(0, 6).map(([k, v]) => [cl(k, 20), cl(v, 200)])) : null, clic_ts: +tk.clic_ts || null, checkout_url: cl(tk.checkout_url, 500) || null, ip: cl((req.headers['x-forwarded-for'] || '').split(',')[0].trim(), 60), user_agent: cl(req.headers['user-agent'], 400), lmc };
 
     const or = await sb('orders', { method: 'POST', body: JSON.stringify({ ...buyer, ...(prof ? { email: buyer.email || prof.email, nombre: buyer.nombre || (prof.nombre + (prof.estudio ? ' (' + prof.estudio + ')' : '')), telefono: buyer.telefono || prof.telefono || '' } : {}), canal: prof ? 'profesional' : 'publico', tracking, ...(transf ? { medio_pago: 'transferencia', cuotas: 1, comision_real: 0 } : {}), envio: ENVIOS[envio], costo_envio: costoEnvio, total, bultos, cupon: cup ? cup.codigo : null, descuento: descuento || null, visitante: clean(body.visitante, 64) || null }) });
     if (!or.ok) throw new Error('orders ' + (await or.text()));

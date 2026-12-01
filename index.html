@@ -928,7 +928,7 @@ function cats(){return `<section class="cs"><button class="ar pv" data-cs="-1" a
 function csUpd(){const t=$('#cst');if(!t)return;$('.cs .pv').disabled=t.scrollLeft<4;$('.cs .nx').disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4}
 document.addEventListener('scroll',e=>{if(e.target.id==='cst')csUpd()},true);
 /* calcular envío (valores de ejemplo hasta conectar el operador logístico) */
-function quote(cp){const z=zonaCP(cp);if(!z)return null;return envOps(z).map(([k,t,s,p])=>({t,s:s.split('.')[0],c:k==='express'?ENV_EXP:0,txt:p}))}
+function quote(cp){const z=zonaCP(cp);if(!z)return null;return envOps(z).map(([k,t,s,p])=>({t,s:s.split('.')[0],c:k==='express'?ENV_EXP:0,txt:REGLA()&&k!=='retiro'?'Según el volumen, al pagar':p}))}
 document.addEventListener('submit',e=>{if(e.target.id==='ckForm'){e.preventDefault();const v=$('#ckCp').value.trim();if(!zonaCP(v)){toast('Escribí un código postal de 4 números');return}CPV=v;try{localStorage.setItem('fc_cp',v)}catch(_){}render();return}if(e.target.id!=='cpForm')return;e.preventDefault();const o=quote($('#cp').value);
   $('#cpRes').innerHTML=o?o.map(x=>`<div class="o"><span>${x.t}<small>${x.s}</small></span><span>${x.txt}</span></div>`).join(''):'<div class="nt">Escribí un código postal de 4 números.</div>'});
 function viewHome(){
@@ -1335,7 +1335,15 @@ const closeCart=()=>{$('#dr').classList.remove('on');$('#dr').setAttribute('aria
 document.querySelector('#dr .sh')?.addEventListener('click',closeCart);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dr').classList.contains('on'))closeCart()});
 /* Paso previo al pago: envío y resumen. El costo real lo vuelve a calcular el servidor. */
 let ENV='gratis', ENV_EXP=35000, PAYM='mp', BUY={n:'',e:'',t:'',d:'',a:''}, TRF=null, CFGT={};
-const retiroOp=()=>['retiro','Retiro en depósito (Lanús)',[CFGT.retiro_dir,CFGT.retiro_horario].filter(Boolean).join(' · ')+(CFGT.retiro_dir||CFGT.retiro_horario?'. ':'')+(CFGT.retiro_nota||'Coordiná el día y horario por WhatsApp antes de ir.'),'Gratis'];
+/* envío por volumen (depósito LMC): si en el panel hay una regla elegida, el precio lo calcula el servidor y acá se muestra */
+let QUO={k:'',d:null,busy:false};
+const REGLA=()=>['real','zona','gratis'].includes(CFGT.envio_regla)?CFGT.envio_regla:'';
+const quoSig=()=>[CPV,PAYM,cart.map(l=>l.id+':'+l.q+':'+l.c).join(',')].join('|');
+const quoP=()=>QUO.k===quoSig()&&QUO.d&&QUO.d.precio!=null?QUO.d.precio:null;
+function cotizarEnvio(){const k=quoSig();if(QUO.busy||QUO.k===k)return;QUO.busy=true;
+  fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cotizar:true,cp:CPV,medio:PAYM==='transferencia'?'transferencia':'mp',items:cart.map(l=>({id:l.id,q:l.q,color:(byId(l.id).colors[l.c]||[''])[0],sku:(byId(l.id).skus||[])[l.c]||l.sku||null}))})})
+   .then(r=>r.json()).then(d=>{QUO={k,d,busy:false};render()}).catch(()=>{QUO={k,d:{error:1},busy:false};render()})}
+const retiroOp=()=>['retiro','Retiro en depósito',[CFGT.retiro_dir,CFGT.retiro_horario].filter(Boolean).join(' · ')+(CFGT.retiro_dir||CFGT.retiro_horario?'. ':'')+(CFGT.retiro_nota||'Coordiná el día y horario por WhatsApp antes de ir.'),'Gratis'];
 const buyOk=()=>BUY.n.trim()&&/^\d{7,8}$/.test(BUY.d.replace(/\D/g,''))&&/\S+@\S+\.\S+/.test(BUY.e)&&BUY.t.replace(/\D/g,'').length>=8&&(ENV==='retiro'||BUY.a.trim().length>=5);
 const bultos=()=>cart.reduce((a,l)=>a+l.q*((byId(l.id)||{}).bul||1),0);
 const uTxt=()=>'u.';
@@ -1346,6 +1354,9 @@ const zonaCP=cp=>{const n=parseInt(cp,10);if(!(n>=1000&&n<=9999))return null;ret
 let CPV='';try{CPV=localStorage.getItem('fc_cp')||''}catch(e){}
 function envOps(z){
   if(!z)return [];
+  if(REGLA()){const p=quoP(),pt=p==null?'Calculando…':p?ars(p):'Gratis';
+    if(z==='int')return [['interior_lmc','Envío al interior','Lo llevamos hasta el expreso que elijas en Capital. El flete del expreso lo pagás al recibir.',pt],retiroOp()];
+    return [['domicilio','Envío a domicilio','Entrega en 24 a 48 h hábiles. Te escribimos por WhatsApp para coordinar.',pt],retiroOp()]}
   if(z==='int')return [['interior','Envío al interior','Lo despachamos por transporte a tu localidad. Te pasamos el costo por WhatsApp antes de despachar y lo abonás al recibir.','A cotizar'],retiroOp()];
   return [['gratis','Envío gratis',`En ${ZONAS[z].n} entregamos los ${ZONAS[z].dias}. Te escribimos por WhatsApp para elegir el día.`,'Gratis'],
     ['express','Envío express 24 h','Despacho prioritario: te lo llevamos dentro de las 24 h hábiles desde que el producto está disponible, el día que elijas.',ars(ENV_EXP)],
@@ -1353,15 +1364,15 @@ function envOps(z){
 }
 function viewCheckout(){
   if(!cart.length)return `<section class="ck2"><h1>Tu carrito está vacío</h1><p class="mut">Agregá productos para seguir con la compra.</p><a class="buy" href="#tienda" style="display:inline-flex;align-items:center;justify-content:center;padding:0 32px;width:auto">Ver productos</a></section>`;
-  const z=zonaCP(CPV),ops=envOps(z);if(!ops.some(o=>o[0]===ENV))ENV=ops[0]?ops[0][0]:'gratis';
+  const z=zonaCP(CPV);if(REGLA()&&z)setTimeout(cotizarEnvio,0);const ops=envOps(z);if(!ops.some(o=>o[0]===ENV))ENV=ops[0]?ops[0][0]:'gratis';
   const TR=PAYM==='transferencia',pu=p=>precioCk(p,TR);
-  const sub=cart.reduce((a,l)=>a+pu(byId(l.id))*l.q,0),subMP=cart.reduce((a,l)=>a+precioCk(byId(l.id),false)*l.q,0),env=ENV==='express'&&z&&z!=='int'?ENV_EXP:0,tot=sub+env;
+  const sub=cart.reduce((a,l)=>a+pu(byId(l.id))*l.q,0),subMP=cart.reduce((a,l)=>a+precioCk(byId(l.id),false)*l.q,0),env=REGLA()?(ENV==='retiro'?0:(quoP()||0)):(ENV==='express'&&z&&z!=='int'?ENV_EXP:0),tot=sub+env;
   const nPay=z?3:2,okBuy=buyOk();
   return `<section class="ck2"><a class="back" href="#tienda">← Seguir comprando</a><h1>Finalizar compra</h1>
   <div class="ck2-g"><div class="ck2-l">
    <div class="ck2-b"><span class="ck2-n">1</span><div><b>¿Dónde lo recibís?</b>
     <form id="ckForm" class="ck2-cp"><input id="ckCp" inputmode="numeric" maxlength="4" placeholder="Código postal" value="${esc(CPV)}" aria-label="Código postal"><button class="buy" type="submit">Calcular envío</button></form>
-    ${z?`<p class="ck2-z">${ZONAS[z].n}${ZONAS[z].dias?` · entregamos los <b>${ZONAS[z].dias}</b>`:''}</p>`:`<p class="mut">Escribí tu código postal de 4 números para ver las opciones y los días de entrega.</p>`}</div></div>
+    ${z?`<p class="ck2-z">${ZONAS[z].n}${REGLA()?(z==='int'?' · lo llevamos hasta el expreso en Capital':' · entrega en <b>24 a 48 h hábiles</b>'):ZONAS[z].dias?` · entregamos los <b>${ZONAS[z].dias}</b>`:''}</p>`:`<p class="mut">Escribí tu código postal de 4 números para ver las opciones y los días de entrega.</p>`}</div></div>
    ${z?`<div class="ck2-b"><span class="ck2-n">2</span><div><b>Elegí cómo te llega</b><div class="env">${ops.map(([k,t,s,p])=>`<button class="env-o ${ENV===k?'on':''}" data-env2="${k}"><i></i><span><b>${t}</b><small>${s}</small></span><em>${p}</em></button>`).join('')}</div></div></div>`:''}
    <div class="ck2-b"><span class="ck2-n">${nPay}</span><div><b>¿Cómo pagás?</b><div class="env">
     <button class="env-o ${TR?'':'on'}" data-paym="mp"><i></i><span><b>Mercado Pago</b><small>Tarjeta de crédito hasta ${cuPromo()&&subMP>=cuPromo().desde?cuPromo().n:CU()} cuotas sin interés (y más cuotas con interés), débito, dinero en cuenta o efectivo. Tus datos los cargás ahí.</small></span><em>${ars(subMP)}</em></button>
@@ -1372,7 +1383,7 @@ function viewCheckout(){
    ${cart.map(l=>{const p=byId(l.id);return `<div class="ck2-i"><img src="${src(p.img)}" alt=""><div><b>${esc(title(p))}</b><small>${esc(p.colors[l.c]?p.colors[l.c][0]:'')} · ${l.q} ${uTxt(p,l.q)}</small></div><span>${ars(pu(p)*l.q)}</span></div>`}).join('')}
    <button class="lnk" data-opencart>Editar carrito</button>
    ${esProfT()?'':`<div class="ck2-cup">${CUP?`<div>Código <b>${esc(CUP.codigo)}</b> aplicado · −${Math.round(CUP.pct*100)}%${cart.some(l=>enAlc(CUP,byId(l.id)))?'':' <small>(no aplica a lo que tenés en el carrito)</small>'} <button class="lnk" data-cupx>Quitar</button></div>`:`<form id="cupF"><input id="cupI" placeholder="¿Tenés un código de descuento?" autocomplete="off" aria-label="Código de descuento"><button type="submit">Aplicar</button></form>`}</div>`}
-   <div class="env-r"><div><span>Productos</span><span>${ars(sub)}</span></div><div><span>Bultos</span><span>${bultos()}</span></div><div><span>Envío</span><span>${!z?'Calculalo con tu CP':ENV==='interior'?'A cotizar':env?ars(env):'Gratis'}</span></div><div class="env-t"><span>Total</span><span>${ars(tot)}</span></div><div style="color:var(--soft)"><span>IVA contenido (Ley 27.743)</span><span>${ars(Math.round(tot-tot/1.21))}</span></div></div>
+   <div class="env-r"><div><span>Productos</span><span>${ars(sub)}</span></div><div><span>Bultos</span><span>${bultos()}</span></div><div><span>Envío</span><span>${!z?'Calculalo con tu CP':ENV==='interior'?'A cotizar':REGLA()&&ENV!=='retiro'&&quoP()==null?'Calculando…':env?ars(env):'Gratis'}</span></div><div class="env-t"><span>Total</span><span>${ars(tot)}</span></div><div style="color:var(--soft)"><span>IVA contenido (Ley 27.743)</span><span>${ars(Math.round(tot-tot/1.21))}</span></div></div>
    <button class="buy" id="payMP" ${z&&okBuy?'':'disabled'}>${!z?'Calculá tu envío para seguir':!okBuy?'Completá tus datos para seguir':TR?'Confirmar pedido con transferencia':'Pagar con Mercado Pago'}</button><small class="safe">${TR?'Reservamos tu pedido y te mandamos los datos de la cuenta':'Pago seguro con Mercado Pago'}</small></aside></div>
   <section class="ck2-pk"><img src="${src(FX('embalaje','pack'))}" alt="Embalaje de un producto FORMA Concept" loading="lazy"><div><span class="k">Cómo te llega</span><h2>Embalado para que llegue perfecto</h2>
    <ul><li>Caja de cartón reforzado con esquineros y protección en cada cara.</li><li>Cada pieza viaja envuelta por separado, con su etiqueta y código.</li><li>Si necesita armado, incluye herrajes e instrucciones. En CABA y GBA te lo podemos dejar armado.</li><li>Te avisamos por WhatsApp el día de entrega y la franja horaria.</li></ul></div></section></section>`;
