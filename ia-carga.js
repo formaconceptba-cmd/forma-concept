@@ -95,4 +95,5 @@ if(typeof draw==='function'){const _d=draw;draw=async function(){const r=await _
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-iaok],[data-irt]');if(!b)return;
   if(b.dataset.irt){tab=b.dataset.irt;draw();return}
   const L=(await faltanLoad()).filter(x=>String(x.id)!==b.dataset.iaok);await sb.from('config_tienda').upsert({key:'ia_faltan',value:JSON.stringify(L)});toast('Listo');if(tab==='alertas')draw()});
+window.IA_H=H;window.IA_TIT=TIT;window.IA_AYU=AYU;
 })();

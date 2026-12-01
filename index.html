@@ -816,13 +816,15 @@ body.ckp header,body.ckp .ftr,body.ckp .pbar{display:none!important}
 .nlp2-b input{height:50px;border:1px solid #d6d4cf;border-radius:12px;padding:0 14px;font:inherit;font-size:15px;background:#fff}
 .nlp2-b form button{height:52px;border:0;border-radius:12px;background:var(--ink);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .nlp2-no{background:none;border:0;margin:12px auto 0;font:inherit;font-size:13px;color:var(--soft);text-decoration:underline;cursor:pointer}
+.nlp2-frm{color:inherit;text-decoration:underline;text-underline-offset:3px}.nlp2-frm b{color:#6E1F2B}
+.nlp2-pj{display:block;text-align:center;margin-top:10px;font-size:13px;font-weight:600;color:#6E1F2B}
 .nlp2-f{margin-top:auto;padding-top:26px;text-align:center}
 .nlp2-lg{font:500 30px/1 "Outfit","Inter Tight",sans-serif!important;letter-spacing:-.04em!important;color:var(--ink)}
 .nlp2-f p{margin:6px 0 0;font-size:13px;color:var(--soft)}.nlp2-f em{font-style:normal;color:#6E1F2B;font-weight:600}
 .nlp2-x{position:absolute;top:12px;right:14px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
 @media (max-width:720px){
  .nlp2{align-items:end;padding:0}
- .nlp2-c{grid-template-columns:1fr;grid-template-rows:22% 1fr;height:80svh;max-height:none;border-radius:24px 24px 0 0;transform:translateY(40px)}
+ .nlp2-c{grid-template-columns:1fr;grid-template-rows:24% 1fr;height:100svh;max-height:none;border-radius:0;transform:translateY(40px)}
  .nlp2-b{padding:24px 20px 22px}.nlp2-b ul{margin-top:16px}.nlp2-b form{margin-top:18px}
 }
 /* pie: lo último que se ve es "forma concept" */
@@ -1884,12 +1886,12 @@ setTimeout(()=>{try{if(localStorage.getItem('fc_nl')||localStorage.getItem('fc_n
   const d=document.createElement('div');d.id='nlp';d.className='nlp2';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Sumate a FORMA Concept');
   d.innerHTML=`<div class="nlp2-c"><button class="nlp2-x" aria-label="Cerrar">×</button><div class="nlp2-im"><img src="${esc(src(FX('popup_img',FX('inicio_portada','ctx_pause'))))}" alt=""></div><div class="nlp2-b">
    <h2><b>$100.000</b> de regalo en tu primera compra</h2><p class="nlp2-s">Superando los $500.000.</p>
-   <ul><li><b>Preventas 48 horas antes</b> que nadie.</li><li><b>Ayuda en vivo</b> con el diseño interior de tu casa: mandanos una foto y consultanos lo que necesites.</li></ul>
+   <ul><li><b>Preventas 48 horas antes</b> que nadie.</li><li><a class="nlp2-frm" href="#frm"><b>FRM Studio</b> te ayuda en vivo a diseñar tu casa</a>: mandanos una foto y consultanos lo que necesites.</li></ul>
    <form id="nlpF"><input id="nlpE" placeholder="Mail o celular" aria-label="Mail o celular" required><button type="submit">Quiero ser parte</button></form>
-   <button class="nlp2-no" type="button">Por ahora no me interesa</button>${NLP_FIRMA}</div></div>`;
+   <button class="nlp2-no" type="button">Por ahora no me interesa</button><a class="nlp2-pj" href="#frm">Mirá nuestros proyectos →</a>${NLP_FIRMA}</div></div>`;
   document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')));
   const x=ev=>{if(ev)ev.stopPropagation();try{localStorage.setItem('fc_nl_x','1')}catch(_){}d.classList.remove('on');setTimeout(()=>d.remove(),400)};
-  d.querySelector('.nlp2-x').onclick=x;d.querySelector('.nlp2-no').onclick=x;d.addEventListener('click',ev=>{if(ev.target===d)x(ev)})},20000);
+  d.querySelector('.nlp2-x').onclick=x;d.querySelector('.nlp2-no').onclick=x;d.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{try{localStorage.setItem("fc_nl_x","1")}catch(_){}d.remove()}));d.addEventListener('click',ev=>{if(ev.target===d)x(ev)})},20000);
 /* aviso de que la página sigue: a los 2 s baja un poco y vuelve, como un resorte (una vez) */
 function nudge(){if(scrollY>5||REDUCED||document.body.classList.contains('menu-on')||(location.hash&&location.hash!=='#inicio'))return;const a=document.getElementById('app');a.classList.add('nudge');setTimeout(()=>a.classList.remove('nudge'),2000)}
 save(); render(); window.pDB=loadDB().then(proLoad); frmLoad(); window.pSF=sfLoad(); track('visita');

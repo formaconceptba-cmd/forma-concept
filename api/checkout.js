@@ -1,5 +1,6 @@
 // Crea el pedido en Supabase y la preferencia de pago en Mercado Pago.
 // Variables de entorno (Vercel): MP_ACCESS_TOKEN, SUPABASE_SECRET_KEY
+import { naveListo, naveModo, crearIntencion } from './_nave.js';
 const SB = 'https://znzbwtewxpcpqtmjbmdw.supabase.co';
 const PUB = 'sb_publishable_DRouvIiAf-Vj354iZnNx5Q_XoOt3akE';
 const SITE = 'https://www.formaconceptba.com';
@@ -19,6 +20,7 @@ const sb = (path, opts = {}) => fetch(SB + '/rest/v1/' + path, {
 const clean = (s, n = 200) => String(s ?? '').trim().slice(0, n);
 
 export default async function handler(req, res) {
+  if (req.method === 'GET' && req.query && req.query.nave) return res.status(200).json({ nave: naveModo() });
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
   const soloCotizar = !!(req.body && typeof req.body === 'object' && req.body.cotizar);
   if (!process.env.SUPABASE_SECRET_KEY || (!process.env.MP_ACCESS_TOKEN && !soloCotizar))
@@ -174,6 +176,14 @@ export default async function handler(req, res) {
     }
 
     const [nom, ...ape] = (buyer.nombre || '').split(' ');
+    // Procesador: Nave si está elegido en el panel (Reglas de precio y cuotas → Cobros y cuotas) y tiene las claves; si falla, Mercado Pago.
+    if (CT.pago_proc === 'nave' && naveListo()) {
+      try {
+        const nv = await crearIntencion({ order, items, costoEnvio, envioTxt: ENVIOS[envio], buyer, total, callback: SITE + '/?pago=ok&o=' + order.id, horas: 48 });
+        await sb('orders?id=eq.' + order.id, { method: 'PATCH', body: JSON.stringify({ mp_preference: 'nave:' + nv.id }) });
+        return res.status(200).json({ url: nv.url, order: order.id, total });
+      } catch (e) { console.error(e); if (!process.env.MP_ACCESS_TOKEN) return res.status(502).json({ error: 'No pudimos iniciar el pago. Probá de nuevo en un rato.' }); }
+    }
     const mp = await fetch('https://api.mercadopago.com/checkout/preferences', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + process.env.MP_ACCESS_TOKEN, 'Content-Type': 'application/json', 'X-Idempotency-Key': 'order-' + order.id },

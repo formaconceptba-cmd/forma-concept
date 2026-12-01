@@ -3,13 +3,13 @@
    contenedor: costo puesto en el galpón, cobro, IIBB, marketing, envío, garantía, galpón y Ganancias. "Ver cuentas" abre el desglose. */
 (function(){
 let MED='mix';
-const MEDS=[['transf','Transferencia'],['mp','Mercado Pago 1 pago'],['cuotas','3 cuotas sin interés']];
+const MEDS=[['transf','Transferencia'],['mp','Tarjeta 1 pago'],['cuotas','3 cuotas sin interés']];
 async function rentMg(){const m=$('#m');const h3=[...m.querySelectorAll('h3')].find(h=>/Precio y margen de cada producto/.test(h.textContent));if(!h3||m.querySelector('#rmg'))return;
   const hint=h3.nextElementSibling,old=hint&&hint.nextElementSibling;await MG.cargar(true);MG.syncMinimos();if(tab!=='rent')return;
-  const st=typeof ST!=='undefined'?ST:{},cp=+st.cuotas_promo_n>0&&+st.cuotas_promo_desde>0?{n:+st.cuotas_promo_n,desde:+st.cuotas_promo_desde,c:+st.cuotas_promo_costo||0.17}:null;
+  const st=typeof ST!=='undefined'?ST:{},cp=+st.cuotas_promo_n>0&&+st.cuotas_promo_desde>0?{n:+st.cuotas_promo_n,desde:+st.cuotas_promo_desde,c:null}:null;
   const P=prods.filter(p=>p.activo&&+p.precio_lista>0).sort((a,b)=>(a.tipo+a.nombre).localeCompare(b.tipo+b.nombre));
   h3.textContent='Cuánto te queda de cada producto, según cómo paga el cliente';
-  if(hint)hint.innerHTML='Con <b>todos</b> los costos de hoy: producto puesto en el galpón (FOB, flete, aduana, impuestos), cobro, Ingresos Brutos, marketing, envío, garantía, galpón y Ganancias. Arriba lo que te queda limpio por venta; abajo el retorno sobre la plata que ponés. Los % se cambian en Configuración → Costos y parámetros.';
+  if(hint)hint.innerHTML='Con <b>todos</b> los costos de hoy: producto puesto en el galpón (FOB, flete, aduana, impuestos), cobro, Ingresos Brutos, marketing, envío, garantía, galpón y Ganancias. Arriba lo que te queda limpio por venta; abajo el retorno sobre la plata que ponés. Las comisiones se cambian arriba, en Cobros y cuotas; el resto de los % en Costos de importación y venta.';
   if(old)old.style.display='none';
   const w=document.createElement('div');w.id='rmg';(old||hint||h3).after(w);
   const pinta=()=>{const mk=MG.mkt,cols=MEDS.concat(cp?[['cuotasN',`${cp.n} cuotas (desde ${ars(cp.desde)})`]]:[]).concat([['mix','Promedio (mezcla real)']]);

@@ -1,5 +1,6 @@
 // Aviso de Mercado Pago: confirma el pago consultando a MP y marca el pedido como pagado.
 import { marcarPagado } from './_pagado.js';
+import { naveListo, consultarPago, normalizar } from './_nave.js';
 const SB = 'https://znzbwtewxpcpqtmjbmdw.supabase.co';
 
 const sb = (path, opts = {}) => fetch(SB + '/rest/v1/' + path, {
@@ -15,6 +16,25 @@ const sb = (path, opts = {}) => fetch(SB + '/rest/v1/' + path, {
 export default async function handler(req, res) {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+    // Aviso de Nave (misma dirección: /api/mp-webhook). Trae { payment_id, payment_check_url, external_payment_id }.
+    // No se confía en el aviso: se consulta el pago a Nave con nuestro token y se controla pedido y monto.
+    if (body.payment_id && (body.payment_check_url || body.external_payment_id)) {
+      if (!naveListo()) return res.status(200).send('nave sin claves');
+      const pay = await consultarPago(body.payment_id);
+      if (!pay) return res.status(500).send('reintentar');
+      const n = normalizar(pay), orderId = parseInt(n.external || body.external_payment_id);
+      if (!orderId) return res.status(200).send('sin pedido');
+      const [order] = await (await sb(`orders?select=id,estado,total&id=eq.${orderId}`)).json();
+      if (!order) return res.status(200).send('pedido inexistente');
+      if (n.estado === 'APPROVED') {
+        if (order.estado !== 'pendiente') return res.status(200).send('ya procesado');
+        if (!n.monto || Math.round(n.monto) < order.total) { await sb(`orders?id=eq.${orderId}`, { method: 'PATCH', body: JSON.stringify({ mp_payment: 'nave:' + body.payment_id + ' (revisar monto)' }) }); return res.status(200).send('monto distinto'); }
+        await marcarPagado(orderId, { mp_payment: 'nave:' + body.payment_id, medio_pago: n.medio_pago, cuotas: n.cuotas, comision_real: n.comision_real });
+      } else if (['REJECTED', 'CANCELLED', 'REFUNDED', 'CHARGED_BACK', 'PURCHASE_REVERSED'].includes(n.estado) && order.estado === 'pendiente') {
+        await sb(`orders?id=eq.${orderId}`, { method: 'PATCH', body: JSON.stringify({ mp_payment: 'nave:' + body.payment_id + ' (' + n.estado + ')' }) });
+      }
+      return res.status(200).send('ok');
+    }
     const type = req.query.type || req.query.topic || body.type;
     const id = req.query['data.id'] || body?.data?.id || (req.query.topic === 'payment' ? req.query.id : null);
     if (type !== 'payment' || !id) return res.status(200).send('ignorado');

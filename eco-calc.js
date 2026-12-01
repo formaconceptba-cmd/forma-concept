@@ -7,8 +7,9 @@ const PAR_DEF={tc:1540,flete20:4500,cbm20:28,flete40:4500,cbm40:60,fleteHQ:4500,
   diasFiscal:0,almacenajeDia:1.2,resguardo:500,
   galponMes:14.61,factorStock:0.5,recepcionARS:500000,movimientoARS:6500,vecesMov:1,prepPedidos:0,seguroDeposito:0,
   devolucionARS:0,apiImplARS:0,apiCanonMes:0,repGrande:422074,repExclusivo:200720,repPeon:79976,repPeajes:0,capGrandeM3:4.7,capGrandeKg:1000,capChicaM3:2.7,capChicaKg:500,
-  comChk:0.0355,comTransf:0,com3Cuotas:0.1049,comPlataforma:0,webARS:20000,ivaComisionEsCosto:0,
-  mixTransf:0.5,mixUnPago:0,descTransf:0.15,
+  /* cobro con Nave (Galicia), tarifas al 01/12/2026, % sobre lo cobrado + IVA (el IVA es crédito fiscal): 1 pago 1,8%; 3 cuotas s/i +5,76%; 6 cuotas s/i +9,90%; débito y dinero en cuenta 0,8% */
+  comChk:0.018,comTransf:0,com3Cuotas:0.0576,com6Cuotas:0.099,comDebito:0.008,comPlataforma:0,webARS:20000,ivaComisionEsCosto:0,
+  mixTransf:0.5,mixUnPago:0,mixDebito:0,mix6Cuotas:0,descTransf:0.15,diasAcredTarjeta:10,
   anticipo:0.3,produccion:45,transito:45,nacionalizacion:7,
   iva:0.21,percepIva:0.2,percepGan:0.06,iibb:0.035,ganancias:0.35,
   merma:0.03,marketing:0.05,entrega:0.03,garantia:0.02,comisionVenta:0,imprevistos:0.02,unidPorVenta:1.5,
@@ -41,10 +42,13 @@ function costoCobro(p){
   const f=1+p.iva, cr=1+p.iva*p.ivaComisionEsCosto;
   const transf=p.descTransf+f*(1-p.descTransf)*(p.comTransf+p.comPlataforma)*cr;
   const unPago=f*(p.comChk+p.comPlataforma)*cr;
+  const debito=f*((p.comDebito!=null?+p.comDebito:0.008)+p.comPlataforma)*cr;
   const cuotas=f*(p.comChk+p.com3Cuotas+p.comPlataforma)*cr;
-  const mixCuotas=Math.max(0,1-p.mixTransf-p.mixUnPago);
-  return {transf,unPago,cuotas,mixCuotas,
-    total:p.mixTransf*transf+p.mixUnPago*unPago+mixCuotas*cuotas};
+  const cuotas6=f*(p.comChk+(p.com6Cuotas!=null?+p.com6Cuotas:0.099)+p.comPlataforma)*cr;
+  const mixDeb=+p.mixDebito||0,mix6=+p.mix6Cuotas||0;
+  const mixCuotas=Math.max(0,1-p.mixTransf-p.mixUnPago-mixDeb-mix6);
+  return {transf,unPago,debito,cuotas,cuotas6,mixCuotas,mixDeb,mix6,
+    total:p.mixTransf*transf+p.mixUnPago*unPago+mixDeb*debito+mixCuotas*cuotas+mix6*cuotas6};
 }
 
 function calcular(pedido,cat,parBase,aranceles){
@@ -82,7 +86,9 @@ function calcular(pedido,cat,parBase,aranceles){
   items.forEach(it=>{
     const sc=cbm>0?it.cbmT/cbm:0, sf=fob>0?it.fobT/fob:0;
     it.cifT=it.fobT+flete*sc+seguro*sf;
-    it.arancelTasa=AR[it.subcat]!=null?AR[it.subcat]:ARANCEL_DEF;
+    /* arancel propio del producto (NCM: derecho + tasa de estadística, cargado en el contenedor) o el % de su subcategoría */
+    const an=AR['@'+it.codigo];it.ncm=an&&an.ncm||null;
+    it.arancelTasa=an&&an.die!=null?(+an.die||0)+(+an.te||0):AR[it.subcat]!=null?AR[it.subcat]:ARANCEL_DEF;
     it.arancelT=it.cifT*it.arancelTasa;
     arancel+=it.arancelT;
   });
@@ -172,7 +178,7 @@ function calcular(pedido,cat,parBase,aranceles){
   const impGanancias=Math.max(0,baseImponible)*p.ganancias;
 
   const diaNac=p.produccion+p.transito+p.nacionalizacion;
-  const diasAcred=Math.round((1-p.mixTransf)*18);
+  const diasAcred=Math.round((1-p.mixTransf-(+p.mixDebito||0))*(p.diasAcredTarjeta!=null?+p.diasAcredTarjeta:18)+(+p.mixDebito||0));
   const diaVenta=Math.round(diaNac+p.meses*30.42);
   const diaCobro=diaVenta+diasAcred;
   const flujo=[
