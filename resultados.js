@@ -71,8 +71,23 @@ function vsProy(V,AC){const P=proyMes(),n=new Date(),MS=[];for(let i=-5;i<=9;i++
     ${MS.map(m=>`<tr${m.fut?' class="hint"':''}><td>${m.l}${m.fut?' (futuro)':''}</td><td class="n">${m.rv==null?'—':ars(m.rv)}</td><td class="n">${m.pv?ars(m.pv):'—'}</td><td class="n">${m.fut?'—':dTxt(des(m.rv,m.pv))}</td><td class="n">${m.rr==null?'—':ars(m.rr)}</td><td class="n">${m.pr?ars(m.pr):'—'}</td><td class="n">${m.fut?'—':dTxt(des(m.rr,m.pr))}</td></tr>`).join('')}</tbody></table></div>
     <p class="hint">Desvío en verde: mejor de lo proyectado; en rojo: peor. Si se repite varios meses, revisá los supuestos del contenedor (rotación, precio, marketing).</p></details></div>`}
 
+/* productos: cuánto dejó cada uno de verdad en el período (venta sin IVA − costo − su parte de comisiones, envío e impuestos de cada venta) y cómo vino mes a mes */
+function productos(V,r){const P={},nom=id=>{const p=typeof prods!=='undefined'?prods.find(x=>x.id===id):null;return p?p.tipo+' '+p.nombre:id};
+  r.x.forEach(v=>(v.its||[]).forEach(i=>{if(!i.id||!(i.q>0))return;const vi=(+i.p||0)*i.q/1.21,sh=v.venta>0?vi/v.venta:0,c=i.c!=null?i.c*i.q:null;
+    const o=P[i.id]||(P[i.id]={id:i.id,u:0,venta:0,gan:0,falta:false});o.u+=i.q;o.venta+=vi;if(c==null)o.falta=true;o.gan+=vi-(c||0)-(v.com+v.env+v.iibb+v.chq)*sh}));
+  const L=Object.values(P).sort((a,b)=>b.gan-a.gan);if(!L.length)return `<div class="card pad" style="margin-top:14px"><h4 style="margin:0">Productos: cuánto dejó cada uno</h4><p class="hint" style="margin:6px 0 0">No hay ventas de productos en este período.</p></div>`;
+  const n=new Date(),M=[...Array(6)].map((_,i)=>{const d=new Date(n.getFullYear(),n.getMonth()-5+i,1);return d.toISOString().slice(0,7)}),U={};
+  V.forEach(v=>{const ym=String(v.f).slice(0,7),k=M.indexOf(ym);if(k<0)return;(v.its||[]).forEach(i=>{if(!i.id)return;(U[i.id]||(U[i.id]=[0,0,0,0,0,0]))[k]+=i.q||0})});
+  const mg=o=>o.venta?o.gan/o.venta:null,conM=L.filter(o=>o.venta>0&&!o.falta),mejor=[...conM].sort((a,b)=>mg(b)-mg(a))[0],peor=[...conM].sort((a,b)=>mg(a)-mg(b))[0];
+  const spark=id=>{const s=U[id]||[0,0,0,0,0,0],mx=Math.max(1,...s);return `<span class="rs-sp" title="${M.map((m,i)=>m.slice(5)+'/'+m.slice(2,4)+': '+s[i]+' u.').join(' · ')}">${s.map(x=>`<i style="height:${Math.max(2,x/mx*22)}px${x?'':';opacity:.25'}"></i>`).join('')}</span>`};
+  const fila=o=>`<tr><td><b>${esc(nom(o.id))}</b>${o.falta?'<div class="hint neg">falta el costo de alguna venta</div>':''}</td><td class="n">${o.u}</td><td class="n">${ars(o.venta)}</td><td class="n"><b class="${o.gan<0?'neg':''}">${o.gan<0?'− ':''}${ars(Math.abs(o.gan))}</b></td><td class="n">${mg(o)==null?'—':`<span class="${mg(o)<0.15?'neg':'pos'}">${pct(mg(o))}</span>`}</td><td>${spark(o.id)}</td></tr>`;
+  return `<div class="card pad" style="margin-top:14px"><h4 style="margin:0 0 4px">Productos: cuánto dejó cada uno</h4>
+   <p class="hint" style="margin:0 0 10px">Ventas reales del período. Ganancia = lo cobrado sin IVA − el costo del producto − su parte de la comisión, el envío y los impuestos de esa venta (sin anuncios ni gastos fijos).${mejor&&peor&&mejor!==peor?` Mejor margen: <b>${esc(nom(mejor.id))}</b> (${pct(mg(mejor))}). El que menos deja: <b>${esc(nom(peor.id))}</b> (${pct(mg(peor))}).`:''}</p>
+   <div class="wrap"><table><thead><tr><th>Producto</th><th class="n">Unidades</th><th class="n">Venta sin IVA</th><th class="n">Ganancia</th><th class="n">Margen</th><th>Unidades, últimos 6 meses</th></tr></thead><tbody>${L.slice(0,12).map(fila).join('')}</tbody></table></div>
+   ${L.length>12?`<details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Ver los ${L.length-12} restantes</summary><div class="wrap"><table><tbody>${L.slice(12).map(fila).join('')}</tbody></table></div></details>`:''}</div>`}
+
 async function pintar(){if(tab!=='resultados')return;const m=$('#m');m.innerHTML='<p class="hint">Cargando…</p>';
-  const [V,{data:AC}]=await Promise.all([ventasRent(),sb.from('ads_campania').select('fecha,gasto')]);try{if(window.GST)await GST.cargar()}catch(e){console.warn(e)}if(tab!=='resultados')return;RV=V;
+  const [V,{data:AC}]=await Promise.all([ventasRent(),sb.from('ads_campania').select('fecha,gasto')]);try{if(window.GST)await GST.cargar()}catch(e){console.warn(e)}if(typeof prods!=='undefined'&&!prods.length&&typeof loadProds==='function')await loadProds();if(tab!=='resultados')return;RV=V;
   const [d0,d1]=rango(RPER),r=calc(V,AC,d0,d1),mg=r.venta?r.neto/r.venta:null;
   const K=(t,v,s,c)=>`<div class="card ik" style="border-top:3px solid ${c}"><span>${t}</span><b class="${v<0?'neg':''}">${v<0?'− ':''}${ars(Math.abs(v))}</b><small>${s||'&nbsp;'}</small></div>`;
   m.innerHTML=`<div class="bar" style="flex-wrap:wrap;gap:6px"><span class="live"><i></i>En vivo</span><span class="sp"></span>${PERS.map(([k,l])=>`<button class="btn ${RPER===k?'dk':''}" data-rper="${k}">${l}</button>`).join('')}</div>
@@ -81,6 +96,7 @@ async function pintar(){if(tab!=='resultados')return;const m=$('#m');m.innerHTML
    ${barra(r)}
    <div class="g2d" style="align-items:start;gap:14px"><div>${pl(r)}</div><div>${meses(V,AC)}
     <div class="card pad"><h4 style="margin:0 0 6px">Cómo se lee</h4><p class="hint" style="margin:0;line-height:1.6"><b style="color:${COL.ing}">Ventas netas</b>: lo cobrado sin IVA. <b style="color:${COL.merc}">Ganancia bruta</b>: después de pagar los productos. <b style="color:${COL.vend}">Lo que dejan las ventas</b>: después de comisiones, envíos e impuestos de cada venta. <b style="color:${COL.neg}">Resultado</b>: después de anuncios y gastos del negocio. Si da negativo, ese período perdiste plata.</p></div></div></div>
+   ${productos(V,r)}
    ${vsProy(V,AC)}
    <details class="card pad" style="margin-top:14px"><summary style="cursor:pointer"><b>Venta por venta</b> <span class="hint">(${r.n})</span></summary>
     ${r.n?`<div class="wrap" style="margin-top:10px"><table><thead><tr><th>#</th><th>Fecha</th><th>Quién</th><th class="hide-m">Productos</th><th>Cómo pagó</th><th class="n">Cobraste</th><th class="n hide-m">Costo productos</th><th class="n hide-m">Comisión + impuestos</th><th class="n">Le quedó</th><th class="n">Margen</th></tr></thead><tbody>
