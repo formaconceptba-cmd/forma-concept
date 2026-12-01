@@ -1,4 +1,5 @@
 {
   "cleanUrls": true,
-  "crons": [{ "path": "/api/backup", "schedule": "0 12 * * 1" }, { "path": "/api/vencidos", "schedule": "0 13 * * *" }]
+  "crons": [{ "path": "/api/backup", "schedule": "0 12 * * 1" }, { "path": "/api/vencidos", "schedule": "0 13 * * *" }],
+  "functions": { "api/asistente.js": { "maxDuration": 60 } }
 }

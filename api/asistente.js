@@ -40,6 +40,31 @@ async function situacion() {
   ].join('\n');
 }
 
+/* ---------- Leer documentos (cotizaciones, proformas, facturas) y devolver los datos en JSON ---------- */
+const FALTAN = '"faltan": lista en español de los datos importantes que NO están en el documento o no se leen bien (vacía si está todo)';
+const LEER = {
+  deposito: `Es la cotización o propuesta de un depósito / operador logístico de Argentina. Devolvé {"empresa":"","fecha":"AAAA-MM-DD o null","tarifas":{"lmcRetiroPuerto":null,"lmcVacio":null,"lmcDescarga":null,"lmcPosDia":null,"lmcPosLargaDia":null,"lmcPalletM3":null,"lmcPrep":null,"lmcEnvioM3":null,"lmcEnvioMin":null,"lmcReingreso":null,"lmcReacond":null,"lmcDescarte":null},"otros":[{"concepto":"","valor":0,"unidad":""}],"notas":"",${FALTAN}}.
+Claves: lmcRetiroPuerto = retiro del contenedor en puerto y traslado; lmcVacio = devolución del contenedor vacío; lmcDescarga = descarga/desconsolidación, control y etiquetado; lmcPosDia = posición de pallet estándar por día; lmcPosLargaDia = posición larga/especial por día; lmcPalletM3 = m³ útiles de una posición; lmcPrep = preparación/picking por pedido; lmcEnvioM3 = envío o distribución por m³; lmcEnvioMin = mínimo por entrega; lmcReingreso, lmcReacond, lmcDescarte = devoluciones por unidad. Si cobra por mes, pasalo a día dividiendo por 30. Todo en pesos argentinos SIN IVA, como número sin separadores. Lo que no encaje, va en "otros".`,
+  gasto: `Es una factura, ticket o comprobante de un gasto de una empresa argentina. Devolvé {"proveedor":"","cuit":"","comprobante":"Factura A/B/C, ticket, etc.","numero":"","fecha":"AAAA-MM-DD","neto":0,"iva":0,"percepciones":0,"total":0,"concepto":"qué se pagó, en pocas palabras","categoria":"una de la lista","mensual":false,${FALTAN}}. Montos en pesos, número sin separadores. "mensual" = true si es un servicio que se paga todos los meses (alquiler, abono, sueldo, contador).`,
+  cotizacion: `Es la cotización o lista de precios de un proveedor de muebles (muchas veces de China). Devolvé {"proveedor":"","moneda":"USD","productos":[{"codigo":"código o modelo del proveedor","descripcion":"","material":"","terminacion":"color o terminación","medidas":"medidas del producto","precio":0,"precio_por":"pieza o caja","piezas_por_caja":null,"cbm_por_pieza":null,"medidas_caja":"medidas de la caja en cm","peso_caja_kg":null,"moq":null,"packing":"","notas":""}],${FALTAN}}. Una fila por producto. Si el m³ viene por caja, dividilo por las piezas de la caja para cbm_por_pieza. Números sin separadores.`,
+  proforma: `Es una proforma (PI) u orden de compra de un proveedor de muebles. Devolvé {"proveedor":"","numero":"","fecha":"AAAA-MM-DD o null","productos":[{"codigo":"código del proveedor o SKU","descripcion":"","terminacion":"color","cantidad":0,"precio":0,"piezas_por_caja":null,"cbm_por_pieza":null,"cbm_total":null,"medidas_caja":"","notas":""}],"otros_cargos":[{"concepto":"","valor":0}],${FALTAN}}. Una fila por línea. Precios en USD. Cargos sin código (flete interno, etc.) van en "otros_cargos". Números sin separadores.`,
+};
+async function leerDoc(body) {
+  const L = body.leer || {}, tipo = LEER[L.tipo] ? L.tipo : null;
+  if (!tipo) return { error: 'Tipo de documento desconocido.' };
+  const partes = [];
+  if (L.base64 && /^application\/pdf$/.test(L.mime)) partes.push({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: L.base64 } });
+  else if (L.base64 && /^image\/(png|jpe?g|webp|gif)$/.test(L.mime)) partes.push({ type: 'image', source: { type: 'base64', media_type: L.mime === 'image/jpg' ? 'image/jpeg' : L.mime, data: L.base64 } });
+  else if (L.texto) partes.push({ type: 'text', text: 'Contenido del archivo "' + String(L.nombre || '').slice(0, 80) + '" (planilla pasada a texto):\n' + String(L.texto).slice(0, 120000) });
+  else return { error: 'No llegó el archivo.' };
+  partes.push({ type: 'text', text: LEER[tipo] + (L.extra ? '\nDatos útiles: ' + String(L.extra).slice(0, 800) : '') + '\nRespondé SOLO con el objeto JSON, sin texto antes ni después. No inventes datos: si algo no está, null y agregalo a "faltan".' });
+  const client = new Anthropic();
+  const r = await client.messages.create({ model: 'claude-opus-5-5', max_tokens: 16000, messages: [{ role: 'user', content: partes }] });
+  const t = r.content.filter(b => b.type === 'text').map(b => b.text).join('').trim();
+  const m = t.match(/\{[\s\S]*\}/);
+  try { return { datos: JSON.parse(m ? m[0] : t) }; } catch (e) { return { error: 'La IA no devolvió datos legibles. Probá con un archivo más claro.' }; }
+}
+
 const REGLAS = `Sos el asistente interno del panel de administración de FORMA Concept (tienda online de muebles importados y nacionales, Buenos Aires). Ayudás a Franco y a cualquier persona nueva del equipo a usar el panel y a resolver temas administrativos.
 Respondé en español rioplatense, claro y sin jerga; si usás un término técnico, explicalo. Cuando te pregunten cómo hacer algo, dalo en pasos numerados cortos, nombrando la pantalla exacta del menú (por ejemplo "Importación → Contenedores"). Sé breve.
 Usá el manual y la situación actual de abajo. Si algo no está, decilo y sugerí a quién o dónde consultar; no inventes datos, números ni pantallas.
@@ -49,8 +74,9 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') return res.status(200).json({ activo: !!process.env.ANTHROPIC_API_KEY });
     if (!(await esAdmin(req))) return res.status(403).json({ error: 'No autorizado' });
-    if (!process.env.ANTHROPIC_API_KEY) return res.status(200).json({ respuesta: 'Todavía no está cargada la clave ANTHROPIC_API_KEY en Vercel, así que no puedo responder. Mirá "Alertas / pendientes": ahí están los pasos.' });
+    if (!process.env.ANTHROPIC_API_KEY) return res.status(200).json({ respuesta: 'Todavía no está cargada la clave ANTHROPIC_API_KEY en Vercel, así que no puedo responder. Los pasos están en Configuración → Conexiones.', error: 'Falta conectar la IA: los pasos están en Configuración → Conexiones.' });
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+    if (body.leer) return res.status(200).json(await leerDoc(body));
     const q = String(body.q || '').trim().slice(0, 1000);
     if (q.length < 2) return res.status(400).json({ error: 'Escribí tu pregunta.' });
     const hist = (Array.isArray(body.h) ? body.h : []).slice(-6).flatMap(x => [

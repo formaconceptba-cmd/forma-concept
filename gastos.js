@@ -219,7 +219,7 @@ async function pintar(){if(!GV())return;$('#m').innerHTML='<p class="hint">Carga
     toast(error?'No se pudo guardar':'Guardado: el depósito real y los precios ya lo usan');pintar()})}
 
 /* para el Estado de resultados: gastos de cualquier período (fijos y depósito prorrateados por día, puntuales por fecha) */
-window.GST={cargar:async()=>{await cargar()},subas:()=>subas(),vencimientos:async()=>{await vcLoad();return proximos().filter(x=>+x.on)},
+window.GST={cats:CATS,editar:(g,t)=>editar(g,t),cargar:async()=>{await cargar()},subas:()=>subas(),vencimientos:async()=>{await vcLoad();return proximos().filter(x=>+x.on)},
   rango(d0,d1){const out={fijos:0,cats:{},dep:0,unicos:0,unicosL:[]},memo={};
     for(let d=new Date(d0);d<d1&&d<=new Date();d.setDate(d.getDate()+1)){const iso=d.toISOString().slice(0,10),ym=iso.slice(0,7),dm=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();
       G.filter(g=>activoEn(g,iso)).forEach(g=>{const v=+g.monto/dm;out.fijos+=v;out.cats[g.categoria]=(out.cats[g.categoria]||0)+v});
