@@ -45,6 +45,9 @@ export default async function handler(req, res) {
     // Todos los precios salen de una sola función de la base (reglas de precio), nunca del navegador.
     const PC = Object.fromEntries((await (await sb('rpc/precios_calc', { method: 'POST', body: '{}' })).json()).map(x => [x.id, x]));
     const transf = body.medio === 'transferencia';
+    // Transferencia escalonada (panel: Promociones y códigos): el % sale del total de la compra, no de cada producto. Apagada: el % fijo de siempre (c.transf).
+    let TRC = {}; try { TRC = Object.fromEntries((await (await sb('config_tienda?select=key,value&key=in.(tr_on,tr1_desde,tr1_pct,tr2_desde,tr2_pct)')).json()).map(x => [x.key, x.value])); } catch (e) {}
+    const trEsc = transf && !prof && TRC.tr_on === '1';
     // Promociones por tiempo (automáticas) y código de descuento: se valida acá, nunca se confía en el navegador. No se suman: se usa la mayor.
     let PROMOS = [], cup = null;
     try { const pj = await (await sb('rpc/promo_vigente', { method: 'POST', body: '{}' })).json(); if (Array.isArray(pj)) PROMOS = pj; } catch (e) {}
@@ -71,13 +74,17 @@ export default async function handler(req, res) {
       const v = l.sku ? VAR[l.sku] : null;
       if (l.sku && (!v || v.codigo_master !== l.id || v.estado === 'discontinuado')) return res.status(400).json({ error: `El color elegido de ${p.tipo} ${p.nombre} ya no está disponible.` });
       if (v && SV[l.sku] && SV[l.sku].con_datos && l.q > SV[l.sku].disponible - lines.filter(x => x.sku === l.sku && x !== l).reduce((a, x) => a + x.q, 0)) return res.status(409).json({ error: `No queda stock de ${p.tipo} ${p.nombre} en ${l.color || 'ese color'}.` });
-      const base = prof ? (transf ? c.prof_transf : c.prof) : (transf ? c.transf : c.publico);
+      const base = prof ? (transf ? c.prof_transf : c.prof) : (transf && !trEsc ? c.transf : c.publico);
       let pct = 0, promo = null;
       if (!prof) { for (const x of PROMOS) if (enAlc(x, p) && +x.pct > pct) { pct = +x.pct; promo = x.nombre; } if (cup && enAlc(cup, p) && +cup.pct > pct) { pct = +cup.pct; promo = 'Código ' + cup.codigo; } }
       const precio = pct ? Math.round(base * (1 - pct)) : base;
       descuento += (base - precio) * l.q;
       items.push({ p, q: l.q, color: l.color, sku: v ? l.sku : null, precio, lista: c.lista, promo, regla: [prof ? 'profesional' : c.regla, transf ? 'transferencia' : '', promo ? promo + ' −' + Math.round(pct * 100) + '%' : ''].filter(Boolean).join(' + ') });
     }
+    // Total de la compra antes del descuento escalonado: define el escalón y el envío gratis (así coincide con la barra de la tienda).
+    const subBase = items.reduce((a, i) => a + i.precio * i.q, 0);
+    if (trEsc) { const T = [[+TRC.tr1_desde || 0, +TRC.tr1_pct || 0], [+TRC.tr2_desde || 0, +TRC.tr2_pct || 0]].filter(t => t[1] > 0).sort((a, b) => a[0] - b[0]); let q = 0; for (const [d, x] of T) if (subBase >= d) q = x;
+      if (q > 0) for (const i of items) { const np = Math.round(i.precio * (1 - q / 100)); descuento += (i.precio - np) * i.q; i.precio = np; i.regla = i.regla.replace('transferencia', 'transferencia -' + q + '%'); } }
     const ENVIOS = { gratis: 'Envío gratis (día a coordinar)', express: 'Envío express 24 h', retiro: 'Retiro en depósito', interior: 'Envío al interior (a cotizar)', domicilio: 'Envío a domicilio (24-48 h hábiles)', interior_lmc: 'Envío al interior (hasta el expreso; el expreso se paga al recibir)' };
     const cpN = parseInt(body.cp, 10), zona = cpN >= 1000 && cpN <= 9999 ? (cpN < 1500 ? 'caba' : cpN < 1900 ? 'gba' : 'int') : null;
     let envio = ENVIOS[body.envio] ? body.envio : 'gratis';
@@ -113,14 +120,14 @@ export default async function handler(req, res) {
     const regla = CT.envio_regla === 'gratis' ? 'real' : ['real', 'zona'].includes(CT.envio_regla) ? CT.envio_regla : '';
     const conIva = v => Math.ceil(v * 1.21 / 1000) * 1000, pct = CT.envio_pct != null && CT.envio_pct !== '' ? +CT.envio_pct : 100;
     const hoyAR = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
-    const gDesde = +CT.envio_gratis_desde || 0, gOk = gDesde > 0 && subtotal >= gDesde && (!interior || CT.envio_gratis_int === '1');
+    const gDesde = +CT.envio_gratis_desde || 0, gOk = gDesde > 0 && subBase >= gDesde && (!interior || CT.envio_gratis_int === '1');
     const pOn = CT.envio_promo_desde && CT.envio_promo_hasta && hoyAR >= CT.envio_promo_desde && hoyAR <= CT.envio_promo_hasta;
-    const pOk = pOn && subtotal >= (+CT.envio_promo_min || 0) && (!interior || CT.envio_promo_int === '1');
+    const pOk = pOn && subBase >= (+CT.envio_promo_min || 0) && (!interior || CT.envio_promo_int === '1');
     const motivo = gOk ? 'gratis_desde' : pOk ? 'promo' : null;
     const cobrar = () => motivo ? 0 : regla === 'zona' ? Math.round(+CT[interior ? 'envio_fijo_int' : 'envio_fijo_amba'] || 0) : conIva((lmcEnv + prepL + nacEnv) * pct / 100);
     if (regla && zona && envio !== 'retiro') { envio = interior ? 'interior_lmc' : 'domicilio'; costoEnvio = cobrar(); }
     const lmc = { zona: envio === 'retiro' ? 'retiro' : interior ? 'interior' : 'amba', m3: Math.round(m3 * 1000) / 1000, envio: envio === 'retiro' ? 0 : lmcEnv, prep: prepL, nac: NAC.length ? { m3: Math.round(m3Nac * 1000) / 1000, est: envio === 'retiro' ? 0 : nacEnv } : null, regla: regla || null, pct: regla === 'real' ? pct : null, motivo };
-    if (body.cotizar) return res.status(200).json({ regla, zona, m3: lmc.m3, subtotal, precio: regla && zona ? cobrar() : null, envio: regla && zona ? (interior ? 'interior_lmc' : 'domicilio') : null, motivo, nac: NAC.length > 0, promoHasta: pOn ? CT.envio_promo_hasta : null,
+    if (body.cotizar) return res.status(200).json({ regla, zona, m3: lmc.m3, subtotal: subBase, precio: regla && zona ? cobrar() : null, envio: regla && zona ? (interior ? 'interior_lmc' : 'domicilio') : null, motivo, nac: NAC.length > 0, promoHasta: pOn ? CT.envio_promo_hasta : null,
       gratisDesde: gDesde && (!interior || CT.envio_gratis_int === '1') ? gDesde : null });
     if (!regla && CT.envio_m3_activo === '1' && (envio === 'gratis' || envio === 'interior') && cpN) {
       const [t] = await (await sb(`envio_tarifas?select=*&activo=eq.true&desde_cp=lte.${cpN}&hasta_cp=gte.${cpN}&order=orden&limit=1`)).json();

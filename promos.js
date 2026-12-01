@@ -26,7 +26,7 @@ function html(){const F=PR.filter(x=>x.tipo==='fecha'),C=PR.filter(x=>x.tipo==='
  return `<p class="hint" style="max-width:860px;margin:0 0 14px">Todo lo que cambia el precio que paga el cliente <b>encima del precio de lista</b>. Las promos <b>no se suman</b>: si un producto está en promo y el cliente pone un código, se usa el descuento más grande. Los profesionales y mayoristas tienen su propio precio y no entran en promos.</p>
  <div class="card pad" style="margin-bottom:14px"><h4 style="margin-top:0">Siempre activas</h4>
   <div class="rw"><span><b>Preventa</b><div class="hint">Prendida: la tienda vende con precio de preventa (el % de cada producto). Apagada: precio de lista, y la preventa no aparece en Productos.</div></span><label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="pp_pa" ${STP.preventa_activa>0?'checked':''} style="width:auto"> ${STP.preventa_activa>0?'Prendida':'Apagada'}</label></div>
-  <div class="rw"><span><b>Descuento por transferencia</b><div class="hint">Sobre el precio público. 0 = sin descuento.</div></span><span><input class="num" id="pp_dt" style="width:60px" value="${pc(STP.desc_transf??0.15)}" inputmode="decimal"> %</span></div>
+  <div id="pp_tr"></div>
   <div class="rw"><span><b>Cuotas sin interés</b><div class="hint">Las pagás vos. Se activan también en Mercado Pago (Tu negocio → Costos y cuotas).</div></span><span><input class="num" id="pp_cs" style="width:60px" value="${STP.cuotas_sin_interes??3}" inputmode="numeric"> cuotas</span></div>
   <div class="rw" style="align-items:flex-start"><span><b>Más cuotas sin interés en compras grandes</b><div class="hint">Ej. desde $3.000.000, hasta 6 cuotas sin interés. El costo lo pagás vos: poné cuánto te cobra Mercado Pago por esas cuotas.</div></span>
    <span style="text-align:right;line-height:2.2">desde $ <input class="num" id="pp_cd" style="width:110px" value="${STP.cuotas_promo_desde?Math.round(STP.cuotas_promo_desde).toLocaleString('es-AR'):''}" placeholder="3.000.000" inputmode="numeric"><br>hasta <input class="num" id="pp_cn" style="width:50px" value="${STP.cuotas_promo_n||''}" placeholder="6" inputmode="numeric"> cuotas<br>costo en MP <input class="num" id="pp_cc" style="width:60px" value="${STP.cuotas_promo_costo!=null?pc(STP.cuotas_promo_costo):''}" placeholder="17" inputmode="decimal"> %</span></div>
@@ -109,9 +109,22 @@ async function mail(x){const d=document.createElement('dialog');d.style.maxWidth
   ok.onclick=async()=>{if(!confirm(`¿Mandar este mail a ${N} personas? No se puede deshacer.`))return;ok.disabled=true;ok.textContent='Mandando…';const r=await api({accion:'enviar',...datos()});
     d.querySelector('#ml_e').textContent=r.error||`Listo: salieron ${r.enviados} de ${r.total}.`;ok.textContent='Enviado'}}
 
-async function pintar(){if(tab!=='promos')return;$('#m').innerHTML='<p class="hint">Cargando…</p>';await cargar();if(tab!=='promos')return;$('#m').innerHTML=html();const m=$('#m');
+/* Descuento por transferencia: fijo (como siempre) o escalonado según el total de la compra.
+   El escalonado y el envío gratis arman la barra que ve el cliente en el carrito y en el checkout ("Te faltan $X para…"). */
+async function trCard(m){const box=m.querySelector('#pp_tr');if(!box)return;const {data}=await sb.from('config_tienda').select('key,value').in('key',['tr_on','tr1_desde','tr1_pct','tr2_desde','tr2_pct','envio_gratis_desde','envio_regla']);const C=Object.fromEntries((data||[]).map(x=>[x.key,x.value]));
+  const on=C.tr_on==='1',mil=v=>v?Math.round(+v).toLocaleString('es-AR'):'',g=+C.envio_gratis_desde||0;
+  box.innerHTML=`<div class="rw" style="align-items:flex-start"><span><b>Descuento por transferencia</b><div class="hint">${on?'Escalonado: el % depende del total de la compra. El cliente ve en el carrito cuánto le falta para el siguiente escalón.':'Fijo, sobre el precio público. 0 = sin descuento.'}</div>
+   <label style="display:flex;gap:6px;align-items:center;margin:8px 0 0;font-weight:400"><input type="checkbox" id="tr_on" ${on?'checked':''} style="width:auto"> Escalonado según el total de la compra</label></span>
+   <span style="text-align:right;line-height:2.3">${on?`<input class="num" id="tr1_pct" style="width:50px" value="${C.tr1_pct||''}" placeholder="10"> % desde $ <input class="num" id="tr1_desde" style="width:110px" value="${mil(C.tr1_desde)}" placeholder="500.000"><br><input class="num" id="tr2_pct" style="width:50px" value="${C.tr2_pct||''}" placeholder="15"> % desde $ <input class="num" id="tr2_desde" style="width:110px" value="${mil(C.tr2_desde)}" placeholder="900.000">`:`<input class="num" id="pp_dt" style="width:60px" value="${pc(STP.desc_transf??0.15)}" inputmode="decimal"> %`}</span></div>
+   <p class="hint" style="margin:0 0 6px">Envío gratis: ${g&&C.envio_regla?`desde <b>${ars(g)}</b> (también aparece en la barra del carrito). Se cambia en Para cargar → Costos y logística → Depósito y envíos.`:'no está activado. Se activa en Para cargar → Costos y logística → Depósito y envíos.'}</p>`;
+  const num=v=>+String(v||'').replace(/[^\d,]/g,'').replace(',','.')||0;
+  box.querySelector('#tr_on').onchange=async e=>{await ctS('tr_on',e.target.checked?'1':'0');if(e.target.checked&&!C.tr1_pct){await ctS('tr1_pct',10);await ctS('tr1_desde',500000);await ctS('tr2_pct',15);await ctS('tr2_desde',900000)}toast('Guardado: la tienda ya lo usa');trCard(m)};
+  ['tr1_pct','tr1_desde','tr2_pct','tr2_desde'].forEach(k=>{const i=box.querySelector('#'+k);if(i)i.onchange=async()=>{await ctS(k,num(i.value));toast('Guardado: la tienda ya lo usa');trCard(m)}});
+  const dt=box.querySelector('#pp_dt');if(dt)dt.onchange=e=>guardarS('desc_transf',(+String(e.target.value).replace(',','.')||0)/100,'Descuento por pagar con transferencia')}
+async function pintar(){
+if(tab!=='promos')return;$('#m').innerHTML='<p class="hint">Cargando…</p>';await cargar();if(tab!=='promos')return;$('#m').innerHTML=html();const m=$('#m');
   m.querySelector('#pp_pa').onchange=async e=>{await guardarS('preventa_activa',e.target.checked?1:0,'1 = la tienda vende con precio de preventa, 0 = precio de lista');pintar()};
-  m.querySelector('#pp_dt').onchange=e=>guardarS('desc_transf',(+String(e.target.value).replace(',','.')||0)/100,'Descuento por pagar con transferencia');
+  await trCard(m);
   m.querySelector('#pp_cs').onchange=async e=>{const v=+e.target.value||0;await guardarS('cuotas_sin_interes',v,'Cuotas sin interés');await ctS('cuotas_si',v)};
   const cnum=v=>+String(v||'').replace(/[^\d,.]/g,'').replace(/\./g,'').replace(',','.')||0;
   m.querySelector('#pp_cd').onchange=async e=>{const v=cnum(e.target.value);await guardarS('cuotas_promo_desde',v,'Cuotas promo: desde este monto');await ctS('cuotas_promo_desde',v);pintar()};
