@@ -72,15 +72,21 @@ function calcular(pedido,cat,parBase,aranceles){
 
   const c=contenedores(cbm,p), nCont=c.n20+c.n40+c.nHQ;
   const capacidad=c.n20*p.cbm20+c.n40*p.cbm40+c.nHQ*p.cbmHQ;
-  const flete=c.n20*p.flete20+c.n40*p.flete40+c.nHQ*p.fleteHQ+(+p.origenUSD||0)+(+p.fleteInterno||0)+(+p.consolidacion||0);
+  /* COSTO REAL: las facturas cargadas en el contenedor (p.facturas) reemplazan a lo proyectado, concepto por concepto.
+     PJ = lo proyectado (para comparar), RL = lo real (suma de las facturas por concepto), enReal = parte del costo que ya es real. */
+  const RL={};(p.facturas||[]).forEach(f=>(f.lineas||[]).forEach(l=>{if(l.k&&isFinite(+l.usd))RL[l.k]=(RL[l.k]||0)+(+l.usd)}));
+  const PJ={};let enReal=0;const usa=(k,v)=>{PJ[k]=v;if(RL[k]!=null){enReal+=RL[k];return RL[k]}return v};
+  const flete=usa('flete',c.n20*p.flete20+c.n40*p.flete40+c.nHQ*p.fleteHQ+(+p.origenUSD||0)+(+p.fleteInterno||0)+(+p.consolidacion||0));
   const sobra=capacidad>0&&cbm>capacidad?cbm-capacidad:0;
   const ocupacion=capacidad>0?cbm/capacidad:0;
 
-  const despachoFijo=p.despachoFijo+p.verificacion+(p.terminal+p.transporte+p.descarga)*nCont;
-  const fiscal=p.diasFiscal>0?(cbm*p.almacenajeDia*p.diasFiscal+p.resguardo):0;
-  const seguro=fob*p.seguroPct, honorarios=fob*p.honorariosPct, cif=fob+flete+seguro;
+  const despachoFijo=usa('despacho',p.despachoFijo+p.verificacion+(p.terminal+p.transporte+p.descarga)*nCont);
+  const fiscal=usa('fiscal',p.diasFiscal>0?(cbm*p.almacenajeDia*p.diasFiscal+p.resguardo):0);
+  const seguro=usa('seguro',fob*p.seguroPct), honorarios=usa('honorarios',fob*p.honorariosPct), cif=fob+flete+seguro;
   /* comisión del agente de compra (ej. Lester): % sobre el FOB, se reparte por valor */
-  const comCompra=fob*(+p.comisionCompra||0);
+  const comCompra=usa('comCompra',fob*(+p.comisionCompra||0));
+  /* otros costos reales sin lugar en la proyección (inspección extra, gastos bancarios…): se reparten por m³ */
+  const otros=RL.otros||0;enReal+=otros;
 
   let arancel=0;
   items.forEach(it=>{
@@ -93,13 +99,16 @@ function calcular(pedido,cat,parBase,aranceles){
     arancel+=it.arancelT;
   });
 
-  const subtotal=fob+flete+seguro+despachoFijo+honorarios+fiscal+arancel+comCompra;
-  const imprevistos=subtotal*p.imprevistos;
+  /* aranceles reales del despacho: se reparten entre los productos en la misma proporción que lo calculado */
+  PJ.arancel=arancel;if(RL.arancel!=null){const fa=arancel>0?RL.arancel/arancel:0;items.forEach(it=>{it.arancelT=arancel>0?it.arancelT*fa:RL.arancel*(fob>0?it.fobT/fob:0)});arancel=RL.arancel;enReal+=arancel}
+  const subtotal=fob+flete+seguro+despachoFijo+honorarios+fiscal+arancel+comCompra+otros;
+  /* imprevistos sólo sobre lo que todavía es proyectado; con "ya están todas las facturas" (costoCerrado) no hay imprevistos */
+  const imprevistos=+p.costoCerrado?0:Math.max(0,subtotal-enReal)*p.imprevistos;
   const costoFinal=subtotal+imprevistos;
 
   const baseIva=cif+arancel;
-  const creditoIva=baseIva*(p.iva+p.percepIva);
-  const percepGanancias=baseIva*p.percepGan;
+  const creditoIva=RL.iva!=null?RL.iva:baseIva*(p.iva+p.percepIva);
+  const percepGanancias=RL.percep!=null?RL.percep:baseIva*p.percepGan;
   const creditoTotal=creditoIva+percepGanancias;
   const desembolso=costoFinal+creditoTotal;
 
@@ -109,8 +118,8 @@ function calcular(pedido,cat,parBase,aranceles){
 
   items.forEach(it=>{
     const sc=cbm>0?it.cbmT/cbm:0, sf=fob>0?it.fobT/fob:0;
-    const sub=it.fobT+flete*sc+seguro*sf+despachoFijo*sc+honorarios*sf+fiscal*sc+it.arancelT+comCompra*sf;
-    it.costoT=sub*(1+p.imprevistos);
+    const sub=it.fobT+flete*sc+seguro*sf+despachoFijo*sc+honorarios*sf+fiscal*sc+it.arancelT+comCompra*sf+otros*sc;
+    it.costoT=sub*(subtotal>0?costoFinal/subtotal:1+p.imprevistos);
     it.costoU=it.cant>0?it.costoT/it.cant:0;
     it.desembolsoU=it.cant>0?(it.costoT+creditoTotal*sc)/it.cant:0;
     it.almacenajeU=it.cbmU*p.galponMes*p.meses*p.factorStock;
@@ -188,7 +197,7 @@ function calcular(pedido,cat,parBase,aranceles){
     {dia:diaNac,c:"Despacho, terminal, honorarios",m:-(despachoFijo+honorarios)},
     {dia:diaNac,c:"Aranceles",m:-arancel},
     {dia:diaNac,c:"IVA + percepciones (recuperable)",m:-creditoTotal},
-    {dia:diaNac,c:"Depósito fiscal + imprevistos",m:-(fiscal+imprevistos)},
+    {dia:diaNac,c:otros?"Depósito fiscal, otros gastos e imprevistos":"Depósito fiscal + imprevistos",m:-(fiscal+imprevistos+otros)},
     {dia:diaNac+7,c:"Recepción en fulfillment",m:-recepcion},
     {dia:diaVenta,c:"Alquiler de galpón (toda la rotación)",m:-galpon},
     {dia:diaCobro,c:"Cobro de las ventas c/IVA",m:venta*(1+p.iva)},
@@ -209,7 +218,7 @@ function calcular(pedido,cat,parBase,aranceles){
   const costoOport=pico*p.costoOportunidad*(ciclo+diasAcred)/365;
   const rotacionInv=(cbm>0&&costoFinal>0)?margenBruto/(costoFinal*p.factorStock):0;
 
-  return {p,items,cbm,fob,unidades,cont:c,nCont,capacidad,ocupacion,flete,
+  return {p,items,cbm,fob,unidades,cont:c,nCont,capacidad,ocupacion,flete,PJ,RL,enReal,otros,comCompra,
     despachoFijo,fiscal,seguro,honorarios,cif,arancel,imprevistos,costoFinal,
     creditoIva,percepGanancias,creditoTotal,desembolso,
     venta,margenBruto,markupEfectivo,margenPctPrecio,
