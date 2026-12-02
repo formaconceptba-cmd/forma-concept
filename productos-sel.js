@@ -8,7 +8,8 @@ const vis=()=>[...$('#m').querySelectorAll('tbody tr[data-id]')].filter(tr=>!tr.
 function filtrar(){const m=$('#m');m.querySelectorAll('tbody tr').forEach(tr=>{if(tr.dataset.id){const p=prods.find(x=>x.id===tr.dataset.id);tr._ok=!CATF||(p&&p.categoria===CATF)}});
   let ok=true;m.querySelectorAll('tbody tr').forEach(tr=>{if(tr.dataset.id)ok=tr._ok;if(tr.dataset.quit)return;tr.hidden=!ok})}
 function barra(){let b=document.getElementById('psel');if(!SEL.size){if(b)b.remove();return}
-  if(!b){b=document.createElement('div');b.id='psel';b.style.cssText='position:sticky;bottom:0;z-index:20;background:#141414;color:#fff;padding:10px 14px;margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-radius:8px';$('#m').appendChild(b)}
+  if(!b){b=document.createElement('div');b.id='psel';b.style.cssText='position:sticky;bottom:0;z-index:20;background:#141414;color:#fff;padding:10px 14px;margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-radius:8px';$('#m').appendChild(b);
+    if(!document.getElementById('psel-st')){const s=document.createElement('style');s.id='psel-st';s.textContent='#psel .btn,#psel select,#psel input{color:#141414!important;background:#fff!important;border:1px solid #fff!important}#psel select option{color:#141414}#psel .btn:hover{background:#ecebe7!important}';document.head.appendChild(s)}}
   b.innerHTML=`<b>${SEL.size} seleccionado${SEL.size>1?'s':''}</b><span style="opacity:.4">|</span>
    <button class="btn" data-pa="pub">Publicar</button><button class="btn" data-pa="despub">Despublicar</button>
    <select id="ps_d" style="width:auto"><option value="">Disponibilidad…</option><option value="-">— (sin marcar)</option><option value="stock">En stock</option><option value="pedido">A pedido</option><option value="proximamente">Próximamente</option><option value="sin_stock">Sin stock</option></select>

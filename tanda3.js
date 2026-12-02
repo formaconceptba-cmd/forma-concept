@@ -22,7 +22,6 @@ async function t3Prods(){await loadEnPedido();const m=$('#m');if(!m)return;
       const nc=tr.cells.length;
       tr.insertAdjacentHTML('afterend',V.map(v=>{const en=ENPED.has(v.sku),s=STKV[v.sku]||{},F=Array.isArray(v.fotos)?v.fotos:[],pub=v.publicado!==false;
         return `<tr class="vrow${pub&&en?'':' off'}"><td></td><td colspan="${nc-1}" style="padding-top:6px;padding-bottom:6px"><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-         <img src="${esc(F[0]||src(p.img))}" alt="" style="width:46px;height:46px;object-fit:cover;background:#eee">
          <span style="display:flex;align-items:center;gap:6px;min-width:170px"><i style="width:14px;height:14px;border-radius:50%;background:${esc(colHex(v.color))};border:1px solid rgba(0,0,0,.15);display:inline-block"></i><b>${esc(p.nombre||'')} · ${esc(colNom(v.color))}</b></span>
          <span class="hint" style="min-width:150px">${en?(s.con_datos?`Stock: <b>${s.disponible}</b>`:'En pedido'):'<span class="neg">No está en ningún pedido</span>'}</span>
          <button type="button" class="lnk" data-vfot="${esc(v.sku)}">Fotos (${F.length})</button>
