@@ -19,7 +19,7 @@ function sugerir(m){const t=((m.subcategoria||'')+' '+(m.descripcion||'')+' '+(m
   return {ncm:'9403.60.00',txt:'Los demás muebles de madera'}}
 const pc=v=>v==null||!isFinite(v)?'':String(+(v*100).toFixed(2)).replace('.',',');
 const num=s=>{const v=+String(s??'').replace('%','').replace(',','.');return isFinite(v)&&String(s??'').trim()!==''?v:null};
-async function guardar(){const {error}=await sb.from('eco_param').upsert({id:1,par:ECO.par,aranceles:ECO.ar,updated_at:new Date().toISOString()});return !error}
+async function guardar(){const {error}=await sb.from('eco_param').upsert({id:1,par:ECO.par,aranceles:ECO.ar,updated_at:new Date().toISOString()});if(!error&&window.MG){MG.ok=false;MG.cargar(true).then(()=>MG.syncMinimos()).catch(()=>{})}return !error}
 const K=c=>'@'+c;
 
 function card(pe){const cods=[...new Set(ECO.it.filter(i=>i.pedido_id===pe.id).map(i=>i.codigo))];if(!cods.length)return '';
