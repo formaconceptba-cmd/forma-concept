@@ -10,12 +10,13 @@ const abiertos=()=>(typeof ECO!=='undefined'&&ECO.ped?ECO.ped:[]).filter(p=>p.es
 const nom=p=>(p.tipo?p.tipo+' ':'')+(p.nombre||p.id);
 const foto=p=>{const f=p.img||(p.imagenes&&p.imagenes[0])||'';return typeof src==='function'?src(f):f};
 /* parte de la venta con tarjeta que pasa los $2.000.000 (ahí el cliente elige 6 cuotas) */
-function share6(r){let v=0,v6=0;r.items.forEach(i=>{const pl=PL(i.codigo)||i.precioARSef,t=pl*(r.p.unidPorVenta||1.5),x=pl*i.cant;v+=x;if(t>=2000000)v6+=x});return v?v6/v:0}
+function share6(r){let v=0,v6=0;r.items.forEach(i=>{const pz=typeof pzEco==='function'?(+pzEco(i.codigo)||1):1,pl=PL(i.codigo)||i.precioARSef*pz,t=pl*(r.p.unidPorVenta||1.5),x=pl/pz*i.cant;v+=x;if(t>=2000000)v6+=x});return v?v6/v:0}
 /* corre los contenedores abiertos con cambios y suma (US$) */
 function sim(o={}){const R={venta:0,cf:0,iibb:0,dep:0,gv:0,base:0,gan:0,emp:0,sue:0,pico:0,flojos:0,pierden:0,n:0,anualW:0,tc:+ECO.par.tc||1};
   for(const pe of abiertos()){try{if(pe.proyeccion)continue;const inp=ecoPedido(pe),cat=ecoCatPe(pe),d=+o.baja||0;
     const par={...(pe.par||{})};if(o.meses)par.meses=o.meses;if(o.descTransf!=null)par.descTransf=o.descTransf;if(o.sueldo!=null)par.estructuraMes=o.sueldo;
-    inp.items=inp.items.map(i=>({...i,precioARS:Math.round((PL(i.codigo)||i.precioARS)*(1-d))}));
+    /* el precio de lista es del producto completo; el contenedor cuenta piezas (ej. un par de sillas = 2): precio por pieza = lista ÷ piezas */
+    inp.items=inp.items.map(i=>{const pz=typeof pzEco==='function'?(+pzEco(i.codigo)||1):1,pl=PL(i.codigo);return {...i,precioARS:Math.round((pl?pl/pz:i.precioARS)*(1-d))}});
     const cu=o.cuotas===undefined?'2m':o.cuotas;if(cu){const r0=calcular({...inp,par},cat,ECO.par,ECO.ar),card=Math.max(0,1-(r0.p.mixTransf||0)-(r0.p.mixUnPago||0)-(+r0.p.mixDebito||0));
       par.mix6Cuotas=cu==='todas'?card:cu==='2m'?card*share6(r0):0}
     inp.par=par;const r=calcular(inp,cat,ECO.par,ECO.ar);
