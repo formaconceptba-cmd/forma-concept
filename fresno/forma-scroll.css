@@ -69,3 +69,9 @@ html,body{overflow-x:clip!important}
 .forma-scroll .forma-signature p{font-size:clamp(14px,1.2vw,22px)!important}
 .forma-scroll .forma-text-button,.forma-scroll .forma-scroll-hint,.forma-scroll .forma-collection{font-size:14px!important}
 @media(max-width:700px) and (orientation:portrait){.forma-scroll .forma-headline{font-size:clamp(48px,16vw,76px)!important}.forma-scroll .forma-signature p{font-size:16px!important}.forma-scroll .forma-scroll-hint,.forma-scroll .forma-replay{font-size:13px!important}}
+/* v2: sólo la imagen, a pantalla completa como la foto de portada (se recorta en el celular) */
+.forma-scroll.fs-solo{background:#d5c3ac}
+.forma-scroll.fs-solo .forma-pin{display:block;padding-top:0}
+.forma-scroll.fs-solo .forma-frame{position:absolute!important;left:50%;top:50%;width:max(100vw,calc(100svh * 2.2685))!important;height:auto!important;aspect-ratio:1901/838!important;transform:translate(-50%,-50%)}
+.forma-scroll.fs-solo .forma-canvas{inset:0!important;width:100%!important;aspect-ratio:auto!important}
+@media(max-width:700px){.forma-scroll.fs-solo .forma-frame{transform:translate(-68%,-50%)}}

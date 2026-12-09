@@ -1,0 +1,88 @@
+/* ---------- Tienda: efectos y ajustes (diciembre 2026) ---------- */
+/* aparecer al bajar */
+.ap2{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.ap2.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.ap2{opacity:1;transform:none;transition:none}}
+/* texto que se va "leyendo": las palabras pasan de gris claro a negro */
+.lee .w{color:#c9c6bf;transition:color .25s}.lee .w.on{color:var(--ink)}
+
+/* FORMA Nacional y FRM Studio: título y texto arriba, fotos abajo */
+.st2{padding:70px var(--g) 40px}
+.st2-t{max-width:640px}
+.st2 .k{display:block;font-size:clamp(22px,2vw,28px)!important;line-height:1!important;margin-bottom:18px!important}
+.st2 .k,.st2 .k *{font-weight:400!important}.st2 .k b{font-weight:700!important}
+.st2 h2{font:400 clamp(28px,3.2vw,44px)/1.08 var(--f);letter-spacing:-.01em;margin-bottom:20px}
+.st2 p{font-size:clamp(16px,1.4vw,20px)!important;line-height:1.45!important;text-transform:none!important;letter-spacing:0!important;margin-bottom:26px}
+.st2-im{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
+.st2-im img{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--box)}
+.st2-im img:nth-child(2){transition-delay:.12s}.st2-im img:nth-child(3){transition-delay:.24s}
+#estudio.st2{padding-top:30px}
+@media(max-width:720px){.st2{padding:48px 16px 24px}.st2-im{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:8px;margin:24px -16px 0;padding:0 16px}.st2-im::-webkit-scrollbar{display:none}.st2-im img{flex:0 0 80%;scroll-snap-align:start}}
+
+/* botón que se llena de negro al pasar el mouse */
+.ob2{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;justify-content:center}
+.ob2::before{content:"";position:absolute;inset:0;background:var(--ink);transform:translateY(101%);transition:transform .5s cubic-bezier(.7,0,.2,1);z-index:-1}
+.ob2 .o1,.ob2 .o2{display:block;transition:transform .5s cubic-bezier(.7,0,.2,1)}
+.ob2 .o2{position:absolute;left:0;right:0;text-align:center;transform:translateY(160%);color:#fff}
+@media(hover:hover){.ob2:hover::before{transform:translateY(0)}.ob2:hover .o1{transform:translateY(-160%)}.ob2:hover .o2{transform:translateY(0)}.ob2:hover{color:#fff;border-color:var(--ink)}}
+
+/* compu: Acero y Laqueados juntos */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding-top:40px}
+.duo .duo-h{justify-content:center!important;margin-bottom:18px}.duo .duo-h a{color:inherit;text-decoration:none}
+.duo .fpg .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.duo-c:nth-child(2){transition-delay:.15s}
+
+/* encabezado que se esconde al bajar y vuelve al subir */
+body>header,header.hd0{transition:transform .35s ease,background .3s}
+body.hdr-off>header{transform:translateY(-110%)}
+
+/* ordenar: óvalos */
+.fsorts{display:flex;flex-wrap:wrap;gap:8px}
+.fso{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;font:inherit;white-space:nowrap}
+.fso.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ficha: precio con 15% y 6 cuotas */
+.ptr .ptr-n{font-size:inherit!important;font-weight:700!important;color:var(--ink)}
+
+/* "ver en tu casa": próximamente */
+.prox{min-height:70svh;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:120px 20px 60px}
+.prox .k{font-size:12px;color:var(--soft)}.prox h1{font:400 clamp(32px,4vw,56px)/1 var(--f)}.prox p{max-width:440px;color:var(--soft)}
+.prox .ob{margin-top:10px;height:44px;padding:0 28px;border:1px solid var(--ink);color:var(--ink);text-decoration:none}
+
+/* cookies: aceptar o cerrar */
+.ck{position:fixed}.ck .ck-x{position:absolute;top:4px;right:6px;width:30px;height:30px;padding:0!important;border:0!important;background:none!important;font-size:18px;cursor:pointer;line-height:1}
+.ck p{padding-right:22px}
+
+/* cartel $100.000: el cursor es una cruz fuera del cartel (tocar afuera lo cierra) y queda una pestañita al costado */
+.nlp2{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='13' fill='%23fff'/%3E%3Cpath d='M9 9l10 10M19 9L9 19' stroke='%23141414' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") 14 14,pointer}
+.nlp2 .nlp2-c{cursor:auto}
+.nlp-tab{position:fixed;right:0;top:50%;z-index:45;transform:translateY(-50%);background:#6E1F2B;color:#fff;border:0;border-radius:10px 0 0 10px;padding:14px 8px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.nlp-tab span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;letter-spacing:.04em;white-space:nowrap}
+.nlp-tab:hover{padding-right:12px}
+body.menu-on .nlp-tab,body.ckp .nlp-tab{display:none}
+
+/* pie: marquesina "forma concept" */
+.ftr .mq{overflow:hidden;white-space:nowrap;display:block;width:auto}
+.ftr .mq-t{display:inline-flex;animation:fmq 38s linear infinite}
+.ftr .mq-t span{padding-right:.6em}
+@keyframes fmq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ftr .mq-t{animation:none}}
+
+/* pie en el celu: Contacto y FORMA arriba, Ayuda y Legales se despliegan, sin Tienda */
+@media(max-width:720px){
+ .ftr .fg{display:grid!important;grid-template-columns:1fr 1fr!important;gap:22px 14px!important}
+ .ftr .f-tie{display:none!important}
+ .ftr .f-con{order:1}.ftr .f-frm{order:2}.ftr .f-acc{order:3;grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
+ .ftr .f-acc .k{display:flex!important;justify-content:space-between;cursor:pointer;margin:0!important}
+ .ftr .f-acc .k::after{content:"+";font-size:18px;line-height:1}.ftr .f-acc.open .k::after{content:"−"}
+ .ftr .f-acc a{display:none!important}.ftr .f-acc.open a{display:block!important;margin-top:10px}
+}
+.duo .duo-h,.duo .duo-h a,.st2,.st2 .k,.st2 h2,.st2 p{color:var(--ink)!important}
+.st2 .lee .w{color:#c9c6bf!important}.st2 .lee .w.on{color:var(--ink)!important}
+.st2 .k b{font-size:inherit!important;letter-spacing:inherit!important;font-family:inherit!important}
+.st2 h2,.st2 h2 *{font-size:clamp(26px,2.6vw,38px)!important;line-height:1.12!important;letter-spacing:.01em!important;text-transform:none!important;font-weight:400!important}
+.st2 .lee p,.st2 .lee p *{font-size:clamp(17px,1.5vw,22px)!important;line-height:1.45!important;text-transform:none!important;letter-spacing:0!important}
+.pdp .ptr small .ptr-n{font-size:inherit!important;font-weight:700!important;color:var(--ink)}
+.ftr .mq-t span{font-size:inherit!important;line-height:1!important;letter-spacing:-.02em!important;text-transform:none!important;font-weight:inherit!important;font-family:inherit!important;color:inherit!important;padding-right:.35em}
+@media(max-width:720px){.ftr .f-acc .k{width:100%}}
+footer.ftr .wm.mq .mq-t,footer.ftr .wm.mq .mq-t span{font-family:inherit!important;font-size:inherit!important;font-weight:inherit!important;line-height:1!important;color:inherit!important;letter-spacing:-.02em!important;text-transform:none!important}

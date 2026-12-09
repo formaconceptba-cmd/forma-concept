@@ -648,7 +648,7 @@ body.fopen{overflow:hidden}
 .ask .ask-g{margin-top:18px;padding:0!important;grid-template-columns:repeat(4,minmax(0,1fr));text-align:left}
 @media (max-width:720px){.ask{padding:28px 12px 24px}.ask .ask-g{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 <script src="provincias.js"></script>
-<link rel="stylesheet" href="fresno/forma-scroll.css?v=3"><script src="fresno/forma-scroll.js?v=1" defer></script>
+<link rel="stylesheet" href="fresno/forma-scroll.css?v=4"><script src="fresno/forma-scroll.js?v=2" defer></script><link rel="stylesheet" href="tienda2.css?v=6"><script src="tienda2.js?v=2" defer></script>
 
 <style>
 /* cursor más chico */
@@ -856,15 +856,15 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.addEventListe
 <main id="app"></main>
 <footer id="contacto" class="ftr">
   <div class="fg">
-    <div><span class="k">Contacto</span><a href="https://wa.me/541139443055" target="_blank" rel="noopener">WhatsApp +54 11 3944 3055</a><a href="mailto:formaconcept.ba@gmail.com">formaconcept.ba@gmail.com</a><a href="https://instagram.com/forma.concept" target="_blank" rel="noopener">Instagram @forma.concept</a><span>Buenos Aires, Argentina</span></div>
-    <div><span class="k">Tienda</span><a href="#tienda">Ver todo</a><a href="#tienda/Sillas">Sillas</a><a href="#tienda/Butacas">Sillones</a><a href="#tienda/Mesas">Mesas</a><a href="#tienda/Mesas bajas">Mesas bajas</a><a href="#tienda/Bancos">Bancos</a></div>
-    <div><span class="k">Ayuda</span><a href="#ayuda-envios">Envíos</a><a href="#ayuda-pagos">Medios de pago</a><a href="#ayuda-preventa">Cómo funciona la preventa</a><a href="#ayuda-cambios">Cambios y devoluciones</a><a href="#ayuda-preguntas">Preguntas frecuentes</a></div>
-    <div><span class="k">FORMA</span><a href="#frm">FRM Studio</a><a href="#proyectos">Profesionales</a><a href="#nacional">Productos nacionales</a></div>
-    <div><span class="k">Legales</span><a href="#terminos">Términos y condiciones</a><a href="#privacidad">Política de privacidad</a><a href="#arrepentimiento">Botón de arrepentimiento</a><a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">Defensa de las y los consumidores. Para reclamos ingrese aquí</a></div>
+    <div class="f-con"><span class="k">Contacto</span><a href="https://wa.me/541139443055" target="_blank" rel="noopener">WhatsApp +54 11 3944 3055</a><a href="mailto:formaconcept.ba@gmail.com">formaconcept.ba@gmail.com</a><a href="https://instagram.com/forma.concept" target="_blank" rel="noopener">Instagram @forma.concept</a><span>Buenos Aires, Argentina</span></div>
+    <div class="f-tie"><span class="k">Tienda</span><a href="#tienda">Ver todo</a><a href="#tienda/Sillas">Sillas</a><a href="#tienda/Butacas">Sillones</a><a href="#tienda/Mesas">Mesas</a><a href="#tienda/Mesas bajas">Mesas bajas</a><a href="#tienda/Bancos">Bancos</a></div>
+    <div class="f-acc"><span class="k">Ayuda</span><a href="#ayuda-envios">Envíos</a><a href="#ayuda-pagos">Medios de pago</a><a href="#ayuda-preventa">Cómo funciona la preventa</a><a href="#ayuda-cambios">Cambios y devoluciones</a><a href="#ayuda-preguntas">Preguntas frecuentes</a></div>
+    <div class="f-frm"><span class="k">FORMA</span><a href="#frm">FRM Studio</a><a href="#proyectos">Profesionales</a><a href="#nacional">Productos nacionales</a></div>
+    <div class="f-acc"><span class="k">Legales</span><a href="#terminos">Términos y condiciones</a><a href="#privacidad">Política de privacidad</a><a href="#arrepentimiento">Botón de arrepentimiento</a><a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">Defensa de las y los consumidores. Para reclamos ingrese aquí</a></div>
   </div>
   <form class="nl" id="nlF"><div><b>Enterate primero de la próxima preventa</b><span>Lanzamientos, cupos y descuentos. Sin spam.</span></div><div class="nl-i"><input type="email" id="nlE" placeholder="Tu email" aria-label="Tu email" required><button type="submit">Suscribirme</button></div></form>
+  <div class="wm mq" aria-hidden="true"><div class="mq-t"><span>forma concept</span><span>forma concept</span><span>forma concept</span><span>forma concept</span><span>forma concept</span><span>forma concept</span><span>forma concept</span><span>forma concept</span></div></div>
   <div class="fb"><span>Página web diseñada por FORMA</span><span><a href="#arrepentimiento" style="color:inherit">Botón de arrepentimiento</a> · <a href="/admin" style="color:inherit">Acceso</a></span></div>
-  <div class="wm" aria-hidden="true">forma concept</div>
 </footer>
 <div class="dr" id="dr" aria-hidden="true"><div class="sh" data-close></div><aside role="dialog" aria-label="Carrito">
   <div class="hd"><span>Carrito</span><button data-close>Cerrar</button></div>
@@ -1005,10 +1005,10 @@ function trPDP(p){const T=TRT(),x=trProd(p);
   if(!T)return x?`<div class="ptr"><b>${ars(x.precio)}</b> con transferencia</div>`:'';
   const top=T[T.length-1];
   if(x&&x.pct>=top[1])return `<div class="ptr"><b>${ars(x.precio)}</b> con transferencia <span class="ptr-o">${x.pct}% off · ahorrás ${ars(p.price-x.precio)}</span></div>`;
-  if(x)return `<div class="ptr"><b>${ars(x.precio)}</b> con transferencia <span class="ptr-o">${x.pct}% off</span><small>${top[1]}% off con transferencia superando una compra de ${ars(top[0])}</small></div>`;
+  if(x)return `<div class="ptr"><b>${ars(x.precio)}</b> con transferencia <span class="ptr-o">${x.pct}% off</span><small>${top[1]}% off con transferencia superando tu compra de ${ars(top[0])}: este producto te quedaría en <b class="ptr-n">${ars(Math.round(p.price*(1-top[1]/100)))}</b></small></div>`;
   return `<div class="ptr ptr0"><small>${T.map(([d,q])=>`${q}% off con transferencia en compras desde ${ars(d)}`).join('<br>')}</small></div>`}
 function envGratisDesde(){const c=typeof CFGT!=='undefined'?CFGT:{};return typeof REGLA==='function'&&REGLA()&&+c.envio_gratis_desde>0?+c.envio_gratis_desde:0}
-function benPDP(p){const g=envGratisDesde(),m=trMax(),cp=cuPromo();return `<ul class="pben"><li>${IC_CARD}<span><b>${CU()} cuotas sin interés</b> de ${ars(p.price/CU())}${cp?` · ${cp.n} desde ${ars(cp.desde)}`:''}</span></li>${g?`<li>${IC_TRUCK}<span><b>Envío gratis</b> en compras desde ${ars(g)}</span></li>`:''}${m?`<li>${IC_PCT}<span><b>Hasta ${m}% off</b> pagando con transferencia</span></li>`:''}</ul>`}
+function benPDP(p){const g=envGratisDesde(),m=trMax(),cp=cuPromo();return `<ul class="pben"><li>${IC_CARD}<span><b>${CU()} cuotas sin interés</b> de ${ars(p.price/CU())}</span></li>${cp?`<li>${IC_CARD}<span><b>${cp.n} cuotas sin interés</b> de ${ars(p.price/cp.n)} superando ${ars(cp.desde)}</span></li>`:''}${g?`<li>${IC_TRUCK}<span><b>Envío gratis</b> en compras desde ${ars(g)}</span></li>`:''}${m?`<li>${IC_PCT}<span><b>Hasta ${m}% off</b> pagando con transferencia</span></li>`:''}</ul>`}
 function pagoTxt(p){const T=TRT(),cp=cuPromo();return `${p.price?`<p><b>${CU()} cuotas sin interés</b> de ${ars(p.price/CU())} con tarjeta de crédito.</p>`:''}${cp?`<p><b>${cp.n} cuotas sin interés</b> en compras desde ${ars(cp.desde)}.</p>`:''}${T?`<p><b>Transferencia:</b> ${T.map(([d,q])=>`${q}% off desde ${ars(d)}`).join(' y ')} de compra.</p>`:p.transf?`<p><b>Transferencia:</b> ${ars(p.transf)}.</p>`:''}<p>También débito y dinero en cuenta.</p>`}
 function retiroTxt(){const c=typeof CFGT!=='undefined'?CFGT:{};return `Retiro sin costo en el depósito${c.retiro_dir?' ('+esc(c.retiro_dir)+')':''}, coordinando antes el día y horario.`}
 /* barra del carrito y del checkout: cuánto falta para cada beneficio (escalones de transferencia y envío gratis) */
@@ -1133,8 +1133,8 @@ function viewHome(){
   <section class="sil on" aria-hidden="true"><div class="sil-t" id="silT"><div class="sil-s">${[1,2,4,5,6,7].map((n,i)=>`<img src="img/sil/s${n}.png" alt="" style="--d:${i*.3}s" draggable="false">`).join("")}</div></div></section>
   <section class="sec ctr"><h3>${tx('dest_t','Destacados')}<a href="#tienda">${tx('dest_v','Ver todo')}</a></h3>${(()=>{const pg=[];for(let i=0;i<feat.length;i+=4)pg.push(feat.slice(i,i+4));return `<div class="fpg"><div class="fpg-t" data-pg>${pg.map(c=>`<div class="fpg-p"><div class="grid">${c.map(x=>card(x)).join('')}</div></div>`).join('')}</div>${pg.length>1?`<div class="fpg-d">${pg.map((c,i)=>`<button data-fpg="${i}" class="${i?'':'on'}" aria-label="Ver destacados ${i+1}"></button>`).join('')}</div>`:''}</div>`})()}</section>
   ${fresnoEscena()}
-  ${fila('Acero','fac','#tienda/Acero',P.filter(p=>p.fam==='Acero'&&p.img))}
-  ${fila('Laqueados','flq','#tienda/Laca',P.filter(p=>p.fam==='Laca'&&p.img),'solo-d')}
+  ${fila('Acero','fac','#tienda/Acero',P.filter(p=>p.fam==='Acero'&&p.img),'solo-m')}
+  ${duo()}
   <section class="vk solo-d" hidden style="display:none">
    <div class="vk-r"><a class="vk-m" href="#tienda/Acero"><img src="${src(FX('inicio_acero','hv_acanalada60'))}" alt="Colección Acero" loading="lazy"></a><div class="vk-t">${tx('vac_t','Colección Acero,\nestructura que se nota','h2')}${tx('vac_p','Acero con terminación acanalada y madera maciza. Piezas firmes y livianas a la vista, pensadas para durar y para convivir con espacios contemporáneos.','p')}<a class="vk-b" href="#tienda/Acero">${tx('vac_b','Descubrir')}</a></div></div>
    <div class="vk-r"><div class="vk-t">${tx('vlq_t','Laqueados,\ncolor con terminación perfecta','h2')}${tx('vlq_p','Superficies laqueadas, lisas al tacto y fáciles de limpiar. Mesas y piezas que suman color y brillo sin perder sobriedad.','p')}<a class="vk-b" href="#tienda/Laca">${tx('vlq_b','Descubrir')}</a></div><a class="vk-m lq" href="#tienda/Laca"><img src="${src(FX('inicio_laca','laca_ambiente'))}" alt="Laqueados" loading="lazy"></a></div>
@@ -1142,30 +1142,34 @@ function viewHome(){
 
   ${(window.PROV||[]).length?`<section class="sil sil-prov on" aria-hidden="true"><div class="sil-t" data-dur="45000"><div class="sil-s">${PROV.map(p=>{const R=p[3].split(/(?=M)/),mal=p[0]==='Tierra del Fuego'?R.filter(r=>+r.slice(1).split(' ')[0]>=60):[],resto=R.filter(r=>!mal.includes(r));return `<svg viewBox="-2 -2 ${p[1]+4} ${p[2]+4}"><path d="${resto.join('')}"/>${mal.length?`<defs><linearGradient id="arg" x1="0" y1="0" x2="0" y2="1"><stop offset=".33" stop-color="#74ACDF"/><stop offset=".33" stop-color="#fff"/><stop offset=".67" stop-color="#fff"/><stop offset=".67" stop-color="#74ACDF"/></linearGradient></defs><path class="malv" d="${mal.join('')}"/>`:''}</svg>`}).join('')}</div></div></section>`:''}
   ${fnac()}
-  <section class="std" id="estudio"><div><span class="k"><b>FRM</b> Studio</span>${tx('frm_t','El estudio detrás de FORMA Concept','h2')}${tx('frm_p','Proyectamos interiores y arquitectura. Elegimos cada pieza de la tienda pensando en cómo convive con los espacios que diseñamos.','p')}<a class="ob" href="#frm" style="margin-top:28px">${tx('frm_b','Conocé el estudio')}</a></div>
-   <div class="car" id="car">${STD.map((s,i)=>`<img class="${i?'':'on'}" src="${src(FX('estudio_'+(i+1),s[0]))}" alt="${s[1]}, proyecto de FRM Studio" loading="lazy">`).join('')}<div class="dots">${STD.map((s,i)=>`<button class="${i?'':'on'}" data-car="${i}" aria-label="Ver foto ${i+1}"></button>`).join('')}</div></div></section>
+  <section class="st2" id="estudio"><div class="st2-t"><span class="k ap2"><b>FRM</b> Studio</span><div class="ap2">${tx('frm_t','El estudio detrás de FORMA Concept','h2')}</div><div class="lee">${tx('frm_p','Proyectamos interiores y arquitectura. Elegimos cada pieza de la tienda pensando en cómo convive con los espacios que diseñamos.','p')}</div>${ob2('#frm','frm_b','Conocé el estudio')}</div>
+   <div class="st2-im">${STD.slice(0,3).map((s,i)=>`<img class="ap2" src="${src(FX('estudio_'+(i+1),s[0]))}" alt="${s[1]}, proyecto de FRM Studio" loading="lazy">`).join('')}</div></section>
 `;
 }
 /* fila de productos como Destacados: en la compu de a 4, en el celu de a 2 (hasta 8) */
 function fila(t,k,href,L,cls=''){L=L.slice(0,8);if(!L.length)return '';
   const pags=n=>{const pg=[];for(let i=0;i<L.length;i+=n)pg.push(L.slice(i,i+n));return `<div class="fpg"><div class="fpg-t" data-pg>${pg.map(c=>`<div class="fpg-p"><div class="grid">${c.map(x=>card(x)).join('')}</div></div>`).join('')}</div>${pg.length>1?`<div class="fpg-d">${pg.map((c,i)=>`<button data-fpg="${i}" class="${i?'':'on'}" aria-label="Ver ${t} ${i+1}"></button>`).join('')}</div>`:''}</div>`};
   return `<section class="sec ctr fila ${cls}"><h3>${tx(k+'_t',t)}<a href="${href}">${tx(k+'_v','Ver todo')}</a></h3><div class="solo-d">${pags(4)}</div><div class="solo-m">${pags(2)}</div></section>`}
+/* compu: Acero a la izquierda y Laqueados a la derecha, de a 2, con sus puntitos (hasta 3 páginas) */
+function duo(){const mitad=(t,k,href,L)=>{L=L.slice(0,6);const pg=[];for(let i=0;i<L.length;i+=2)pg.push(L.slice(i,i+2));
+    return `<div class="duo-c ap2"><h3 class="duo-h"><a href="${href}">${tx(k+'_t',t)}</a></h3><div class="fpg"><div class="fpg-t" data-pg>${pg.map(c=>`<div class="fpg-p"><div class="grid">${c.map(x=>card(x)).join('')}</div></div>`).join('')}</div>${pg.length>1?`<div class="fpg-d">${pg.map((c,i)=>`<button data-fpg="${i}" class="${i?'':'on'}" aria-label="Ver ${t} ${i+1}"></button>`).join('')}</div>`:''}</div></div>`};
+  return `<section class="sec duo solo-d">${mitad('Acero','fac','#tienda/Acero',P.filter(p=>p.fam==='Acero'&&p.img))}${mitad('Laqueados','flq','#tienda/Laca',P.filter(p=>p.fam==='Laca'&&p.img))}</section>`}
+/* botón que se llena de negro al pasar el mouse (el texto sube y vuelve en blanco) */
+const ob2=(href,k,def)=>`<a class="ob ob2" href="${href}"><span class="o1">${tx(k,def)}</span><span class="o2" aria-hidden="true">${tx(k,def)}</span></a>`;
 /* Colección Fresno: la escena que se arma al bajar (archivos en /fresno) */
-function fresnoEscena(){const a='fresno/assets/';return `<section class="forma-scroll" data-forma-scroll aria-label="Colección Fresno de FORMA Concept" style="--forma-scroll-length:300svh">
-  <div class="forma-pin"><div class="forma-topbar"><span class="forma-collection"><a href="#tienda/Fresno">Colección Fresno</a></span><button class="forma-text-button" type="button" data-forma-complete>Ver escena completa</button></div>
+function fresnoEscena(){const a='fresno/assets/';return `<section class="forma-scroll fs-solo" data-forma-scroll aria-label="Colección Fresno de FORMA Concept" style="--forma-scroll-length:240svh">
+  <div class="forma-pin">
    <div class="forma-frame"><div class="forma-canvas">
     <img class="forma-room" src="${a}escena-original.svg" alt="Colección Fresno: sillón de madera oscura y tapizado gris junto a una mesa baja bordó" width="1901" height="838" draggable="false">
     <img class="forma-cover forma-cover-chair" src="${a}ambiente-vacio.jpg" alt="" aria-hidden="true" width="1893" height="831" draggable="false">
     <img class="forma-cover forma-cover-table" src="${a}ambiente-vacio.jpg" alt="" aria-hidden="true" width="1893" height="831" draggable="false">
     <img class="forma-product forma-chair" src="${a}sillon.svg" alt="" aria-hidden="true" width="794" height="719" draggable="false">
     <img class="forma-product forma-table" src="${a}mesa.svg" alt="" aria-hidden="true" width="841" height="325" draggable="false"></div>
-    <div class="forma-intro" aria-hidden="true"><p class="forma-eyebrow">Objetos para habitar.</p><p class="forma-headline">Hacer<br>lugar.</p></div>
-    <div class="forma-signature"><img src="${a}forma-concept.svg" alt="FORMA Concept" width="270" height="94" draggable="false"><p>Hacer lugar.</p></div></div>
-   <div class="forma-bottom"><span class="forma-scroll-hint" data-forma-hint>Deslizá para descubrir</span><div class="forma-track" aria-hidden="true"><span class="forma-track-fill"></span></div><button class="forma-text-button forma-replay" type="button" data-forma-replay>Volver a empezar</button></div></div></section>`}
+    </div></div></section>`}
 /* FORMA Nacional: como FRM Studio pero al revés (fotos a la izquierda, texto a la derecha) */
 function fnac(){if(!P.some(p=>p.fam==='Nacional'))return '';const I=[1,2,3].map(i=>FX('nacional_'+i,'nac_'+i));
-  return `<section class="std std-inv" id="fnac"><div class="car" id="carN">${I.map((s,i)=>`<img class="${i?'':'on'}" src="${src(s)}" alt="FORMA Nacional: muebles hechos en Buenos Aires" loading="lazy">`).join('')}<div class="dots">${I.map((s,i)=>`<button class="${i?'':'on'}" data-carn="${i}" aria-label="Ver foto ${i+1}"></button>`).join('')}</div></div>
-   <div><span class="k"><b>FORMA</b> Nacional</span>${tx('fnac_t','Hecho en Argentina, a tu medida','h2')}${tx('fnac_p','Piezas fabricadas en Buenos Aires por talleres con los que trabajamos hace años. Algunas están en stock para entrega inmediata y otras se hacen a pedido, en la medida y terminación que elijas.','p')}<a class="ob" href="#nacional" style="margin-top:28px">${tx('fnac_b','Ver FORMA Nacional')}</a></div></section>`}
+  return `<section class="st2" id="fnac"><div class="st2-t"><span class="k ap2"><b>FORMA</b> Nacional</span><div class="ap2">${tx('fnac_t','Hecho en Argentina, a tu medida','h2')}</div><div class="lee">${tx('fnac_p','Piezas fabricadas en Buenos Aires por talleres con los que trabajamos hace años. Algunas están en stock para entrega inmediata y otras se hacen a pedido, en la medida y terminación que elijas.','p')}</div>${ob2('#nacional','fnac_b','Ver FORMA Nacional')}</div>
+   <div class="st2-im">${I.map(s=>`<img class="ap2" src="${src(s)}" alt="FORMA Nacional: muebles hechos en Buenos Aires" loading="lazy">`).join('')}</div></section>`}
 let carNI=0,carNT=null;
 function carNGo(i){const c=document.getElementById('carN');if(!c)return;const im=c.querySelectorAll('img');carNI=(i+im.length)%im.length;im.forEach((m,j)=>m.classList.toggle('on',j===carNI));c.querySelectorAll('[data-carn]').forEach((b,j)=>b.classList.toggle('on',j===carNI))}
 function carNStart(){clearInterval(carNT);const c=document.getElementById('carN');if(!c||REDUCED)return;carNT=setInterval(()=>{if(!document.getElementById('carN'))return clearInterval(carNT);if(!c.matches(':hover'))carNGo(carNI+1)},3200)}
@@ -1449,16 +1453,18 @@ function fsScroll(){if(innerWidth<=720)return;document.querySelectorAll('.fs-p')
 /* ---------- tienda ---------- */
 let view='grid';
 const FAMS=['Fresno','Acero','Laca','Nacional'];
-let selF=new Set(),selC=new Set(),FOPEN=false,SORT='dest';const SORTS=[["dest","Destacado"],["pmin","Precio: menor a mayor"],["pmax","Precio: mayor a menor"],["az","Nombre: A - Z"]];
+let selF=new Set(),selC=new Set(),FOPEN=false,SORT='dest';const SORTS=[["dest","Destacados"],["pmin","Precio menor a mayor"],["pmax","Precio mayor a menor"],["cuo","Mejores cuotas"],["dto","Mayores descuentos"]];
 function viewShop(f){
   let items=P.filter(p=>(f==='Todos'||p.cat===f)&&(!selF.size||selF.has(p.fam))&&(!selC.size||(p.skus&&p.colors.some(c=>selC.has(c[0]))))).sort((a,b)=>(!a.price)-(!b.price));
   if(SORT==='pmin')items.sort((a,b)=>(a.price||9e12)-(b.price||9e12));else if(SORT==='pmax')items.sort((a,b)=>(b.price||0)-(a.price||0));else if(SORT==='az')items.sort((a,b)=>title(a).localeCompare(title(b)));
+  else if(SORT==='cuo'){const cp=cuPromo(),n=p=>p.price?(cp&&p.price>=cp.desde?cp.n:CU()):0;items.sort((a,b)=>n(b)-n(a)||(a.price?a.price/n(a):9e12)-(b.price?b.price/n(b):9e12))}
+  else if(SORT==='dto'){const d=p=>p.price&&p.list>p.price?1-p.price/p.list:0;items.sort((a,b)=>d(b)-d(a))}
   /* en una categoría o colección, cada color es una tarjeta (en "Todos", una por producto) */
   const expand=f!=='Todos'||selF.size>0;
   const tarjetas=expand?items.flatMap(p=>p.skus&&p.colors.length>1?p.colors.map((c,i)=>[p,i]).filter(([,i])=>!selC.size||selC.has(p.colors[i][0])):[[p,null]]):items.map(p=>[p,null]);
   const cat=CATS.find(c=>c[2]==='#tienda/'+f),tit=f!=='Todos'?(cat?cat[0]:f):selF.size===1?'Colección '+[...selF][0]:'Productos';
   const nf=selF.size+(f!=='Todos'?1:0);
-  const ord=`<select class="fsort" data-sort aria-label="Ordenar por">${SORTS.map(([k,l])=>`<option value="${k}" ${SORT===k?'selected':''}>${l}</option>`).join('')}</select>`;
+  const ord=`<div class="fsorts" role="group" aria-label="Ordenar por">${SORTS.map(([k,l])=>`<button type="button" class="fso${SORT===k?' on':''}" data-sortb="${k}">${l}</button>`).join('')}</div>`;
   const lista=`<div class="fg"><b>Categorías</b>${[['Todos','#tienda'],...CATS.map(c=>[c[0],c[2]])].map(([t,h])=>`<a href="${h}" data-fcat class="${(h==='#tienda'?f==='Todos':'#tienda/'+f===h)?'on':''}">${t==='Todos'?'Ver todo':t}</a>`).join('')}</div>
    <div class="fg"><b>Colecciones</b>${FAMS.map(x=>`<button data-fam="${x}" class="${selF.has(x)?'on':''}" aria-pressed="${selF.has(x)}">${x}</button>`).join('')}</div>
    ${nf?'<div class="fg"><a href="#tienda" data-fclr class="fclr">Limpiar filtros</a></div>':''}`;
@@ -1658,7 +1664,7 @@ function render(){
   else if(h==='frm'){html=viewStudio()}
   else if(h.startsWith('frm/')){html=viewFrmProject(h.slice(4))}
   else if(h==='nacional'){html=viewNacional()}
-  else if(h==='en-tu-casa'){html=viewAR()}
+  else if(h==='en-tu-casa'){html=`<section class="prox"><span class="k">Ver en tu casa</span><h1>Próximamente</h1><p>Muy pronto vas a poder ver cada mueble en tu casa con la cámara del celular, en tamaño real, antes de comprarlo.</p><a class="ob ob2" href="javascript:history.back()"><span class="o1">Volver</span><span class="o2" aria-hidden="true">Volver</span></a></section>`}
   else if(h==='checkout'){html=viewCheckout()}
   else if(['terminos','privacidad','arrepentimiento'].includes(h)||h.startsWith('ayuda-')){html=viewLegal(h)}
   else if(h==='pro'){html=viewPro()}
@@ -1668,7 +1674,7 @@ function render(){
   document.body.classList.toggle('frm',h==='frm'||h.startsWith('frm/'));
   document.body.classList.toggle('home',home);document.body.classList.toggle('ckp',h==='checkout'&&cart.length>0);
   app.innerHTML=html;
-  if(h==='en-tu-casa')arInit();else if(arStream)arStop();if(h==='checkout')animBar($('#app'),300);
+  if(arStream)arStop();if(h==='checkout')animBar($('#app'),300);
   applyPos();rvPar();silInit();hsInit();{const s=document.querySelector(".sil");if(s){if(!("IntersectionObserver" in window))s.classList.add("on");else{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){s.classList.add("on");o.disconnect()}},{threshold:.3});o.observe(s)}}}
   document.querySelectorAll('header [data-r]').forEach(a=>a.classList.toggle('on',h==='tienda'&&a.dataset.r==='tienda'||h==='tienda/'+a.dataset.r||h===a.dataset.r));
   carI=0; carStart(); carNI=0; carNStart(); if(window.FormaScrollInit)window.FormaScrollInit();
@@ -1857,6 +1863,7 @@ function silRun(t){t.dataset.ok=1;const DUR=+t.dataset.dur||15000;
     if(Math.abs(t.scrollLeft-x)>.5)t.scrollLeft=x;set=t.scrollLeft;requestAnimationFrame(loop)};
   requestAnimationFrame(loop)}
 /* tienda: ordenar (cierra el panel de filtros y muestra los productos) */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sortb]');if(!b)return;SORT=b.dataset.sortb;render()});
 document.addEventListener('change',e=>{if(!e.target.matches||!e.target.matches('[data-sort]'))return;SORT=e.target.value;FOPEN=false;document.body.classList.remove('fopen');render()});
 /* portada: las cuotas quedan alineadas con "Bancos" del menú de arriba */
 function hpromoPos(){const h=document.getElementById('hpromo'),b=document.querySelector('header a[data-r="Bancos"]');if(!h)return;if(b&&b.offsetParent&&innerWidth>720){h.style.setProperty('--hpx',b.getBoundingClientRect().left+'px')}else h.style.removeProperty('--hpx')}
@@ -1905,7 +1912,7 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
 /* Aviso de cookies: medición propia y anónima; se puede rechazar. */
 (()=>{let c;try{c=localStorage.getItem('fc_consent')}catch(e){}if(c)return;
   const d=document.createElement('div');d.className='ck';d.setAttribute('role','dialog');d.setAttribute('aria-label','Cookies');
-  d.innerHTML='<p>Usamos cookies para que la tienda funcione y para mejorarla. <a href="#privacidad">Más info</a></p><div><button data-ck="no">No, gracias</button><button class="ok" data-ck="si">Aceptar</button></div>';
+  d.innerHTML='<p>Usamos cookies para que la tienda funcione y para mejorarla. <a href="#privacidad">Más info</a></p><div><button class="ok" data-ck="si">Aceptar</button></div><button class="ck-x" data-ck="cerrado" aria-label="Cerrar">×</button>';
   document.body.appendChild(d);d.addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;try{localStorage.setItem('fc_consent',b.dataset.ck)}catch(_){}d.remove();e.stopPropagation()});})();
 /* Profesionales: el catálogo, el contenedor y las reservas se actualizan solos */
 async function proRefresh(){if(!isPro()||document.hidden)return;const {data}=await sbInit().rpc('pro_catalogo');PROCAT=data||PROCAT;await Promise.all([contLoad(),misLoad()]);if((location.hash==='#pro-catalogo')&&!document.activeElement?.closest?.('.pcat select'))render()}
@@ -1921,8 +1928,9 @@ document.addEventListener('submit',async e=>{if(e.target.id==='nlF'){e.preventDe
       setTimeout(()=>{const n=document.getElementById('nlp');if(n){n.classList.remove('on');setTimeout(()=>n.remove(),400)}},5000)}}
 });
 const NLP_FIRMA='<div class="nlp2-f"><span class="nlp2-lg">forma concept</span><p>Queremos darte <em>más</em> de lo que viniste a buscar</p></div>';
-setTimeout(()=>{try{if(localStorage.getItem('fc_nl')||localStorage.getItem('fc_nl_x'))return}catch(e){}
-  if(isPro()||(location.hash&&location.hash!=='#inicio')||document.getElementById('nlp')||document.body.classList.contains('menu-on')||$('#dr').classList.contains('on'))return;
+function nlpAbrir(forzar){try{if(localStorage.getItem('fc_nl')||(!forzar&&localStorage.getItem('fc_nl_x')))return}catch(e){}
+  if(!forzar&&(isPro()||(location.hash&&location.hash!=='#inicio')||document.body.classList.contains('menu-on')||$('#dr').classList.contains('on')))return;if(document.getElementById('nlp'))return;
+  const tb=document.getElementById('nlpTab');if(tb)tb.remove();
   const d=document.createElement('div');d.id='nlp';d.className='nlp2';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Sumate a FORMA Concept');
   d.innerHTML=`<div class="nlp2-c"><button class="nlp2-x" aria-label="Cerrar">×</button><div class="nlp2-im"><img src="${esc(src(FX('popup_img',FX('inicio_portada','ctx_pause'))))}" alt=""></div><div class="nlp2-b">
    <h2><b>$100.000</b> de regalo en tu primera compra</h2><p class="nlp2-s">Superando los $500.000.</p>
@@ -1930,8 +1938,13 @@ setTimeout(()=>{try{if(localStorage.getItem('fc_nl')||localStorage.getItem('fc_n
    <form id="nlpF"><input id="nlpE" placeholder="Mail o celular" aria-label="Mail o celular" required><button type="submit">Quiero ser parte</button></form>
    <button class="nlp2-no" type="button">Por ahora no me interesa</button><a class="nlp2-pj" href="#frm">Mirá nuestros proyectos →</a>${NLP_FIRMA}</div></div>`;
   document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')));
-  const x=ev=>{if(ev)ev.stopPropagation();try{localStorage.setItem('fc_nl_x','1')}catch(_){}d.classList.remove('on');setTimeout(()=>d.remove(),400)};
-  d.querySelector('.nlp2-x').onclick=x;d.querySelector('.nlp2-no').onclick=x;d.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{try{localStorage.setItem("fc_nl_x","1")}catch(_){}d.remove()}));d.addEventListener('click',ev=>{if(ev.target===d)x(ev)})},20000);
+  const x=ev=>{if(ev)ev.stopPropagation();try{localStorage.setItem('fc_nl_x','1')}catch(_){}d.classList.remove('on');setTimeout(()=>{d.remove();nlpTab()},400)};
+  d.querySelector('.nlp2-x').onclick=x;d.querySelector('.nlp2-no').onclick=x;d.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{try{localStorage.setItem("fc_nl_x","1")}catch(_){}d.remove()}));d.addEventListener('click',ev=>{if(ev.target===d)x(ev)})}
+/* pestañita al costado para volver a abrirlo (si no se suscribió) */
+function nlpTab(){try{if(localStorage.getItem('fc_nl')||!localStorage.getItem('fc_nl_x'))return}catch(e){return}if(isPro()||document.getElementById('nlpTab')||document.getElementById('nlp'))return;
+  const t=document.createElement('button');t.id='nlpTab';t.className='nlp-tab';t.type='button';t.innerHTML='<span>$100.000 de regalo</span>';t.onclick=()=>nlpAbrir(true);document.body.appendChild(t)}
+setTimeout(nlpTab,1500);setTimeout(()=>nlpAbrir(),25000);
+addEventListener('scroll',function nlpS(){const h=document.documentElement.scrollHeight-innerHeight;if(h>0&&scrollY/h>0.45&&(!location.hash||location.hash==='#inicio')){removeEventListener('scroll',nlpS);nlpAbrir()}},{passive:true});
 /* aviso de que la página sigue: a los 2 s baja un poco y vuelve, como un resorte (una vez) */
 function nudge(){if(scrollY>5||REDUCED||document.body.classList.contains('menu-on')||(location.hash&&location.hash!=='#inicio'))return;const a=document.getElementById('app');a.classList.add('nudge');setTimeout(()=>a.classList.remove('nudge'),2000)}
 save(); render(); window.pDB=loadDB().then(proLoad); frmLoad(); window.pSF=sfLoad(); track('visita');

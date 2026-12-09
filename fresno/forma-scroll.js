@@ -37,7 +37,7 @@ window.FormaScrollInit=function(){
       set('--signature-y', `${14 * (1 - signature)}px`);
       set('--progress', p);
       root.dataset.progress = p.toFixed(3);
-      hint.textContent = motion.matches ? 'Colección Fresno' : p > 0.97 ? 'Objetos para habitar.' : 'Deslizá para descubrir';
+      if(hint)hint.textContent = motion.matches ? 'Colección Fresno' : p > 0.97 ? 'Objetos para habitar.' : 'Deslizá para descubrir';
       lastProgress = p;
     }
     function update() {
@@ -62,8 +62,8 @@ window.FormaScrollInit=function(){
     }
     const onComplete = () => goTo(1);
     const onReplay = () => goTo(0);
-    complete.addEventListener('click', onComplete);
-    replay.addEventListener('click', onReplay);
+    if(complete)complete.addEventListener('click', onComplete);
+    if(replay)replay.addEventListener('click', onReplay);
     root.classList.add('is-enhanced');
     window.addEventListener('scroll', schedule, {passive:true});
     window.addEventListener('resize', measure, {passive:true});
@@ -85,8 +85,8 @@ window.FormaScrollInit=function(){
         window.removeEventListener('resize', measure);
         window.removeEventListener('pageshow', measure);
         motion.removeEventListener('change', measure);
-        complete.removeEventListener('click', onComplete);
-        replay.removeEventListener('click', onReplay);
+        if(complete)complete.removeEventListener('click', onComplete);
+        if(replay)replay.removeEventListener('click', onReplay);
         root.classList.remove('is-enhanced','is-reduced');
         render(1);
         delete root.formaScroll;
