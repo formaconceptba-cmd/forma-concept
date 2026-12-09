@@ -110,7 +110,9 @@ let SIMV=null;
 const destino=t=>/Ingresos Brutos|impuesto|IVA/i.test(t)?['g-imp','Impuestos']:/Dep[oó]sito/i.test(t)?['g-dep','Depósito']:/producto/i.test(t)?['g-merc','Mercadería']:/Cobro|comisi/i.test(t)?['@rent','Reglas de precio']:/Marketing/i.test(t)?['@campanias','Anuncios']:/Env[ií]o/i.test(t)?['@envios','Envíos']:null;
 const COLS=['var(--c-producto)','#5a8fd8','var(--c-impuestos)','var(--c-anuncios)','#e9a23b','#9aa3ad','#c58f6b','var(--c-deposito)','#b9b6ad'];
 async function equilibrio(){const w=$('#m').querySelector('#gpe');if(!w)return;await MG.cargar();if(!w.isConnected)return;
-  const C=(typeof prods!=='undefined'?prods:[]).filter(p=>p.activo&&+p.precio_lista>0).map(p=>MG.cuentas(p.id,+p.precio_lista,{medio:'mix'})).filter(Boolean);
+  /* promedio ponderado por lo que trae el contenedor: cada producto pesa según cuántas unidades se van a vender */
+  const C=(typeof prods!=='undefined'?prods:[]).filter(p=>p.activo&&+p.precio_lista>0).map(p=>{const c=MG.cuentas(p.id,+p.precio_lista,{medio:'mix'}),x=MG.R[p.id];if(!c)return null;const q=x&&x.i?Math.max(0.0001,(+x.i.cant||0)/(x.pz||1)):1;
+    return {...c,venta:c.venta*q,costo:c.costo*q,galpon:c.galpon*q,antes:c.antes*q,gs:c.gs.map(([t,v])=>[t,v*q])}}).filter(Boolean);
   if(!C.length){w.innerHTML='<p class="hint">No hay productos publicados con costo para calcular.</p>';const d0=document.querySelector('#gdia');if(d0)d0.innerHTML='<p class="hint">Hace falta al menos un producto publicado con costo.</p>';return}
   const venta=C.reduce((a,c)=>a+c.venta,0),k=v=>venta>0?v/venta*100:0;
   const partes=[['El producto (fábrica, flete, aduana)',C.reduce((a,c)=>a+c.costo,0)]];
