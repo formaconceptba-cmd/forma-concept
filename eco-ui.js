@@ -274,8 +274,8 @@ async function drawEcoPar(){
    .epg.cerr .ep-b{display:none}.ep-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 18px;margin-top:10px}.ef{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line,#ecebe7)}
    .ef-off{opacity:.65}.ef-in{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.ef-in input{width:96px;text-align:right}.ef-q{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#ecebe7;cursor:help}.ef-n{grid-column:1/-1;margin:4px 0 0}
    @media(max-width:700px){.ep-b{grid-template-columns:1fr}}</style>
-  <div class="bar" style="margin:0"></div><p class="hint" style="margin:0 0 10px">Valen para todos los contenedores. Los cambios se guardan solos y el cartel de Inicio te muestra cómo movieron los números.</p>
   <div class="ep-res">${res.map(([t,v])=>`<div><span class="hint">${t}</span><b>${v}</b></div>`).join('')}</div>
+  <div class="bar" style="margin:0"></div><p class="hint" style="margin:0 0 10px">Valen para todos los contenedores. Los cambios se guardan solos y el cartel de Inicio te muestra cómo movieron los números.</p>
   <div class="ep-leg hint">${Object.values(PAR_TAGC).map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>
   ${PAR_META.map(([g,L])=>{const t=g.replace(/ · .*/,'');return grupo(t,t,`${L.length} dato${L.length>1?'s':''}`,PAR_ICO[t]||'#9aa3ad',L.map(campo).join('')+extra(t))}).join('')}
   ${grupo('Arancel de respaldo','Arancel de respaldo, por subcategoría',sinNcm.length?`lo usan ${sinNcm.length} productos sin NCM`:'no lo usa ningún producto','#c58f6b',
