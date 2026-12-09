@@ -159,7 +159,7 @@ async function equilibrio(){const w=$('#m').querySelector('#gpe');if(!w)return;a
   /* por mes, para las curvas de Real contra proyectado */
   let VV=[],AD={};try{VV=await ventasRent();const {data}=await sb.from('ads_campania').select('gasto,fecha');(data||[]).forEach(a=>{const m=String(a.fecha).slice(0,7);AD[m]=(AD[m]||0)+(+a.gasto||0)})}catch(e){}
   if(!w.isConnected)return;
-  if(window.PROY)try{PROY(w,{vProy,need,v30,vMes,fij})}catch(e){console.warn('proy',e)}
+  if(window.PROY)try{PROY(w,{vProy,need,v30,vMes,fij,qd,cm})}catch(e){console.warn('proy',e)}
   const inp=w.querySelector('#gsim'),out=w.querySelector('#gsimr'),go=()=>{const v=+String(inp.value).replace(/\D/g,'')||0;SIMV=v||null;const lin=(t,c)=>{const r=v*c-fij;return `<div><b>${t}:</b> te quedarían ${ars(v*c)} − ${ars(fij)} de fijos = <b class="${r<0?'neg':'pos'}">${r<0?'perdés '+ars(-r):'ganás '+ars(r)}</b> por mes</div>`};out.innerHTML=v?lin('Proyectado',cm)+(cmR!=null?lin('Real',cmR):''):''};inp.oninput=go;go();ir(w);diag({partes,k,fp:fpR,qd,vMes,need:needR||need,needP:need,fij,v30,cm,RL,VV,AD,vProy})}
 
 /* ¿está sano? cada renglón de los $100 contra un rango de referencia (orientativo, para e-commerce de muebles importados) */
@@ -277,7 +277,7 @@ function separar(m){const keep=SOLO[tab]||[];m.querySelectorAll('section.bx[id^=
       const set=c=>{b.style.display=c?'none':'';t.textContent=c?'+':'−';t.title=c?'Abrir':'Cerrar'};set(!!C[id]);
       t.onclick=()=>{C[id]=!C[id];set(C[id]);try{localStorage.setItem('rentab_cerr',JSON.stringify(C))}catch(e){}};h.appendChild(t);h.style.cursor='pointer';
       h.onclick=e=>{if(e.target.closest('button,a,select,input')&&e.target!==t)return;if(e.target!==t)t.click()}})}
-  else m.insertAdjacentHTML('beforeend','<p class="hint" style="margin:12px 0 0">Los gastos se cargan en <a href="#" id="gtoG">Para cargar → Costos y logística → Gastos e impuestos</a>.</p>'),m.querySelector('#gtoG').onclick=e=>{e.preventDefault();tab='gastos';draw()}}
+  if(tab!=='gastos')m.insertAdjacentHTML('beforeend','<p class="hint" style="margin:12px 0 0">Los gastos se cargan en <a href="#" id="gtoG">Para cargar → Costos y logística → Gastos e impuestos</a>.</p>'),m.querySelector('#gtoG').onclick=e=>{e.preventDefault();tab='gastos';draw()};if(tab==='rentab'&&window.RT_TABS)RT_TABS(m)}
 async function pintar(){if(!GV())return;$('#m').innerHTML='<p class="hint">Cargando…</p>';await cargar();if(!GV())return;$('#m').innerHTML=html();const m=$('#m');separar(m);
   sincronizar();mercaderia();equilibrio();impuestos();ir();{const c=m.querySelector("#gcmp");if(c)c.onchange=()=>{CMP=c.value;pintar()}}
   m.querySelectorAll('[data-gnew]').forEach(b=>b.onclick=()=>editar(null,b.dataset.gnew));
