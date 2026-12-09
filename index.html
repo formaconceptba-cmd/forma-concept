@@ -596,6 +596,7 @@ body.home #app>.full:first-child{border-bottom:12px solid var(--bg)}
 .full.vid,.full.acero{height:92svh}
 .full.vid{border-top:14px solid var(--bg)}.full.acero{border-top:14px solid var(--bg)}
 /* profesionales: en la compu igual que FRM Studio; en el celular, la tarjeta */
+.std-inv{grid-template-columns:1fr 38%}.std-inv>.car{order:1}.std-inv>div:not(.car){order:2}@media (max-width:720px){.std-inv{grid-template-columns:1fr!important}}
 .pro-std{padding-top:20px;grid-template-columns:1fr 38%}.pro-std>div{order:2}.pro-std>.car{order:1}
 .pro-std .k{max-width:520px;line-height:1.15!important}
 .car-pro{display:block;background:var(--box)}
@@ -647,6 +648,7 @@ body.fopen{overflow:hidden}
 .ask .ask-g{margin-top:18px;padding:0!important;grid-template-columns:repeat(4,minmax(0,1fr));text-align:left}
 @media (max-width:720px){.ask{padding:28px 12px 24px}.ask .ask-g{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 <script src="provincias.js"></script>
+<link rel="stylesheet" href="fresno/forma-scroll.css?v=3"><script src="fresno/forma-scroll.js?v=1" defer></script>
 
 <style>
 /* cursor más chico */
@@ -660,7 +662,7 @@ body.fopen{overflow:hidden}
 /* la primera imagen ocupa toda la pantalla (también en el celular) */
 .hero-cd{height:100vh!important;height:100lvh!important;border-bottom:0!important}
 /* categorías: flecha más marcada en la compu */
-@media(min-width:721px){.cs .tr{padding:0 14px;scroll-padding:0 14px}.cs a{flex:0 0 calc(43% - 7px)!important;aspect-ratio:1.35!important}.cs .ar svg{stroke-width:2}}
+@media(min-width:721px){.cs .tr{padding:0 14px;scroll-padding:0 14px}.cs a{flex:0 0 calc(43% - 7px)!important;aspect-ratio:1.93!important}.cs .ar svg{stroke-width:2}}
 /* puntitos de Destacados más grandes */
 .fpg-d{gap:16px;padding:33px 0 35px}.fpg-d button{width:14px;height:14px}
 /* destacados: aire entre una tanda y la siguiente al pasar */
@@ -1130,19 +1132,45 @@ function viewHome(){
   ${cats()}
   <section class="sil on" aria-hidden="true"><div class="sil-t" id="silT"><div class="sil-s">${[1,2,4,5,6,7].map((n,i)=>`<img src="img/sil/s${n}.png" alt="" style="--d:${i*.3}s" draggable="false">`).join("")}</div></div></section>
   <section class="sec ctr"><h3>${tx('dest_t','Destacados')}<a href="#tienda">${tx('dest_v','Ver todo')}</a></h3>${(()=>{const pg=[];for(let i=0;i<feat.length;i+=4)pg.push(feat.slice(i,i+4));return `<div class="fpg"><div class="fpg-t" data-pg>${pg.map(c=>`<div class="fpg-p"><div class="grid">${c.map(x=>card(x)).join('')}</div></div>`).join('')}</div>${pg.length>1?`<div class="fpg-d">${pg.map((c,i)=>`<button data-fpg="${i}" class="${i?'':'on'}" aria-label="Ver destacados ${i+1}"></button>`).join('')}</div>`:''}</div>`})()}</section>
-  ${full(FX('inicio_portada','ctx_pause'),'Colección Fresno','','Ver Fresno','#tienda/Fresno','foto-p','fotop')}
-  ${full(FX('inicio_acero','hv_acanalada60'),'Colección Acero','','Ver Acero','#tienda/Acero','acero solo-m','acero')}
-  <section class="vk solo-d">
+  ${fresnoEscena()}
+  ${fila('Acero','fac','#tienda/Acero',P.filter(p=>p.fam==='Acero'&&p.img))}
+  ${fila('Laqueados','flq','#tienda/Laca',P.filter(p=>p.fam==='Laca'&&p.img),'solo-d')}
+  <section class="vk solo-d" hidden style="display:none">
    <div class="vk-r"><a class="vk-m" href="#tienda/Acero"><img src="${src(FX('inicio_acero','hv_acanalada60'))}" alt="Colección Acero" loading="lazy"></a><div class="vk-t">${tx('vac_t','Colección Acero,\nestructura que se nota','h2')}${tx('vac_p','Acero con terminación acanalada y madera maciza. Piezas firmes y livianas a la vista, pensadas para durar y para convivir con espacios contemporáneos.','p')}<a class="vk-b" href="#tienda/Acero">${tx('vac_b','Descubrir')}</a></div></div>
    <div class="vk-r"><div class="vk-t">${tx('vlq_t','Laqueados,\ncolor con terminación perfecta','h2')}${tx('vlq_p','Superficies laqueadas, lisas al tacto y fáciles de limpiar. Mesas y piezas que suman color y brillo sin perder sobriedad.','p')}<a class="vk-b" href="#tienda/Laca">${tx('vlq_b','Descubrir')}</a></div><a class="vk-m lq" href="#tienda/Laca"><img src="${src(FX('inicio_laca','laca_ambiente'))}" alt="Laqueados" loading="lazy"></a></div>
   </section>
-  ${P.some(p=>p.fam==='Nacional'&&p.img)?`<h3 class="nac-big">${tx('nac_t','Productos nacionales')}<a href="#nacional">${tx('nac_v','Ver todos')}</a></h3>`:''}
+
   ${(window.PROV||[]).length?`<section class="sil sil-prov on" aria-hidden="true"><div class="sil-t" data-dur="45000"><div class="sil-s">${PROV.map(p=>{const R=p[3].split(/(?=M)/),mal=p[0]==='Tierra del Fuego'?R.filter(r=>+r.slice(1).split(' ')[0]>=60):[],resto=R.filter(r=>!mal.includes(r));return `<svg viewBox="-2 -2 ${p[1]+4} ${p[2]+4}"><path d="${resto.join('')}"/>${mal.length?`<defs><linearGradient id="arg" x1="0" y1="0" x2="0" y2="1"><stop offset=".33" stop-color="#74ACDF"/><stop offset=".33" stop-color="#fff"/><stop offset=".67" stop-color="#fff"/><stop offset=".67" stop-color="#74ACDF"/></linearGradient></defs><path class="malv" d="${mal.join('')}"/>`:''}</svg>`}).join('')}</div></div></section>`:''}
-  ${(()=>{const N=P.filter(p=>p.fam==='Nacional'&&p.img);return N.length?`<section class="sec ctr sec-nac"><h3>${tx('nac_t','Productos nacionales')}<a href="#nacional">${tx('nac_v','Ver todos')}</a></h3><div class="grid">${N.slice(0,8).map(x=>card(x)).join('')}</div></section>`:''})()}
+  ${fnac()}
   <section class="std" id="estudio"><div><span class="k"><b>FRM</b> Studio</span>${tx('frm_t','El estudio detrás de FORMA Concept','h2')}${tx('frm_p','Proyectamos interiores y arquitectura. Elegimos cada pieza de la tienda pensando en cómo convive con los espacios que diseñamos.','p')}<a class="ob" href="#frm" style="margin-top:28px">${tx('frm_b','Conocé el estudio')}</a></div>
    <div class="car" id="car">${STD.map((s,i)=>`<img class="${i?'':'on'}" src="${src(FX('estudio_'+(i+1),s[0]))}" alt="${s[1]}, proyecto de FRM Studio" loading="lazy">`).join('')}<div class="dots">${STD.map((s,i)=>`<button class="${i?'':'on'}" data-car="${i}" aria-label="Ver foto ${i+1}"></button>`).join('')}</div></div></section>
-  <div class="one pro-m">${proTile()}</div>`;
+`;
 }
+/* fila de productos como Destacados: en la compu de a 4, en el celu de a 2 (hasta 8) */
+function fila(t,k,href,L,cls=''){L=L.slice(0,8);if(!L.length)return '';
+  const pags=n=>{const pg=[];for(let i=0;i<L.length;i+=n)pg.push(L.slice(i,i+n));return `<div class="fpg"><div class="fpg-t" data-pg>${pg.map(c=>`<div class="fpg-p"><div class="grid">${c.map(x=>card(x)).join('')}</div></div>`).join('')}</div>${pg.length>1?`<div class="fpg-d">${pg.map((c,i)=>`<button data-fpg="${i}" class="${i?'':'on'}" aria-label="Ver ${t} ${i+1}"></button>`).join('')}</div>`:''}</div>`};
+  return `<section class="sec ctr fila ${cls}"><h3>${tx(k+'_t',t)}<a href="${href}">${tx(k+'_v','Ver todo')}</a></h3><div class="solo-d">${pags(4)}</div><div class="solo-m">${pags(2)}</div></section>`}
+/* Colección Fresno: la escena que se arma al bajar (archivos en /fresno) */
+function fresnoEscena(){const a='fresno/assets/';return `<section class="forma-scroll" data-forma-scroll aria-label="Colección Fresno de FORMA Concept" style="--forma-scroll-length:300svh">
+  <div class="forma-pin"><div class="forma-topbar"><span class="forma-collection"><a href="#tienda/Fresno">Colección Fresno</a></span><button class="forma-text-button" type="button" data-forma-complete>Ver escena completa</button></div>
+   <div class="forma-frame"><div class="forma-canvas">
+    <img class="forma-room" src="${a}escena-original.svg" alt="Colección Fresno: sillón de madera oscura y tapizado gris junto a una mesa baja bordó" width="1901" height="838" draggable="false">
+    <img class="forma-cover forma-cover-chair" src="${a}ambiente-vacio.jpg" alt="" aria-hidden="true" width="1893" height="831" draggable="false">
+    <img class="forma-cover forma-cover-table" src="${a}ambiente-vacio.jpg" alt="" aria-hidden="true" width="1893" height="831" draggable="false">
+    <img class="forma-product forma-chair" src="${a}sillon.svg" alt="" aria-hidden="true" width="794" height="719" draggable="false">
+    <img class="forma-product forma-table" src="${a}mesa.svg" alt="" aria-hidden="true" width="841" height="325" draggable="false"></div>
+    <div class="forma-intro" aria-hidden="true"><p class="forma-eyebrow">Objetos para habitar.</p><p class="forma-headline">Hacer<br>lugar.</p></div>
+    <div class="forma-signature"><img src="${a}forma-concept.svg" alt="FORMA Concept" width="270" height="94" draggable="false"><p>Hacer lugar.</p></div></div>
+   <div class="forma-bottom"><span class="forma-scroll-hint" data-forma-hint>Deslizá para descubrir</span><div class="forma-track" aria-hidden="true"><span class="forma-track-fill"></span></div><button class="forma-text-button forma-replay" type="button" data-forma-replay>Volver a empezar</button></div></div></section>`}
+/* FORMA Nacional: como FRM Studio pero al revés (fotos a la izquierda, texto a la derecha) */
+function fnac(){if(!P.some(p=>p.fam==='Nacional'))return '';const I=[1,2,3].map(i=>FX('nacional_'+i,'nac_'+i));
+  return `<section class="std std-inv" id="fnac"><div class="car" id="carN">${I.map((s,i)=>`<img class="${i?'':'on'}" src="${src(s)}" alt="FORMA Nacional: muebles hechos en Buenos Aires" loading="lazy">`).join('')}<div class="dots">${I.map((s,i)=>`<button class="${i?'':'on'}" data-carn="${i}" aria-label="Ver foto ${i+1}"></button>`).join('')}</div></div>
+   <div><span class="k"><b>FORMA</b> Nacional</span>${tx('fnac_t','Hecho en Argentina, a tu medida','h2')}${tx('fnac_p','Piezas fabricadas en Buenos Aires por talleres con los que trabajamos hace años. Algunas están en stock para entrega inmediata y otras se hacen a pedido, en la medida y terminación que elijas.','p')}<a class="ob" href="#nacional" style="margin-top:28px">${tx('fnac_b','Ver FORMA Nacional')}</a></div></section>`}
+let carNI=0,carNT=null;
+function carNGo(i){const c=document.getElementById('carN');if(!c)return;const im=c.querySelectorAll('img');carNI=(i+im.length)%im.length;im.forEach((m,j)=>m.classList.toggle('on',j===carNI));c.querySelectorAll('[data-carn]').forEach((b,j)=>b.classList.toggle('on',j===carNI))}
+function carNStart(){clearInterval(carNT);const c=document.getElementById('carN');if(!c||REDUCED)return;carNT=setInterval(()=>{if(!document.getElementById('carN'))return clearInterval(carNT);if(!c.matches(':hover'))carNGo(carNI+1)},3200)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-carn]');if(b){carNGo(+b.dataset.carn);carNStart()}});
+{let x0=null;document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#carN')&&!e.target.closest('[data-carn]'))x0=e.clientX},true);document.addEventListener('pointerup',e=>{if(x0==null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>40){carNGo(carNI+(d<0?1:-1));carNStart()}},true)}
 const EMPRESA={razon:'DEL GRUPPO S.R.L.',cuit:'30-71294990-9',dom:'Domicilio legal: Av. Belgrano 148, piso 7, Ciudad Autónoma de Buenos Aires',mail:'formaconcept.ba@gmail.com',wa:'+54 11 3944 3055'};
 function viewLegal(k){
   const tit=`<p>Titular del sitio: <b>${EMPRESA.razon}</b>${EMPRESA.cuit?` · CUIT ${EMPRESA.cuit}`:''} · ${EMPRESA.dom}. Contacto: ${EMPRESA.mail} · WhatsApp ${EMPRESA.wa}.</p>`;
@@ -1643,7 +1671,7 @@ function render(){
   if(h==='en-tu-casa')arInit();else if(arStream)arStop();if(h==='checkout')animBar($('#app'),300);
   applyPos();rvPar();silInit();hsInit();{const s=document.querySelector(".sil");if(s){if(!("IntersectionObserver" in window))s.classList.add("on");else{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){s.classList.add("on");o.disconnect()}},{threshold:.3});o.observe(s)}}}
   document.querySelectorAll('header [data-r]').forEach(a=>a.classList.toggle('on',h==='tienda'&&a.dataset.r==='tienda'||h==='tienda/'+a.dataset.r||h===a.dataset.r));
-  carI=0; carStart();
+  carI=0; carStart(); carNI=0; carNStart(); if(window.FormaScrollInit)window.FormaScrollInit();
   const pdp=$('#pdp'); if(pdp&&!animating) requestAnimationFrame(()=>pdp.classList.remove('pre'));
   if(home){const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.2});document.querySelectorAll('.full').forEach(s=>io.observe(s))}
   if(h==='estudio'){$('#estudio').scrollIntoView()}
