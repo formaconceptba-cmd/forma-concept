@@ -11,8 +11,8 @@ function sim(o={}){const R={venta:0,base:0,gan:0,emp:0,sue:0,pico:0,flojos:0,pie
   for(const pe of abiertos()){try{if(pe.proyeccion)continue;const inp=ecoPedido(pe),cat=ecoCatPe(pe),d=+o.baja||0;
     const par={...(pe.par||{})};if(o.meses)par.meses=o.meses;if(o.descTransf!=null)par.descTransf=o.descTransf;if(o.sueldo!=null)par.estructuraMes=o.sueldo;
     inp.items=inp.items.map(i=>({...i,precioARS:Math.round((PL(i.codigo)||i.precioARS)*(1-d))}));
-    if(o.cuotas){const r0=calcular({...inp,par},cat,ECO.par,ECO.ar),card=Math.max(0,1-(r0.p.mixTransf||0)-(r0.p.mixUnPago||0)-(+r0.p.mixDebito||0));
-      par.mix6Cuotas=o.cuotas==='todas'?card:o.cuotas==='2m'?card*share6(r0):0}
+    const cu=o.cuotas===undefined?'2m':o.cuotas;if(cu){const r0=calcular({...inp,par},cat,ECO.par,ECO.ar),card=Math.max(0,1-(r0.p.mixTransf||0)-(r0.p.mixUnPago||0)-(+r0.p.mixDebito||0));
+      par.mix6Cuotas=cu==='todas'?card:cu==='2m'?card*share6(r0):0}
     inp.par=par;const r=calcular(inp,cat,ECO.par,ECO.ar);
     R.venta+=r.venta;R.base+=r.baseImponible;R.gan+=r.impGanancias;R.emp+=r.resultado;R.sue+=-r.g.estructura;R.pico+=r.pico;R.anualW+=r.anualizado*r.pico;R.n++;R.meses=r.p.meses;R.ganPct=r.p.ganancias;
     r.items.forEach(i=>{const e=MG.estado(i.netoU,i.retorno,r.p.retornoMinProd);if(e==='warn')R.flojos++;if(e==='bad')R.pierden++})}catch(e){console.warn('sim',e)}}
@@ -47,7 +47,7 @@ function cajaSim(){const p=ECO.par;return `<section class="bx" id="pj-sim" style
    <p class="hint" style="margin:8px 0 0">"Hoy" = los precios de la tienda con los supuestos actuales. La baja es sobre el precio de lista: después se siguen aplicando el descuento por transferencia y lo que cuestan las cuotas. Vender más rápido (menos meses) baja el depósito y sube el rinde por año.</p></div></section>`}
 function pintaSim(w){const B=$$(w,'#pj-b');if(!B)return;const M=$$(w,'#pj-m'),T=$$(w,'#pj-t'),C=$$(w,'#pj-c'),tc=+ECO.par.tc||1;
   const go=()=>{$$(w,'#pj-bv').textContent=B.value+'%';$$(w,'#pj-mv').textContent=M.value+' meses';$$(w,'#pj-tv').textContent=T.value+'%';
-    const H=sim({cuotas:C.value||null}),S=sim({baja:B.value/100,meses:+M.value,descTransf:T.value/100,cuotas:C.value||null});
+    const H=sim({cuotas:C.value}),S=sim({baja:B.value/100,meses:+M.value,descTransf:T.value/100,cuotas:C.value});
     const F=[['Venta sin IVA','venta',1,'$'],['Ganancias que paga la empresa','gan',-1,'$'],['Le queda a la empresa','emp',1,'$'],['Te llevás (sueldo + empresa)','vos',1,'$'],['Rinde por año','anual',1,'%'],['Productos flojos','flojos',-1,'n'],['Productos que pierden plata','pierden',-1,'n']];
     $$(w,'#pj-st').innerHTML=F.map(([t,k,g,f])=>{const a=H[k],b=S[k],d=b-a,fm=v=>f==='$'?U(v,tc):f==='%'?pc(v):String(v),dd=f==='$'?U(Math.abs(d),tc):f==='%'?(Math.abs(d)*100).toFixed(1).replace('.',',')+' pts':String(Math.abs(d)),ch=f==='n'?d===0:Math.abs(d)<(f==='%'?0.0005:1);
       return `<tr><td>${t}</td><td class="n hint">${fm(a)}</td><td class="n"><b class="${k==='emp'&&b<0?'neg':''}">${fm(b)}</b></td><td class="n ${ch?'hint':d*g>0?'pos':'neg'}">${ch?'=':(d>0?'▲ ':'▼ ')+dd}</td></tr>`}).join('')};
