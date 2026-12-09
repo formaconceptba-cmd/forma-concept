@@ -159,6 +159,7 @@ async function equilibrio(){const w=$('#m').querySelector('#gpe');if(!w)return;a
   /* por mes, para las curvas de Real contra proyectado */
   let VV=[],AD={};try{VV=await ventasRent();const {data}=await sb.from('ads_campania').select('gasto,fecha');(data||[]).forEach(a=>{const m=String(a.fecha).slice(0,7);AD[m]=(AD[m]||0)+(+a.gasto||0)})}catch(e){}
   if(!w.isConnected)return;
+  if(window.PROY)try{PROY(w,{vProy,need,v30,vMes,fij})}catch(e){console.warn('proy',e)}
   const inp=w.querySelector('#gsim'),out=w.querySelector('#gsimr'),go=()=>{const v=+String(inp.value).replace(/\D/g,'')||0;SIMV=v||null;const lin=(t,c)=>{const r=v*c-fij;return `<div><b>${t}:</b> te quedarían ${ars(v*c)} − ${ars(fij)} de fijos = <b class="${r<0?'neg':'pos'}">${r<0?'perdés '+ars(-r):'ganás '+ars(r)}</b> por mes</div>`};out.innerHTML=v?lin('Proyectado',cm)+(cmR!=null?lin('Real',cmR):''):''};inp.oninput=go;go();ir(w);diag({partes,k,fp:fpR,qd,vMes,need:needR||need,needP:need,fij,v30,cm,RL,VV,AD,vProy})}
 
 /* ¿está sano? cada renglón de los $100 contra un rango de referencia (orientativo, para e-commerce de muebles importados) */
