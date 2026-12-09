@@ -31,7 +31,7 @@ async function fijos(){let g=[];try{const {data}=await sb.from('gastos').select(
   return act.reduce((a,x)=>a+(+x.monto||0),0)+sue}
 
 async function plataMes(){const m=document.getElementById('m');if(!m||!m.querySelector('.ap')||m.querySelector('.mv'))return;
-  try{await MG.cargar();const P=(typeof prods!=='undefined'?prods:[]).filter(p=>p.activo&&+p.precio_lista>0);
+  try{if(typeof prods!=='undefined'&&!prods.length&&typeof loadProds==='function')await loadProds();await MG.cargar();const P=(typeof prods!=='undefined'?prods:[]).filter(p=>p.activo&&+p.precio_lista>0);
     const C=P.map(p=>MG.cuentas(p.id,+p.precio_lista,{medio:'mix'})).filter(Boolean);if(!C.length)return;
     const venta=C.reduce((a,c)=>a+c.venta,0),cm=C.reduce((a,c)=>a+c.antes,0)/venta,fij=await fijos(),need=cm>0?fij/cm:0;
     let V=[];try{V=await ventasRent()}catch(e){}
