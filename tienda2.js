@@ -36,3 +36,5 @@ setInterval(()=>{if(document.hidden)return;document.querySelectorAll('.cl2-sl').
   ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{on=false},true));}
 if(document.readyState!=='loading')preparar();else document.addEventListener('DOMContentLoaded',preparar);
 })();
+/* categorías: giran solas muy despacio en la compu (se frenan con el mouse encima) */
+{let last=0,acc=0;const run=t=>{const tr=document.getElementById('cst');if(tr&&innerWidth>720&&!document.hidden&&!tr.matches(':hover')&&last){acc+=(t-last)*0.018;if(acc>=1){const k=Math.floor(acc);acc-=k;const d=tr.querySelector('.dup'),half=d?d.offsetLeft-tr.firstElementChild.offsetLeft:0;tr.scrollLeft+=k;if(half>0&&tr.scrollLeft>=half)tr.scrollLeft-=half}}last=t;requestAnimationFrame(run)};requestAnimationFrame(run)}

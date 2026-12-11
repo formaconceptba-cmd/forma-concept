@@ -311,3 +311,71 @@ body .pdp .pr1 span.pp{font-size:24px!important;font-weight:400!important}
 }
 .cm b,.cm small,.cm input,.cm .buy,.cm li *{text-transform:none!important;letter-spacing:0!important}
 .cm input::placeholder{text-transform:none!important;letter-spacing:0!important}
+
+/* =================== diciembre 2026 (4) =================== */
+/* tarjetas: precio de lista "en 3 cuotas sin interés" y abajo el precio con transferencia, sin línea ni % */
+.c .n.cn .plp{font-size:12px!important;font-weight:600!important;color:var(--ink)!important;white-space:normal!important;line-height:1.35}
+.c .n.cn .plp .cuo{font-style:normal;font-weight:400!important;color:#8a877f!important;font-size:11px!important}
+.c .n.cn .pt{border-left:0!important;padding:0!important;margin-top:1px!important;gap:6px!important}
+.c .n.cn .pt b{font-size:15px!important}
+.c .n.cn .pt small{font-size:11px!important;color:#8a877f!important}
+
+/* títulos: "forma"/"FRM" grande con la letra del logo y "Nacional"/"Studio" más chico */
+.fn3-k,.fn3-k *{font-size:inherit!important}
+.fn3-k{display:block;font-size:clamp(56px,6.4vw,108px)!important;line-height:.95!important;color:var(--ink)!important}
+.fn3-k .lgf{font-size:1em!important}
+.fn3-k .fn3-n,.fn3-k .fn3-n *{font-family:var(--f)!important;font-weight:400!important;font-size:.5em!important;letter-spacing:-.01em!important;text-transform:none!important}
+@media(max-width:720px){.fn3-k{font-size:52px!important}}
+.std3 .fn3-k{margin-bottom:6px}
+.std3 h2,.std3 h2 *{margin-top:10px}
+.std3 .ob2{margin-top:18px}
+
+/* distancias parejas entre secciones */
+.fn3{padding-top:40px!important}
+.std3{padding-top:30px!important}
+.sil2{padding:6px 0 0!important}
+.sil2 img{height:64px!important;margin:0 26px!important}
+@media(max-width:720px){.sil2 img{height:44px!important;margin:0 16px!important}.sil2+.solo-m .sec{padding-top:14px!important}.fn3{padding-top:30px!important}}
+
+/* categorías: giran solas, muy despacio, en la compu */
+.cs a.dup{display:none}
+@media(min-width:721px){.cs a.dup{display:grid}.cs .tr{scroll-snap-type:none!important;scroll-behavior:auto!important}}
+
+/* Acero y Laqueados en la compu: la foto hasta la mitad y entra en una pantalla; los 4 productos ocupan lo mismo; los datos aparecen al pasar el mouse */
+@media(min-width:721px){
+ .cl2{--h:min(calc(100vh - 90px),46vw);align-items:start!important;padding:12px 0 0!important}
+ .cl2+.cl2{padding-top:12px!important}
+ .cl2-im,.cl2.inv .cl2-im{height:var(--h)!important;min-height:0!important}
+ .cl2-p{padding:0 12px!important;height:var(--h);display:block!important;position:relative}
+ .cl2-p .solo-d,.cl2-p .solo-d .fpg,.cl2-p .solo-d .fpg-t,.cl2-p .solo-d .fpg-p{height:100%}
+ .cl2-p .solo-d .grid{height:100%;grid-template-rows:1fr 1fr;gap:12px!important}
+ .cl2-p .c{position:relative;display:block;height:100%;min-height:0;overflow:hidden}
+ .cl2-p .c .ph{height:100%!important;aspect-ratio:auto!important}
+ .cl2-p .c .n{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:16px 16px 14px!important;background:linear-gradient(to top,rgba(238,237,233,.97) 55%,rgba(238,237,233,0));opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
+ .cl2-p .c:hover .n,.cl2-p .c:focus-visible .n{opacity:1;transform:none}
+ .cl2-p .fpg-d{position:absolute;left:0;right:0;bottom:10px;z-index:4;padding:0!important}
+}
+/* celu: fotos de lado a lado, menos espacio, misma distancia entre productos que Destacados */
+@media(max-width:720px){
+ .cl2{padding-top:18px!important}
+ .cl2-im,.cl2.inv .cl2-im{margin:0!important}
+ .cl2-p{padding:12px 8px 0!important}
+ .cl2-p .grid{gap:26px 8px!important}
+ .cl2-p .fpg-d{padding:14px 0 4px!important}
+}
+
+/* ficha: más limpia */
+.pdp .pr1{display:flex!important;align-items:baseline!important;gap:10px!important;flex-wrap:wrap}
+.pdp .pcu{font-size:13px;color:#77756F}
+.pdp .ptr{border-left:0!important;padding:0!important;margin-top:6px}
+.pdp .ptr b{font-size:24px!important;font-weight:700!important;margin-right:6px}
+.pdp .psi{font-size:11px!important;color:#9a978f!important;margin-top:8px}
+.pdp .acc summary:after{content:''!important;display:block!important;margin-left:auto!important;width:7px;height:7px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.pdp .acc[open] summary:after{transform:rotate(-135deg)!important}
+.pdp .acc .pdesc{margin:0;padding:0 0 14px}.pdp .acc .pdesc p{margin:0 0 6px}
+
+/* pie: firma con la letra del logo, Buenos Aires en una línea */
+.ftr .f-ba{white-space:nowrap}
+.ftr .fb-f .lgf{font-size:15px!important;color:#fff;margin-left:2px}
+.cl2-p .grid{padding:0!important}
+@media(max-width:720px){.cl2-p .grid{padding:0 0 4px!important}.c .n.cn .pt b{font-size:14px!important}.c .n.cn .pt small{font-size:10px!important}}
