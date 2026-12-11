@@ -15,7 +15,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:wght@400&family=Inter+Tight:wght@300;400;500&family=Outfit:wght@500&family=Archivo:wght@400&family=Space+Grotesk:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:wght@400&family=Inter+Tight:wght@300;400;500&family=Outfit:wght@300;500&family=Archivo:wght@400&family=Space+Grotesk:wght@400;500&display=swap">
 <style>
 :root{--bg:#F7F7F5;--box:#ECECEA;--ink:#141414;--soft:#77756F;--line:#DDDBD6;--f:"Helvetica Neue",Helvetica,"Inter Tight",Arial,sans-serif;--g:20px;--ease:cubic-bezier(.7,0,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -648,7 +648,7 @@ body.fopen{overflow:hidden}
 .ask .ask-g{margin-top:18px;padding:0!important;grid-template-columns:repeat(4,minmax(0,1fr));text-align:left}
 @media (max-width:720px){.ask{padding:28px 12px 24px}.ask .ask-g{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 <script src="provincias.js"></script>
-<link rel="stylesheet" href="tienda2.css?v=13"><script src="tienda2.js?v=4" defer></script>
+<link rel="stylesheet" href="tienda2.css?v=14"><script src="tienda2.js?v=4" defer></script>
 
 <style>
 /* cursor más chico */
@@ -1170,8 +1170,8 @@ function fresnoEscena(){const a='fresno/assets/';return `<section class="forma-s
     </div></div></section>`}
 /* FORMA Nacional: como FRM Studio pero al revés (fotos a la izquierda, texto a la derecha) */
 function fnac(){if(!P.some(p=>p.fam==='Nacional'))return '';const I=[1,2,3].map(i=>FX('nacional_'+i,'nac_'+i));
-  return `<section class="fn3" id="fnac"><div class="fn3-a"><span class="fn3-k"><b class="lgf">forma</b> <span class="fn3-n">Nacional</span></span><div class="fn3-s ap2">${tx('fnac_t','Hecho en Argentina, a tu medida','h2')}</div></div><div class="fn3-b"><div class="lee">${tx('fnac_p','Piezas fabricadas en Buenos Aires por talleres con los que trabajamos hace años. Algunas están en stock para entrega inmediata y otras se hacen a pedido, en la medida y terminación que elijas.','p')}</div>${ob2('#nacional','fnac_b','Ver FORMA Nacional')}</div>
-   <div class="st2-im">${I.map(s=>`<img class="ap2" src="${src(s)}" alt="FORMA Nacional: muebles hechos en Buenos Aires" loading="lazy">`).join('')}</div></section>`}
+  return `<section class="fn3" id="fnac"><div class="fn3-a"><span class="fn3-k"><b class="lgf">forma</b> <span class="fn3-n">Nacional</span></span></div><div class="fn3-b"><div class="lee">${tx('fnac_p','Piezas fabricadas en Buenos Aires por talleres con los que trabajamos hace años. Algunas están en stock para entrega inmediata y otras se hacen a pedido, en la medida y terminación que elijas.','p')}</div></div><div class="fn3-s ap2"><h2>Hecho en <b>Argentina</b>, a tu medida</h2></div>
+   <div class="fn3-im"><div class="st2-im">${I.map(s=>`<img class="ap2" src="${src(s)}" alt="FORMA Nacional: muebles hechos en Buenos Aires" loading="lazy">`).join('')}</div>${ob2('#nacional','fnac_b','Ver FORMA Nacional')}</div></section>`}
 let carNI=0,carNT=null;
 function carNGo(i){const c=document.getElementById('carN');if(!c)return;const im=c.querySelectorAll('img');carNI=(i+im.length)%im.length;im.forEach((m,j)=>m.classList.toggle('on',j===carNI));c.querySelectorAll('[data-carn]').forEach((b,j)=>b.classList.toggle('on',j===carNI))}
 function carNStart(){clearInterval(carNT);const c=document.getElementById('carN');if(!c||REDUCED)return;carNT=setInterval(()=>{if(!document.getElementById('carN'))return clearInterval(carNT);if(!c.matches(':hover'))carNGo(carNI+1)},3200)}
@@ -1690,7 +1690,7 @@ function render(){
   else if(h==='transferencia'){html=viewTransf()}
   else if(h==='pro-catalogo'){html=isPro()?viewProCat():viewPro()}
   else{html=viewHome();home=true}
-  document.body.classList.toggle('frm',h==='frm'||h.startsWith('frm/'));
+  document.body.classList.toggle('frm',h==='frm'||h.startsWith('frm/'));document.body.classList.toggle('cmn',h==='comunidad');
   document.body.classList.toggle('home',home);document.body.classList.toggle('ckp',h==='checkout'&&cart.length>0);
   app.innerHTML=html;
   if(arStream)arStop();if(h==='checkout')animBar($('#app'),300);

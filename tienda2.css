@@ -379,3 +379,31 @@ body .pdp .pr1 span.pp{font-size:24px!important;font-weight:400!important}
 .ftr .fb-f .lgf{font-size:15px!important;color:#fff;margin-left:2px}
 .cl2-p .grid{padding:0!important}
 @media(max-width:720px){.cl2-p .grid{padding:0 0 4px!important}.c .n.cn .pt b{font-size:14px!important}.c .n.cn .pt small{font-size:10px!important}}
+
+/* =================== diciembre 2026 (5) =================== */
+/* categorías: un 20% más grandes y un 25% más juntas */
+.cs .tr{gap:10px!important}
+@media(min-width:721px){.cs a{flex:0 0 calc(51.6% - 5px)!important}}
+@media(max-width:720px){.cs .tr{gap:7px!important}}
+/* Acero y Laqueados en la compu: al pasar el mouse queda la misma foto, sólo aparece el precio */
+@media(min-width:721px){.cl2-p .c .ph img.alt{display:none!important}.cl2-p .c:hover .ph img{opacity:1!important;transform:none!important}}
+/* la palabra más finita */
+.cl2-w,.cl2-w *{font-weight:300!important}
+/* FORMA Nacional: el texto alineado con el título, "Argentina" en negrita y el botón en el medio de la foto del centro */
+.fn3{align-items:end!important}
+.fn3-b{padding-bottom:12px!important}.fn3-b .lee p{margin-bottom:0!important}
+.fn3-s{grid-column:1/-1;margin-top:4px!important;padding-left:0!important}
+.fn3-s h2,.fn3-s h2 *{color:#8a877f!important;font-size:clamp(17px,1.5vw,22px)!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important}
+.fn3-s h2 b{color:var(--ink)!important;font-weight:700!important}
+.fn3-im{grid-column:1/-1;position:relative;margin-top:20px}
+.fn3-im .st2-im{margin-top:0!important}
+.fn3-im>.ob2{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;background:#fff;white-space:nowrap}
+@media(max-width:720px){.fn3-a{order:1}.fn3-s{order:2}.fn3-b{order:3}.fn3-im{order:4}.fn3-im>.ob2{position:static;transform:none;margin-top:16px}}
+/* FRM Studio: título más chico; arriba el título, abajo el botón alineado con el pie de las fotos */
+.std3{align-items:stretch!important}
+.std3 .fn3-k{font-size:clamp(34px,3.2vw,52px)!important}
+.std3-t{display:flex;flex-direction:column;align-items:flex-start}
+.std3-t>.ob2{margin-top:auto!important}
+@media(max-width:720px){.std3 .fn3-k{font-size:38px!important}.std3-t>.ob2{margin-top:18px!important}}
+/* Comunidad: el logo dice "forma comunidad" (como "forma studio") */
+body.cmn:not(.pro) .mark::after{content:"comunidad";font:400 13px/1 "Inter Tight",sans-serif;letter-spacing:.02em;margin-left:6px;text-transform:lowercase}
