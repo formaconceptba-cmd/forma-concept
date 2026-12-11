@@ -252,3 +252,62 @@ body .pdp .pr1 span.pp{font-size:24px!important;font-weight:400!important}
 @media(max-width:900px){body .pdp .pr1 span.pp{font-size:23px!important}}
 .cae{white-space:nowrap}
 @media(max-width:720px){.fn3-k,.fn3-k *{font-size:clamp(34px,11vw,50px)!important}}
+
+/* =================== diciembre 2026 (3) =================== */
+/* letra del logo */
+.lgf,.lgf *{font-family:"Outfit","Inter Tight",sans-serif!important;font-weight:500!important;letter-spacing:-.03em!important;text-transform:none!important}
+
+/* colecciones en la compu: la foto llega al borde, más alta, y los 4 productos ocupan su mismo alto */
+@media(min-width:721px){
+ .cl2{align-items:stretch!important;padding:14px 0 0!important}
+ .cl2+.cl2{padding-top:12px!important}
+ .cl2-im,.cl2.inv .cl2-im{height:auto!important;min-height:min(96vh,54vw);margin:0!important}
+ .cl2-p{padding:0 3.2vw!important;display:flex;flex-direction:column;justify-content:center}
+ .cl2-p .grid{gap:12px!important}
+ .cl2-p .fpg-d{padding:10px 0 0!important}
+}
+/* en estas filas, sólo el precio con transferencia */
+.cl2 .c .plp,.cl2 .c .cu{display:none!important}
+.cl2 .c .n{gap:2px}
+/* la palabra: más chica, letra del logo, en minúscula, arriba a la derecha (Laqueados arriba a la izquierda) */
+.cl2-w,.cl2-w *{font-family:"Outfit","Inter Tight",sans-serif!important;font-weight:500!important;letter-spacing:-.03em!important;text-transform:none!important}
+.cl2-w{font-size:clamp(44px,5vw,88px)!important;top:4%;bottom:auto!important;right:5%;left:auto!important}
+.cl2.inv .cl2-w{left:5%!important;right:auto!important}
+@media(max-width:720px){.cl2-w,.cl2.inv .cl2-w{font-size:48px!important;top:14px;left:auto!important;right:18px!important}.cl2.inv .cl2-w{left:18px!important;right:auto!important}}
+
+/* FORMA Nacional más chico, "forma" con la letra del logo */
+.fn3-k,.fn3-k *{font-size:clamp(38px,4.6vw,80px)!important}
+.fn3-k .lgf,.fn3-k .lgf *{font-weight:500!important}
+@media(max-width:720px){.fn3-k,.fn3-k *{font-size:clamp(32px,10vw,44px)!important}}
+
+/* Comunidad: más diseño */
+.cm-h{display:grid;grid-template-columns:1.1fr 1fr;gap:5vw;align-items:center;max-width:none!important;padding:110px var(--g) 70px!important}
+.cm-h h1,.cm-h h1 *{font-size:clamp(34px,4.2vw,64px)!important}
+.cm-hi{aspect-ratio:4/5;overflow:hidden;border-radius:4px;background:var(--box)}.cm-hi img{width:100%;height:100%;object-fit:cover}
+.cm-go{margin-top:8px}
+.cm-n{display:block;font:500 13px/1 "Outfit",sans-serif!important;color:#9a978f!important;letter-spacing:.04em!important;margin-bottom:14px}
+.cm-v>div{border-top:1px solid var(--ink);padding-top:16px}
+.cm-v{border-top:0!important;padding-top:10px!important}
+.cm-s{background:#141414!important;color:#fff;border-radius:0}
+.cm-s .cm-sl>.k{color:#9a978f!important}
+.cm-s h2,.cm-s h2 *{color:#fff!important}
+.cm-s li{grid-template-columns:44px minmax(170px,36%) 1fr!important;border-top:1px solid rgba(255,255,255,.14)!important;align-items:baseline}
+.cm-s li .cm-n{margin:0}
+.cm-s li b{color:#fff!important}
+.cm-s li span:not(.cm-n){color:rgba(255,255,255,.62)!important}
+.cm-f{background:#fff;color:var(--ink)}
+.cm-f .buy{height:50px}
+@media(max-width:720px){
+ .cm-h{grid-template-columns:1fr!important;padding:92px 16px 40px!important;gap:28px}
+ .cm-h h1,.cm-h h1 *{font-size:36px!important;line-height:1.06!important}
+ .cm-hi{aspect-ratio:4/3;margin:0 -16px;border-radius:0}
+ .cm-v{gap:0!important;padding:10px 0 40px!important}.cm-v>div{padding:18px 0 22px}
+ .cm-s{padding:44px 16px!important}
+ .cm-s h2,.cm-s h2 *{font-size:30px!important}
+ .cm-s li{grid-template-columns:34px 1fr!important;gap:6px 10px!important;padding:18px 0!important}
+ .cm-s li span:not(.cm-n){grid-column:2}
+ .cm-f{padding:22px!important;border-radius:16px}
+ .cm-frm{padding:44px 16px 56px!important}.cm-frm-im{margin:0 -16px;aspect-ratio:4/3}
+}
+.cm b,.cm small,.cm input,.cm .buy,.cm li *{text-transform:none!important;letter-spacing:0!important}
+.cm input::placeholder{text-transform:none!important;letter-spacing:0!important}

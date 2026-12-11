@@ -648,7 +648,7 @@ body.fopen{overflow:hidden}
 .ask .ask-g{margin-top:18px;padding:0!important;grid-template-columns:repeat(4,minmax(0,1fr));text-align:left}
 @media (max-width:720px){.ask{padding:28px 12px 24px}.ask .ask-g{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 <script src="provincias.js"></script>
-<link rel="stylesheet" href="tienda2.css?v=9"><script src="tienda2.js?v=3" defer></script>
+<link rel="stylesheet" href="tienda2.css?v=11"><script src="tienda2.js?v=3" defer></script>
 
 <style>
 /* cursor más chico */
@@ -1145,7 +1145,7 @@ function pgs(L,n,t){const pg=[];for(let i=0;i<L.length;i+=n)pg.push(L.slice(i,i+
 /* colección: productos de un lado y la foto (que va pasando) del otro, con la palabra que cae */
 function coleccion(t,k,href,L,I,inv){L=L.slice(0,8);
   return `<section class="cl2${inv?' inv':''} obs"><div class="cl2-p"><div class="solo-d">${pgs(L,4,t)}</div><div class="solo-m">${pgs(L,2,t)}</div></div>
-   <a class="cl2-im" href="${href}" aria-label="Ver ${t}"><div class="cl2-sl">${I.map((n,i)=>`<img class="${i?'':'on'}" src="${src(FX(k+'_img_'+(i+1),n))}" alt="Colección ${t} de FORMA Concept" loading="lazy">`).join('')}</div><span class="cl2-w cae" aria-hidden="true">${t}</span></a></section>`}
+   <a class="cl2-im" href="${href}" aria-label="Ver ${t}"><div class="cl2-sl">${I.map((n,i)=>`<img class="${i?'':'on'}" src="${src(FX(k+'_img_'+(i+1),n))}" alt="Colección ${t} de FORMA Concept" loading="lazy">`).join('')}</div><span class="cl2-w cae" aria-hidden="true">${t.toLowerCase()}</span></a></section>`}
 /* fila de productos como Destacados: en la compu de a 4, en el celu de a 2 (hasta 8) */
 function fila(t,k,href,L,cls=''){L=L.slice(0,8);if(!L.length)return '';
   const pags=n=>{const pg=[];for(let i=0;i<L.length;i+=n)pg.push(L.slice(i,i+n));return `<div class="fpg"><div class="fpg-t" data-pg>${pg.map(c=>`<div class="fpg-p"><div class="grid">${c.map(x=>card(x)).join('')}</div></div>`).join('')}</div>${pg.length>1?`<div class="fpg-d">${pg.map((c,i)=>`<button data-fpg="${i}" class="${i?'':'on'}" aria-label="Ver ${t} ${i+1}"></button>`).join('')}</div>`:''}</div>`};
@@ -1168,7 +1168,7 @@ function fresnoEscena(){const a='fresno/assets/';return `<section class="forma-s
     </div></div></section>`}
 /* FORMA Nacional: como FRM Studio pero al revés (fotos a la izquierda, texto a la derecha) */
 function fnac(){if(!P.some(p=>p.fam==='Nacional'))return '';const I=[1,2,3].map(i=>FX('nacional_'+i,'nac_'+i));
-  return `<section class="fn3" id="fnac"><div class="fn3-a"><span class="fn3-k cae"><b>FORMA</b> Nacional</span><div class="fn3-s ap2">${tx('fnac_t','Hecho en Argentina, a tu medida','h2')}</div></div><div class="fn3-b"><div class="lee">${tx('fnac_p','Piezas fabricadas en Buenos Aires por talleres con los que trabajamos hace años. Algunas están en stock para entrega inmediata y otras se hacen a pedido, en la medida y terminación que elijas.','p')}</div>${ob2('#nacional','fnac_b','Ver FORMA Nacional')}</div>
+  return `<section class="fn3" id="fnac"><div class="fn3-a"><span class="fn3-k cae"><b class="lgf">forma</b> Nacional</span><div class="fn3-s ap2">${tx('fnac_t','Hecho en Argentina, a tu medida','h2')}</div></div><div class="fn3-b"><div class="lee">${tx('fnac_p','Piezas fabricadas en Buenos Aires por talleres con los que trabajamos hace años. Algunas están en stock para entrega inmediata y otras se hacen a pedido, en la medida y terminación que elijas.','p')}</div>${ob2('#nacional','fnac_b','Ver FORMA Nacional')}</div>
    <div class="st2-im">${I.map(s=>`<img class="ap2" src="${src(s)}" alt="FORMA Nacional: muebles hechos en Buenos Aires" loading="lazy">`).join('')}</div></section>`}
 let carNI=0,carNT=null;
 function carNGo(i){const c=document.getElementById('carN');if(!c)return;const im=c.querySelectorAll('img');carNI=(i+im.length)%im.length;im.forEach((m,j)=>m.classList.toggle('on',j===carNI));c.querySelectorAll('[data-carn]').forEach((b,j)=>b.classList.toggle('on',j===carNI))}
@@ -1177,18 +1177,19 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {let x0=null;document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#carN')&&!e.target.closest('[data-carn]'))x0=e.clientX},true);document.addEventListener('pointerup',e=>{if(x0==null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>40){carNGo(carNI+(d<0?1:-1));carNStart()}},true)}
 /* Comunidad FORMA: valores, beneficios y suscripción con mail y celular */
 function viewComunidad(){const im=n=>src(FX(n[0],n[1]));
-  const B=[['$100.000 de regalo','En tu primera compra superando los $500.000.'],['Preventas 48 h antes','Elegís primero, antes de que se agoten los cupos de cada contenedor.'],['Descuentos de la comunidad','Promos que sólo mandamos a la comunidad, por mail y WhatsApp.'],['2 consultas gratis con FRM Studio','Diseñá tu casa directamente con nuestros diseñadores: mandás fotos y medidas, y te ayudamos a elegir.']];
-  const V=[['Diseño que dura','Elegimos cada pieza para que te acompañe muchos años, no una temporada.'],['Trato directo','Te atiende el mismo equipo que diseña y trae los muebles. Sin intermediarios.'],['Que te vayas contento','Nos importa más que vuelvas a que compres una vez. Por eso cuidamos cada detalle, de la elección a la entrega.']];
+  const B=[['$100.000 de regalo','En tu primera compra superando los $500.000.'],['Preventas 48 h antes','Elegís primero.'],['Descuentos de la comunidad','Promos que sólo mandamos a la comunidad, por mail y WhatsApp.'],['Consulta gratis con FRM Studio','Diseñá tu casa directamente con nuestros diseñadores: mandás fotos y medidas, y te ayudamos a elegir. La consulta corre por nuestra cuenta.']];
+  const V=[['Diseño que dura','Elegimos cada pieza para que te acompañe muchos años, no una temporada.'],['Trato directo','Te atiende el mismo equipo que diseña y trae los muebles. Sin intermediarios.'],['Que te vayas contento','Nos importa más que vuelvas a que compres una vez. Cuidamos cada detalle, de la elección a la entrega.']];
+  const n2=i=>String(i+1).padStart(2,'0');
   return `<div class="cm">
-   <section class="cm-h"><span class="k cae">Comunidad <b>FORMA</b></span><h1 class="ap2">Queremos darte más de lo que viniste a buscar</h1><div class="lee"><p>FORMA Concept nació de un estudio de diseño. Por eso no sólo vendemos muebles: queremos ayudarte a armar espacios que te gusten de verdad, y que la experiencia de comprar sea tan buena como el mueble.</p></div></section>
-   <section class="cm-v">${V.map(([t,p])=>`<div class="ap2"><h3>${t}</h3><p>${p}</p></div>`).join('')}</section>
-   <section class="cm-s"><div class="cm-sl"><span class="k">Si te sumás</span><h2 class="ap2">Beneficios de la comunidad</h2><ul>${B.map(([t,p])=>`<li class="ap2"><b>${t}</b><span>${p}</span></li>`).join('')}</ul></div>
-    <form class="cm-f ap2" id="cmF"><b>Sumate</b><p>Dejanos tu mail y tu celular. Te escribimos sólo con preventas, lanzamientos y descuentos. Sin spam.</p><input id="cm_n" placeholder="Nombre" autocomplete="given-name"><input id="cm_e" type="email" placeholder="Mail" autocomplete="email"><input id="cm_t" type="tel" inputmode="tel" placeholder="Celular / WhatsApp" autocomplete="tel"><button type="submit" class="buy">Quiero ser parte</button><small>Podés darte de baja cuando quieras.</small></form></section>
-   <section class="cm-frm"><a class="cm-frm-im" href="#frm"><img src="${im(['estudio_1','std_06'])}" alt="Proyecto de FRM Studio" loading="lazy"></a><div><span class="k cae"><b>FRM</b> Studio</span><h2 class="ap2">El estudio detrás de FORMA</h2><div class="lee"><p>Proyectamos interiores y arquitectura. Como parte de la comunidad tenés 2 consultas gratis con nuestros diseñadores para pensar tu casa: qué muebles van, en qué medida y cómo combinarlos.</p></div>${ob2('#frm','cm_frm','Conocé FRM Studio')}</div></section></div>`}
-document.addEventListener('submit',async e=>{if(e.target.id!=='cmF')return;e.preventDefault();const m=$('#cm_e').value.trim(),t=$('#cm_t').value.replace(/\D/g,''),n=$('#cm_n').value.trim();
-  if(!m&&t.length<8){toast('Dejanos tu mail o tu celular');return}if(m&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){toast('Revisá el mail');return}
-  let ok=true;if(m)ok=await suscribir(m,'comunidad'+(n?' · '+n:''));if(ok&&t.length>=8)ok=await suscribir('tel:'+t,'comunidad (celular)'+(n?' · '+n:''),1);
-  if(ok)e.target.innerHTML=`<b>¡Ya sos parte!</b><p>Te escribimos con tu regalo de <b>$100.000</b> y para coordinar tus 2 consultas con FRM Studio.</p>`});
+   <section class="cm-h"><div class="cm-ht"><span class="k cae">comunidad <b class="lgf">forma</b></span><h1 class="ap2">Queremos darte más de lo que viniste a buscar</h1><div class="lee"><p>FORMA Concept nació de un estudio de diseño. Por eso no sólo vendemos muebles: queremos ayudarte a armar espacios que te gusten de verdad, y que comprar sea tan bueno como el mueble.</p></div><a class="ob ob2 cm-go" href="#sumate"><span class="o1">Quiero ser parte</span></a></div>
+    <div class="cm-hi ap2"><img src="${im(['cm_hero','home_acero_2'])}" alt="Mesa y sillas FORMA en una terraza" loading="lazy"></div></section>
+   <section class="cm-v">${V.map(([t,p],i)=>`<div class="ap2"><span class="cm-n">${n2(i)}</span><h3>${t}</h3><p>${p}</p></div>`).join('')}</section>
+   <section class="cm-s" id="sumate"><div class="cm-sl"><span class="k">Si te sumás</span><h2 class="ap2">Beneficios de la comunidad</h2><ul>${B.map(([t,p],i)=>`<li class="ap2"><span class="cm-n">${n2(i)}</span><b>${t}</b><span>${p}</span></li>`).join('')}</ul></div>
+    <form class="cm-f ap2" id="cmF"><b>Sumate</b><p>Dejanos tu mail o tu celular. Te escribimos sólo con preventas, lanzamientos y descuentos. Sin spam.</p><input id="cm_e" placeholder="Mail o celular" aria-label="Mail o celular" autocomplete="email"><button type="submit" class="buy">Quiero ser parte</button><small>Podés darte de baja cuando quieras.</small></form></section>
+   <section class="cm-frm"><a class="cm-frm-im" href="#frm"><img src="${im(['estudio_1','std_06'])}" alt="Proyecto de FRM Studio" loading="lazy"></a><div><span class="k cae"><b>FRM</b> Studio</span><h2 class="ap2">El estudio detrás de FORMA</h2><div class="lee"><p>Proyectamos interiores y arquitectura. Como parte de la comunidad tenés una consulta gratis con nuestros diseñadores para pensar tu casa: qué muebles van, en qué medida y cómo combinarlos.</p></div>${ob2('#frm','cm_frm','Conocé FRM Studio')}</div></section></div>`}
+document.addEventListener('submit',async e=>{if(e.target.id!=='cmF')return;e.preventDefault();const v=$('#cm_e').value.trim(),t=v.replace(/\D/g,'');
+  const ok=/@/.test(v)?await suscribir(v,'comunidad'):t.length>=8?await suscribir('tel:'+t,'comunidad (celular)',1):(toast('Escribí tu mail o tu celular'),false);
+  if(ok)e.target.innerHTML=`<b>¡Ya sos parte!</b><p>Te escribimos con tu regalo de <b>$100.000</b> y para coordinar tu consulta con FRM Studio.</p>`});
 const EMPRESA={razon:'DEL GRUPPO S.R.L.',cuit:'30-71294990-9',dom:'Domicilio legal: Av. Belgrano 148, piso 7, Ciudad Autónoma de Buenos Aires',mail:'formaconcept.ba@gmail.com',wa:'+54 11 3944 3055'};
 function viewLegal(k){
   const tit=`<p>Titular del sitio: <b>${EMPRESA.razon}</b>${EMPRESA.cuit?` · CUIT ${EMPRESA.cuit}`:''} · ${EMPRESA.dom}. Contacto: ${EMPRESA.mail} · WhatsApp ${EMPRESA.wa}.</p>`;
