@@ -407,3 +407,5 @@ body .pdp .pr1 span.pp{font-size:24px!important;font-weight:400!important}
 @media(max-width:720px){.std3 .fn3-k{font-size:38px!important}.std3-t>.ob2{margin-top:18px!important}}
 /* Comunidad: el logo dice "forma comunidad" (como "forma studio") */
 body.cmn:not(.pro) .mark::after{content:"comunidad";font:400 13px/1 "Inter Tight",sans-serif;letter-spacing:.02em;margin-left:6px;text-transform:lowercase}
+/* celu: el botón de FORMA Nacional conserva su caja (si no, el relleno negro tapaba FRM Studio) */
+@media(max-width:720px){.fn3-im>.ob2{position:relative!important;left:auto;top:auto;transform:none!important;display:inline-flex}}
