@@ -68,6 +68,28 @@ async function leerDoc(body) {
   try { return { datos: JSON.parse(m ? m[0] : t) }; } catch (e) { return { error: 'La IA no devolvió datos legibles. Probá con un archivo más claro.' }; }
 }
 
+/* ---------- Análisis con IA: precios, cuotas y anuncios, con los números del momento ---------- */
+const ANALISTA = `Sos el analista comercial de FORMA Concept, tienda online de muebles importados y nacionales en Buenos Aires (Argentina, precios en pesos con IVA).
+Te paso los números del momento: por producto (precio, mínimo sin pérdida, ganancia limpia por unidad según cómo paga el cliente, ventas, visitas, carritos, stock, cambios de precio recientes), cómo pagan los clientes, y los anuncios por campaña.
+Decidí con criterio de dueño y sin inventar datos:
+1) PRECIOS: a qué productos conviene subirles el precio (mucha demanda, buena conversión de visitas a ventas, poco stock, se siguió vendiendo después de subas anteriores), cuáles mantener, y cuáles bajar o "empujar" con promo o anuncios (muchas visitas y pocas ventas, stock parado, margen alto que da para bajar). Sugerí un % concreto y moderado (normalmente entre 3% y 12%). Nunca sugieras un precio por debajo del mínimo sin pérdida.
+2) CUOTAS: por producto, si conviene ofrecer 6 cuotas sin interés o quedarse en 3. Conviene 6 si después de pagar el costo de las 6 cuotas sigue ganando bien y es un producto caro, donde la cuota más baja ayuda a vender. No conviene si el margen en 6 cuotas queda flojo o negativo.
+3) ANUNCIOS: por campaña, si escalar, mantener, ajustar o apagar. Mirá el ROAS, pero sobre todo si la campaña deja plata después de costos (ganancia menos gasto). Explicá el ROAS de equilibrio cuando sirva.
+Si hay pocos datos (pocas ventas o pocos días), decilo claro y bajá la confianza; no recomiendes cambios fuertes con 1 o 2 ventas.
+Escribí en español rioplatense, simple y sin jerga (si usás un término, explicalo corto).
+Devolvé SOLO un JSON: {"resumen":["3 a 5 frases cortas con lo más importante"],"precios":[{"id":"","nombre":"","accion":"subir|mantener|bajar|empujar","pct":0,"confianza":"alta|media|baja","por_que":"una frase"}],"cuotas":[{"id":"","nombre":"","seis":"si|no","por_que":"una frase"}],"anuncios":[{"campania":"","accion":"escalar|mantener|ajustar|apagar","por_que":"una frase"}],"faltan":["datos que mejorarían el análisis"]}. En precios y cuotas poné sólo los productos donde tengas algo para decir (máximo 25 en cada uno), primero los más importantes.`;
+async function analizar(d) {
+  const pedido = { model: 'claude-opus-5-5', max_tokens: 8000, output_config: { effort: 'low' }, system: ANALISTA, messages: [{ role: 'user', content: 'NÚMEROS DEL MOMENTO (JSON):\n' + JSON.stringify(d).slice(0, 120000) }] };
+  const client = new Anthropic();
+  let r;
+  try { r = await client.beta.messages.create({ ...pedido, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }); }
+  catch (e) { if (!(e instanceof Anthropic.BadRequestError)) throw e; r = await client.messages.create(pedido); }
+  if (r.stop_reason === 'refusal') return { error: 'La IA no pudo hacer este análisis.' };
+  const t = r.content.filter(b => b.type === 'text').map(b => b.text).join('').trim();
+  const m = t.match(/\{[\s\S]*\}/);
+  try { return { analisis: JSON.parse(m ? m[0] : t) }; } catch (e) { return { error: 'La IA no devolvió el análisis completo. Probá de nuevo.' }; }
+}
+
 const REGLAS = `Sos el asistente interno del panel de administración de FORMA Concept (tienda online de muebles importados y nacionales, Buenos Aires). Ayudás a Franco y a cualquier persona nueva del equipo a usar el panel y a resolver temas administrativos.
 Respondé en español rioplatense, claro y sin jerga; si usás un término técnico, explicalo. Cuando te pregunten cómo hacer algo, dalo en pasos numerados cortos, nombrando la pantalla exacta del menú (por ejemplo "Importación → Contenedores"). Sé breve.
 Usá el manual y la situación actual de abajo. Si algo no está, decilo y sugerí a quién o dónde consultar; no inventes datos, números ni pantallas.
@@ -80,6 +102,7 @@ export default async function handler(req, res) {
     if (!process.env.ANTHROPIC_API_KEY) return res.status(200).json({ respuesta: 'Todavía no está cargada la clave ANTHROPIC_API_KEY en Vercel, así que no puedo responder. Los pasos están en Configuración → Conexiones.', error: 'Falta conectar la IA: los pasos están en Configuración → Conexiones.' });
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
     if (body.leer) return res.status(200).json(await leerDoc(body));
+    if (body.analisis) return res.status(200).json(await analizar(body.analisis));
     const q = String(body.q || '').trim().slice(0, 1000);
     if (q.length < 2) return res.status(400).json({ error: 'Escribí tu pregunta.' });
     const hist = (Array.isArray(body.h) ? body.h : []).slice(-6).flatMap(x => [
