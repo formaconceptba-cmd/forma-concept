@@ -113,7 +113,7 @@ async function correr(m,btn){const out=m.querySelector('#iaR');btn.disabled=true
 
 async function vista(){const m=$('#m'),c=ls.get(CK,null),P=parOn();await base();if(tab!=='ia')return;
   m.innerHTML=`<div class="rw" style="align-items:flex-start;gap:12px;flex-wrap:wrap"><span class="hint" style="max-width:720px">La IA mira tus números y te dice qué precios subir o bajar, en qué productos conviene dar 6 cuotas y qué hacer con cada campaña. Se actualiza sola una vez por día, o cuando tocás el botón.</span><button class="btn dk" id="iaGo">${c?'Analizar de nuevo':'Analizar ahora'}</button></div>
-   <div class="iap"><b>Qué mira</b>${PAR.map(([k,t,q])=>`<label class="iasw"><input type="checkbox" data-iap="${k}"${P[k]?' checked':''}><i></i>${t} ${Q(q)}</label>`).join('')}<span class="hint" id="iaPm"></span></div>
+   <div class="iap"><b>Qué mira</b>${PAR.map(([k,t,q])=>`<label class="iasw"><input type="checkbox" data-iap="${k}"${P[k]?' checked':''}><i class="sw"></i>${t} ${Q(q)}</label>`).join('')}<span class="hint" id="iaPm"></span></div>
    <div id="iaR" style="margin-top:14px">${c?'':'<p class="hint">Todavía no hiciste ningún análisis.</p>'}</div>`;
   const b=m.querySelector('#iaGo');b.onclick=()=>correr(m,b);
   m.querySelectorAll('[data-iap]').forEach(i=>i.onchange=()=>{const n=parOn();n[i.dataset.iap]=i.checked?1:0;ls.set(PK,n);m.querySelector('#iaPm').textContent='Cambiaste qué mira: tocá "Analizar de nuevo" para que lo tenga en cuenta.'});
@@ -147,9 +147,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .iak span{font-size:12px;color:#77756f}.iak b{font-size:22px;font-weight:600}.iak small{font-size:11px;color:#9d9d9a}
 .iap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px;padding:10px 14px;background:#fff;border:1px solid var(--line,#e5e5e2);border-radius:12px;font-size:13px}
 .iasw{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
-.iasw input{display:none}.iasw i{width:28px;height:16px;border-radius:9px;background:#cfcfcb;position:relative;transition:.15s;font-style:normal}
-.iasw i:after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.15s}
-.iasw input:checked+i{background:#1c1c1c}.iasw input:checked+i:after{left:14px}
+.iasw input{display:none}.iasw .sw{width:28px;height:16px;border-radius:9px;background:#cfcfcb;position:relative;transition:.15s;font-style:normal}
+.iasw .sw:after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.15s}
+.iasw input:checked+.sw{background:#1c1c1c}.iasw input:checked+.sw:after{left:14px}
 .iabox{margin:0 0 14px;background:#fff;border:1px solid var(--line,#e5e5e2);border-radius:12px}
 .iabox summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size:14px}
 .iab-b{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px}
