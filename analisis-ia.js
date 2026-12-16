@@ -50,7 +50,7 @@ const tabla=(cab,filas)=>filas.length?`<div class="wrap"><table class="nosort"><
 function pintar(x,m){const a=x.analisis||{},f=new Date(x.t);
   m.querySelector('#iaR').innerHTML=`<p class="hint">Último análisis: ${f.toLocaleDateString('es-AR')} ${f.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})} · con los números de los últimos ${DIAS} días.</p>
   <div class="card pad"><h4>Lo más importante</h4><ul style="margin:6px 0 0 18px">${(a.resumen||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
-  <div class="card pad" style="margin-top:14px"><h4>Precios</h4>${tabla(['Producto','Qué hacer','Cuánto','Seguridad','Por qué'],(a.precios||[]).map(p=>`<tr><td><b>${esc(p.nombre||p.id)}</b></td><td>${pill(p.accion,COL[p.accion]||COL.mantener)}</td><td>${p.pct?(p.accion==='bajar'?'−':'+')+Math.abs(p.pct)+'%':'—'}</td><td>${esc(p.confianza||'')}</td><td>${esc(p.por_que||'')}</td></tr>`))}</div>
+  <div class="card pad" style="margin-top:14px"><h4>Precios</h4>${tabla(['Producto','Qué hacer','Cuánto','Seguridad','Por qué'],(a.precios||[]).map(p=>`<tr><td><b>${esc(p.nombre||p.id)}</b></td><td>${pill(p.accion,COL[p.accion]||COL.mantener)}</td><td>${p.pct?(p.accion==='subir'?'+':'−')+Math.abs(p.pct)+'%':'—'}</td><td>${esc(p.confianza||'')}</td><td>${esc(p.por_que||'')}</td></tr>`))}</div>
   <div class="card pad" style="margin-top:14px"><h4>6 cuotas sin interés</h4>${tabla(['Producto','¿6 cuotas?','Por qué'],(a.cuotas||[]).map(p=>`<tr><td><b>${esc(p.nombre||p.id)}</b></td><td>${pill(p.seis==='si'?'Sí':'No, 3',COL[p.seis]||COL.no)}</td><td>${esc(p.por_que||'')}</td></tr>`))}</div>
   <div class="card pad" style="margin-top:14px"><h4>Anuncios</h4>${tabla(['Campaña','Qué hacer','Por qué'],(a.anuncios||[]).map(p=>`<tr><td><b>${esc(p.campania)}</b></td><td>${pill(p.accion,COL[p.accion]||COL.mantener)}</td><td>${esc(p.por_que||'')}</td></tr>`))}</div>
   ${(a.faltan||[]).length?`<div class="card pad" style="margin-top:14px"><h4>Para que el análisis sea mejor</h4><ul style="margin:6px 0 0 18px">${a.faltan.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
@@ -66,7 +66,7 @@ async function correr(m,btn){const out=m.querySelector('#iaR');btn.disabled=true
   btn.disabled=false;btn.textContent='Analizar de nuevo'}
 
 async function vista(){const m=$('#m'),c=leerC();
-  m.innerHTML=`<div class="rw" style="align-items:flex-start;gap:12px;flex-wrap:wrap"><span><h3 style="margin:0">Análisis con IA</h3><div class="hint">Mira ventas, visitas, carritos, stock, ganancia según cómo paga cada cliente y los anuncios, y te dice qué precios subir o bajar, dónde conviene dar 6 cuotas y qué hacer con cada campaña.</div></span><button class="btn dk" id="iaGo">${c?'Analizar de nuevo':'Analizar ahora'}</button></div><div id="iaR" style="margin-top:14px">${c?'':'<p class="hint">Todavía no hiciste ningún análisis.</p>'}</div>`;
+  m.innerHTML=`<div class="rw" style="align-items:flex-start;gap:12px;flex-wrap:wrap"><span><div class="hint">Mira ventas, visitas, carritos, stock, ganancia según cómo paga cada cliente y los anuncios, y te dice qué precios subir o bajar, dónde conviene dar 6 cuotas y qué hacer con cada campaña.</div></span><button class="btn dk" id="iaGo">${c?'Analizar de nuevo':'Analizar ahora'}</button></div><div id="iaR" style="margin-top:14px">${c?'':'<p class="hint">Todavía no hiciste ningún análisis.</p>'}</div>`;
   const b=m.querySelector('#iaGo');b.onclick=()=>correr(m,b);
   if(c)pintar(c,m);
   /* si el último tiene más de un día, se actualiza solo */
