@@ -94,15 +94,17 @@ async function cajaHacer(box,D){
   const bi=$$(box,'#pj-ia');bi.onclick=()=>window.iaOpina&&iaOpina(`Sos asesor de una tienda online de muebles importados (FORMA Concept). Con estos datos, decime en 5 puntos cortos qué haría esta semana con precios, promos y ventas. Datos: ${box.innerText.slice(0,2500)}`,$$(box,'#pj-iar'),bi)}
 
 /* ---- Resumen de arriba ---- */
-function resumen(D){const el=document.querySelector('#rt-res');if(!el)return;const b=sim(),tc=+ECO.par.tc||1,s0=+ECO.par.estructuraMes||0,falta=Math.max(0,(D.need||0)-(D.vMes||0)),cub=D.need&&D.vMes>=D.need;
+function resumen(D){const el=document.querySelector('#rt-res');if(!el)return;const b=sim(),tc=+ECO.par.tc||1,s0=+ECO.par.estructuraMes||0,falta=Math.max(0,(D.need||0)-(D.vMes||0)),cub=D.need&&D.vMes>=D.need,sinFij=!(+D.fij>0),fal='<a href="#" class="lnk" data-rtgast>cargá los gastos fijos</a>';
   const card=(t,col,L,go)=>`<div class="rt-c" style="--rc:${col}"><div class="rt-h"><i></i><b>${t}</b>${go?`<button class="lnk" data-rtgo="${go}">ver →</button>`:''}</div>${L.map(([a,v,c])=>`<div class="rt-r"><span class="hint">${a}</span><b class="${c||''}">${v}</b></div>`).join('')}</div>`;
   el.innerHTML=`<div class="rt-g">
-   ${card('Real · este mes','#8e5cd9',[['Vendido (sin IVA)',ars(D.vMes||0)],[cub?'Gastos fijos':'Falta para cubrir los fijos',cub?'cubiertos':ars(falta),cub?'pos':''],['Vendido en 30 días',ars(D.v30||0)]],'real')}
-   ${card('Proyectado · por mes','#2f6fdf',[['Venta del plan (sin IVA)',ars(D.vProy||0)],['Para no perder (punto de equilibrio)',ars(D.need||0)],['Te queda de ganancia',ars((D.qd||0)/100*(D.vProy||0)),(D.qd||0)<0?'neg':'pos']],'proy')}
-   ${b.n?card('Honorarios y Ganancias','#e9a23b',[['Honorarios Franco y María por mes',ars(s0*tc)],['Ganancias en la rotación ('+b.meses+' meses)',U(b.gan,tc),b.gan*tc>=50000?'neg':''],[gMinOn()?'Honorarios máximos (con ganancia mínima)':'Honorarios para no pagar Ganancias',ars(sueCero(b)*tc)]],'proy'):''}
+   ${card('Real · este mes','#8e5cd9',[['Vendido (sin IVA)',ars(D.vMes||0)],sinFij?['Gastos fijos',fal,'neg']:[cub?'Gastos fijos':'Falta para cubrir los fijos',cub?'cubiertos':ars(falta),cub?'pos':''],['Vendido en 30 días',ars(D.v30||0)]],'real|g-real')}
+   ${card('Proyectado · por mes','#2f6fdf',[['Venta del plan (sin IVA)',ars(D.vProy||0)],['Para no perder (punto de equilibrio)',sinFij?fal:ars(D.need||0),sinFij?'neg':''],['Te queda de ganancia',ars((D.qd||0)/100*(D.vProy||0)),(D.qd||0)<0?'neg':'pos']],'proy|g-eq')}
+   ${b.n?card('Honorarios y Ganancias','#e9a23b',[['Honorarios Franco y María por mes',ars(s0*tc)],['Ganancias en la rotación ('+b.meses+' meses)',U(b.gan,tc),b.gan*tc>=50000?'neg':''],[gMinOn()?'Honorarios máximos (con ganancia mínima)':'Honorarios para no pagar Ganancias',ars(sueCero(b)*tc)]],'proy|pj-sue'):''}
   </div>
-  <p class="hint" style="margin:6px 0 0">Para no perder = gastos fijos del mes (${ars(D.fij||0)}) ÷ lo que deja cada venta antes de esos gastos ($${((D.cm||0)*100).toFixed(1).replace('.',',')} de cada $100).</p>`;
-  el.querySelectorAll('[data-rtgo]').forEach(x=>x.onclick=()=>window.RT_SET&&RT_SET(x.dataset.rtgo))}
+  <p class="hint" style="margin:6px 0 0">${sinFij?'<b class="neg">Todavía no hay gastos fijos cargados</b> (alquiler, contador, programas, depósito…), por eso el punto de equilibrio da $0. Los honorarios de Franco y María ya no cuentan acá: se cargan como gasto cuando se facturan. ':''}Para no perder = gastos fijos del mes (${ars(D.fij||0)}) ÷ lo que deja cada venta antes de esos gastos ($${((D.cm||0)*100).toFixed(1).replace('.',',')} de cada $100).</p>`;
+  /* "ver →": cambia a la pestaña y baja hasta esa parte, resaltándola un momento */
+  el.querySelectorAll('[data-rtgo]').forEach(x=>x.onclick=()=>{const [k,id]=x.dataset.rtgo.split('|');if(window.RT_SET)RT_SET(k);const s=id&&document.getElementById(id);if(s){s.style.display='';s.scrollIntoView({behavior:'smooth',block:'start'});s.style.transition='box-shadow .3s';s.style.boxShadow='0 0 0 3px #2f6fdf';setTimeout(()=>s.style.boxShadow='',1600)}});
+  el.querySelectorAll('[data-rtgast]').forEach(x=>x.onclick=e=>{e.preventDefault();tab='gastos';draw()})}
 
 /* ---- pestañas ---- */
 const GRUPO={'g-eq':'proy','g-merc':'proy','g-real':'real','g-dia':'comp'};

@@ -66,7 +66,12 @@ async function datos(mes){const d0=mes+'-01',d1=fin(mes),e0=ejIni(mes);
 
 /* ---------- lo que falta adjuntar ---------- */
 const FIJOS=[['banco','Extracto del banco del mes'],['nave','Resumen de liquidaciones de Nave'],['mp','Resumen de liquidaciones de Mercado Pago'],['ret','Certificados de retención y percepción'],['otras','Facturas que no pasaron por el panel']];
-function faltan(D,prev){const P=Object.fromEntries((prev||[]).map(x=>[x.k,x]));const L=FIJOS.map(([k,t])=>({k,t,ok:!!(P[k]&&P[k].ok),path:P[k]&&P[k].path||null}));
+/* se tilda solo lo que el panel puede comprobar: liquidaciones importadas del mes, PDF ya cargados, cobros que ya cruzan; el resto lo tildás vos */
+function faltan(D,prev){const P=Object.fromEntries((prev||[]).map(x=>[x.k,x]));
+  const imp=m=>D.Cm.some(c=>c.origen==='import'&&c.medio===m),vende=m=>D.Fm.some(f=>f.medio===m)||D.Cm.some(c=>c.medio===m);
+  const AUTO={nave:imp('Nave')?'importado en Cobros':!vende('Nave')?'no hubo cobros con Nave':null,mp:imp('Mercado Pago')?'importado en Cobros':!vende('Mercado Pago')?'no hubo cobros con Mercado Pago':null,
+    otras:D.Gm.length&&D.Gm.every(g=>g.pdf_path)?null:null};
+  const L=FIJOS.map(([k,t])=>({k,t:t+(AUTO[k]?' — ✓ '+AUTO[k]:''),ok:!!(AUTO[k]||(P[k]&&P[k].ok)),auto:!!AUTO[k],path:P[k]&&P[k].path||null}));
   D.Gm.filter(g=>!g.pdf_path).forEach(g=>{const k='g'+g.id;L.push({k,t:`PDF de la factura: ${g.proveedor||g.descripcion||g.categoria} (${ars(g.monto)})`,ok:!!(P[k]&&P[k].ok),path:P[k]&&P[k].path||null})});
   D.Am.filter(a=>!(a.pdfs||[]).length).forEach(a=>{const k='a'+a.id;L.push({k,t:`Despacho ${a.numero||''} y facturas comerciales en PDF`,ok:!!(P[k]&&P[k].ok),path:P[k]&&P[k].path||null})});
   D.Cm.filter(c=>c.cruza===false).forEach(c=>{const k='c'+(c.id||c.ref);L.push({k,t:`Cobro de ${c.medio} por ${ars(c.bruto)} del ${dmy(c.fecha)} que no cruza con ningún pedido`,ok:!!(P[k]&&P[k].ok),path:null})});
