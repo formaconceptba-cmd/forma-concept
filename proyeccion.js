@@ -27,24 +27,26 @@ function sim(o={}){const R={venta:0,cf:0,iibb:0,dep:0,gv:0,base:0,gan:0,emp:0,su
 const $$=(w,s)=>w.querySelector(s);
 const U=(v,tc)=>Math.abs(v*tc)<50000?'$0':ars(v*tc);
 const pc=v=>(v*100).toFixed(1).replace('.',',').replace(',0','')+'%';
-const sueCero=b=>Math.max(0,(b.base+b.sue)/(b.meses||10));
+/* honorarios máximos por mes dejando a la empresa la ganancia mínima por contenedor (después de Ganancias), si está prendida */
+const gMinOn=()=>+(ECO.par||{}).gananciaMinOn!==0&&+(ECO.par||{}).gananciaMin>0;
+const sueCero=b=>{const g=+(b.ganPct||0.25),min=gMinOn()?(+ECO.par.gananciaMin)/(1-g)*(b.n||1):0;return Math.max(0,(b.base+b.sue-min)/(b.meses||10))};
 
 /* ---- Ganancias y tu sueldo ---- */
 function cajaSueldo(){const base=sim();if(!base.n)return '';const tc=base.tc,s0=+ECO.par.estructuraMes||0,sC=sueCero(base);
-  return `<section class="bx" id="pj-sue" style="--cc:#2f6fdf;margin-top:14px"><header class="bx-h"><i></i><h3>Ganancias y tu sueldo</h3><span class="hint">cuánto impuesto pagaría la empresa según el sueldo que te pagues</span></header><div class="bx-b">
-   <div class="pj-row"><label>Tu sueldo por mes (costo total: sueldo + cargas) <b id="pj-sv"></b></label><input type="range" id="pj-s" min="0" max="${Math.ceil(sC*1.4/100)*100}" step="10" value="${s0}"></div>
+  return `<section class="bx" id="pj-sue" style="--cc:#2f6fdf;margin-top:14px"><header class="bx-h"><i></i><h3>Ganancias y honorarios</h3><span class="hint">cuánto impuesto pagaría la empresa según los honorarios que facturen Franco y María</span></header><div class="bx-b">
+   <div class="pj-row"><label>Honorarios Franco y María por mes (monotributo, sin cargas sociales) <b id="pj-sv"></b></label><input type="range" id="pj-s" min="0" max="${Math.ceil(sC*1.4/100)*100}" step="10" value="${s0}"></div>
    <div class="pj-k" id="pj-sk"></div>
    <details class="bx-more" style="margin-top:10px" open><summary>Cómo se llega a la base imponible (toda la rotación del contenedor, ${base.meses} meses)</summary><div id="pj-sb"></div></details>
-   <p class="hint" style="margin:8px 0 0">Con un sueldo de <b>${ars(sC*tc)} por mes</b> (US$ ${Math.round(sC).toLocaleString('es-AR')}) la base queda en cero y la empresa no paga Ganancias. Ese sueldo paga aportes y Ganancias personal: el número justo conviene definirlo con la contadora. Ganancias se calcula al ${pc(base.ganPct||0.35)}.</p>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="pj-s0">Volver a mi sueldo (${ars(s0*tc)})</button><button class="btn" id="pj-sc">Probar ${ars(sC*tc)}</button><button class="btn dk" id="pj-sg">Guardar como mi sueldo</button></div></div></section>`}
+   <p class="hint" style="margin:8px 0 0">Honorarios máximos: <b>${ars(sC*tc)} por mes</b> (US$ ${Math.round(sC).toLocaleString('es-AR')}), ${gMinOn()?`dejando a la empresa una ganancia mínima de US$ ${(+ECO.par.gananciaMin).toLocaleString('es-AR')} por contenedor, después de Ganancias`:'con la empresa en ganancia cero (la ganancia mínima por contenedor está apagada)'}. Los honorarios se facturan como monotributo: la categoría conviene revisarla con la contadora. Ganancias se calcula al ${pc(base.ganPct||0.25)}.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="pj-s0">Volver a los honorarios guardados (${ars(s0*tc)})</button><button class="btn" id="pj-sc">Probar ${ars(sC*tc)}</button><button class="btn dk" id="pj-sg">Guardar como honorarios</button></div></div></section>`}
 function pintaSueldo(w){const s=$$(w,'#pj-s');if(!s)return;const tc=+ECO.par.tc||1;
   const go=()=>{const v=+s.value,R=sim({sueldo:v});$$(w,'#pj-sv').textContent=ars(v*tc)+' · US$ '+v.toLocaleString('es-AR');
-    $$(w,'#pj-sk').innerHTML=[['Sueldos en la rotación',U(R.sue,tc)],['Base imponible',U(R.base,tc)],['Ganancias que paga la empresa',U(R.gan,tc),R.gan*tc>=50000?'neg':''],['Le queda a la empresa',U(R.emp,tc),R.emp<0?'neg':''],['Te llevás (sueldo + empresa)',U(R.vos,tc),'pos']].map(([t,v,c])=>`<div><span class="hint">${t}</span><b class="${c||''}">${v}</b></div>`).join('');
-    $$(w,'#pj-sb').innerHTML=`<div class="wrap"><table class="nosort"><tbody>${[['Venta sin IVA (precios de lista de la tienda, con el descuento por transferencia y las cuotas)',R.venta,'b'],['− Costo de la mercadería puesta en el depósito',-R.cf],['− Ingresos Brutos',-R.iibb],['− Depósito LMC (guarda y recepción)',-R.dep],['− Gastos de vender (cobro, marketing, envío, garantía, merma, liquidación)',-R.gv],['− Sueldos de la rotación',-R.sue],['= Base imponible',R.base,'b'],['− Ganancias ('+pc(R.ganPct||0.35)+')',-R.gan],['= Le queda a la empresa',R.emp,'b']].map(([t,v,b])=>`<tr><td>${b?'<b>'+t+'</b>':t}</td><td class="n">${b?'<b>':''}${ars(v*tc)}${b?'</b>':''}</td></tr>`).join('')}</tbody></table></div>`};
+    $$(w,'#pj-sk').innerHTML=[['Honorarios en la rotación',U(R.sue,tc)],['Base imponible',U(R.base,tc)],['Ganancias que paga la empresa',U(R.gan,tc),R.gan*tc>=50000?'neg':''],['Le queda a la empresa',U(R.emp,tc),R.emp<0?'neg':''],['Se llevan (honorarios + empresa)',U(R.vos,tc),'pos']].map(([t,v,c])=>`<div><span class="hint">${t}</span><b class="${c||''}">${v}</b></div>`).join('');
+    $$(w,'#pj-sb').innerHTML=`<div class="wrap"><table class="nosort"><tbody>${[['Venta sin IVA (precios de lista de la tienda, con el descuento por transferencia y las cuotas)',R.venta,'b'],['− Costo de la mercadería puesta en el depósito',-R.cf],['− Ingresos Brutos',-R.iibb],['− Depósito LMC (guarda y recepción)',-R.dep],['− Gastos de vender (cobro, marketing, envío, garantía, merma, liquidación)',-R.gv],['− Honorarios Franco y María de la rotación',-R.sue],['= Base imponible',R.base,'b'],['− Ganancias ('+pc(R.ganPct||0.25)+')',-R.gan],['= Le queda a la empresa',R.emp,'b']].map(([t,v,b])=>`<tr><td>${b?'<b>'+t+'</b>':t}</td><td class="n">${b?'<b>':''}${ars(v*tc)}${b?'</b>':''}</td></tr>`).join('')}</tbody></table></div>`};
   s.oninput=go;go();
   $$(w,'#pj-s0').onclick=()=>{s.value=+ECO.par.estructuraMes||0;go()};
   $$(w,'#pj-sc').onclick=()=>{s.max=Math.max(+s.max,Math.ceil(sueCero(sim())));s.value=Math.ceil(sueCero(sim())/10)*10;go()};
-  $$(w,'#pj-sg').onclick=async()=>{const v=+s.value;if(!confirm(`¿Guardar ${ars(v*tc)} por mes (US$ ${v.toLocaleString('es-AR')}) como tu sueldo? Cambia todas las proyecciones.`))return;ECO.par.estructuraMes=v;
+  $$(w,'#pj-sg').onclick=async()=>{const v=+s.value;if(!confirm(`¿Guardar ${ars(v*tc)} por mes (US$ ${v.toLocaleString('es-AR')}) como honorarios de Franco y María? Cambia todas las proyecciones.`))return;ECO.par.estructuraMes=v;
     const {error}=await sb.from('eco_param').upsert({id:1,par:ECO.par,aranceles:ECO.ar,updated_at:new Date().toISOString()});toast(error?'No se pudo guardar':'Guardado');if(!error&&window.MG){MG.ok=false;MG.cargar(true).then(()=>MG.syncMinimos()).catch(()=>{})}}}
 
 /* ---- Simulador ---- */
@@ -97,9 +99,9 @@ function resumen(D){const el=document.querySelector('#rt-res');if(!el)return;con
   el.innerHTML=`<div class="rt-g">
    ${card('Real · este mes','#8e5cd9',[['Vendido (sin IVA)',ars(D.vMes||0)],[cub?'Gastos fijos':'Falta para cubrir los fijos',cub?'cubiertos':ars(falta),cub?'pos':''],['Vendido en 30 días',ars(D.v30||0)]],'real')}
    ${card('Proyectado · por mes','#2f6fdf',[['Venta del plan (sin IVA)',ars(D.vProy||0)],['Para no perder (punto de equilibrio)',ars(D.need||0)],['Te queda de ganancia',ars((D.qd||0)/100*(D.vProy||0)),(D.qd||0)<0?'neg':'pos']],'proy')}
-   ${b.n?card('Tu sueldo y Ganancias','#e9a23b',[['Tu sueldo por mes',ars(s0*tc)],['Ganancias en la rotación ('+b.meses+' meses)',U(b.gan,tc),b.gan*tc>=50000?'neg':''],['Sueldo para no pagar Ganancias',ars(sueCero(b)*tc)]],'proy'):''}
+   ${b.n?card('Honorarios y Ganancias','#e9a23b',[['Honorarios Franco y María por mes',ars(s0*tc)],['Ganancias en la rotación ('+b.meses+' meses)',U(b.gan,tc),b.gan*tc>=50000?'neg':''],[gMinOn()?'Honorarios máximos (con ganancia mínima)':'Honorarios para no pagar Ganancias',ars(sueCero(b)*tc)]],'proy'):''}
   </div>
-  <p class="hint" style="margin:6px 0 0">Para no perder = gastos fijos y sueldo del mes (${ars(D.fij||0)}) ÷ lo que deja cada venta antes de esos gastos ($${((D.cm||0)*100).toFixed(1).replace('.',',')} de cada $100).</p>`;
+  <p class="hint" style="margin:6px 0 0">Para no perder = gastos fijos del mes (${ars(D.fij||0)}) ÷ lo que deja cada venta antes de esos gastos ($${((D.cm||0)*100).toFixed(1).replace('.',',')} de cada $100).</p>`;
   el.querySelectorAll('[data-rtgo]').forEach(x=>x.onclick=()=>window.RT_SET&&RT_SET(x.dataset.rtgo))}
 
 /* ---- pestañas ---- */

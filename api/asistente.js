@@ -76,6 +76,8 @@ Decidí con criterio de dueño y sin inventar datos:
 2) CUOTAS: por producto, si conviene ofrecer 6 cuotas sin interés o quedarse en 3. Conviene 6 si después de pagar el costo de las 6 cuotas sigue ganando bien y es un producto caro, donde la cuota más baja ayuda a vender. No conviene si el margen en 6 cuotas queda flojo o negativo.
 3) ANUNCIOS: por campaña, si escalar, mantener, ajustar o apagar. Mirá el ROAS, pero sobre todo si la campaña deja plata después de costos (ganancia menos gasto). Explicá el ROAS de equilibrio cuando sirva.
 Si hay pocos datos (pocas ventas o pocos días), decilo claro y bajá la confianza; no recomiendes cambios fuertes con 1 o 2 ventas.
+Los datos que vienen en "datos_apagados" el dueño no quiere que los uses: no los menciones ni los pidas.
+El "por_que" tiene que ser MUY corto (máximo 15 palabras), con el dato que decide (ej.: "12 carritos y 0 ventas; margen 38%, da para una promo"). En cuotas, decí si lo que queda en 6 cuotas es bueno comparado con el margen habitual.
 Escribí en español rioplatense, simple y sin jerga (si usás un término, explicalo corto).
 Devolvé SOLO un JSON: {"resumen":["3 a 5 frases cortas con lo más importante"],"precios":[{"id":"","nombre":"","accion":"subir|mantener|bajar|empujar","pct":0,"confianza":"alta|media|baja","por_que":"una frase"}],"cuotas":[{"id":"","nombre":"","seis":"si|no","por_que":"una frase"}],"anuncios":[{"campania":"","accion":"escalar|mantener|ajustar|apagar","por_que":"una frase"}],"faltan":["datos que mejorarían el análisis"]}. En precios y cuotas poné sólo los productos donde tengas algo para decir (máximo 25 en cada uno), primero los más importantes.`;
 async function analizar(d) {
@@ -114,7 +116,7 @@ export default async function handler(req, res) {
       output_config: { effort: 'low' },
       system: [
         { type: 'text', text: REGLAS + '\n\nMANUAL DEL PANEL:\n' + MANUAL, cache_control: { type: 'ephemeral' } },
-        { type: 'text', text: 'SITUACIÓN ACTUAL:\n' + sit + (body.pantalla ? `\nLa persona está mirando la pantalla "${String(body.pantalla).slice(0, 40)}".` : '') },
+        { type: 'text', text: 'SITUACIÓN ACTUAL:\n' + sit + (body.datos ? '\nNÚMEROS DE ESTA PANTALLA, PARA LAS FECHAS QUE ELIGIÓ (JSON; montos en pesos):\n' + JSON.stringify(body.datos).slice(0, 90000) : '') + (body.pantalla ? `\nLa persona está mirando la pantalla "${String(body.pantalla).slice(0, 40)}".` : '') },
       ],
       messages: [...hist, { role: 'user', content: q }],
     };

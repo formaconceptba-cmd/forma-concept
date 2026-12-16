@@ -11,10 +11,10 @@ const PAR_DEF={tc:1540,flete20:4500,cbm20:28,flete40:4500,cbm40:60,fleteHQ:4500,
   comChk:0.018,comTransf:0,com3Cuotas:0.0576,com6Cuotas:0.099,comDebito:0.008,comPlataforma:0,webARS:20000,ivaComisionEsCosto:0,
   mixTransf:0.5,mixUnPago:0,mixDebito:0,mix6Cuotas:0,descTransf:0.15,diasAcredTarjeta:10,
   anticipo:0.3,produccion:45,transito:45,nacionalizacion:7,
-  iva:0.21,percepIva:0.2,percepGan:0.06,iibb:0.035,ganancias:0.35,
+  iva:0.21,percepIva:0.2,percepGan:0.06,iibb:0.035,ganancias:0.25,
   merma:0.03,marketing:0.05,entrega:0.03,garantia:0.02,comisionVenta:0,imprevistos:0.02,unidPorVenta:1.5,
   meses:10,pctLiquidado:0,descLiquidacion:0.3,pctNoVendido:0,
-  estructuraMes:0,pctEstructura:1,
+  estructuraMes:0,pctEstructura:1,gananciaMin:7500,gananciaMinOn:1,
   objetivo:0.25,costoOportunidad:0.08,retornoMinProd:0.3,margenMinProd:0.45,markupDefault:0.8,
   /* depósito LMC (reemplaza a Pailos): cobra por posición de pallet por día, ingreso del contenedor, preparación y envío por m³. Todo + IVA. */
   depLMC:1,lmcRetiroPuerto:570000,lmcVacio:285000,lmcDescarga:570000,lmcPosDia:390,lmcPosLargaDia:450,lmcPalletM3:1.8,lmcOcup:0.75,lmcPrep:1200,
@@ -239,7 +239,7 @@ function alertasPedido(r){
   if(!r._desborde&&r.capacidad>0&&r.ocupacion<0.85)A.push({g:'warn',t:`El contenedor va al ${Math.round(r.ocupacion*100)}%: hay ${(r.capacidad-r.cbm).toFixed(1).replace('.',',')} m³ libres que ya estás pagando.`});
   const w=r.items.filter(i=>i.alerta==='warn');if(w.length)A.push({g:'warn',t:`${w.length} producto${w.length>1?'s':''} no llegan al retorno mínimo (${Math.round(p.retornoMinProd*100)}%) o al margen mínimo (${Math.round(p.margenMinProd*100)}%): ${w.map(i=>i.codigo).join(', ')}.`});
   if(!p.pctLiquidado&&!p.pctNoVendido)A.push({g:'warn',t:'Liquidación y no vendido están en cero: es el supuesto más optimista posible (se vende todo a precio lleno).'});
-  if(!p.estructuraMes)A.push({g:'warn',t:'Estructura por mes está en cero: el resultado no está pagando tu trabajo.'});
+  if(!p.estructuraMes)A.push({g:'warn',t:'Los honorarios de Franco y María están en cero: el resultado no está pagando su trabajo.'});
   return A;
 }
 if(typeof module!=='undefined')module.exports={calcular,costoCobro,contenedores,alertasPedido,PAR_DEF,SUBCATS,ARANCEL_DEF};

@@ -119,7 +119,7 @@ async function equilibrio(){const w=$('#m').querySelector('#gpe');if(!w)return;a
   const g={};C.forEach(c=>c.gs.forEach(([t,v])=>{const n=/^Env[ií]o/.test(t)?'Envío al cliente (en cada venta)':/^Cobro/.test(t)?'Cobrar (comisiones de pago)':t.replace(/ \(.*\)$/,'');g[n]=(g[n]||0)+v}));Object.entries(g).forEach(e=>{if(e[1]>0)partes.push(e)});
   partes.push(['Depósito mientras se vende',C.reduce((a,c)=>a+c.galpon,0)]);
   const hoy=hoyISO(),act=G.filter(g=>activoEn(g,hoy)),fCats=[...new Set([...CATS,...act.map(g=>g.categoria)])].map(c=>[c,act.filter(g=>g.categoria===c).reduce((a,g)=>a+(+g.monto),0)]).sort((a,b)=>b[1]-a[1]);
-  const cm=C.reduce((a,c)=>a+c.antes,0)/venta,sueC=act.some(g=>/sueldo/i.test((g.categoria||'')+' '+(g.descripcion||''))),sueM=sueC||typeof ECO==='undefined'?0:(+(ECO.par||{}).estructuraMes||0)*(+ST.tc||+(ECO.par||{}).tc||0),
+  const cm=C.reduce((a,c)=>a+c.antes,0)/venta,sueC=act.some(g=>/sueldo/i.test((g.categoria||'')+' '+(g.descripcion||''))),sueM=1||sueC||typeof ECO==='undefined'?0:(+(ECO.par||{}).estructuraMes||0)*(+ST.tc||+(ECO.par||{}).tc||0),
     fij=fijosMes(hoyISO())+depMes(hoyISO().slice(0,7)).total+sueM,need=cm>0?fij/cm:null,vpu=venta/C.length;
   let vMes=0,v30=0;try{const V=await ventasRent();const ym=hoyISO().slice(0,7),t30=Date.now()-30*864e5;vMes=V.filter(v=>String(v.f).slice(0,7)===ym).reduce((a,v)=>a+v.venta,0);v30=V.filter(v=>new Date(v.f)>=t30).reduce((a,v)=>a+v.venta,0)}catch(e){}
   if(!w.isConnected)return;const pr=need?Math.min(1,vMes/need):0,dmT=depMes(hoy.slice(0,7)).total,fCat=[...fCats,['Depósito LMC (por mes)',dmT]].concat(sueM?[['Tu sueldo (de Costos de importación y venta)',sueM]]:[]).sort((a,b)=>b[1]-a[1]);

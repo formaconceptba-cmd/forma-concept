@@ -27,7 +27,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 /* fijos del mes: los cargados en Gastos + tu sueldo (si no está cargado como gasto) */
 async function fijos(){let g=[];try{const {data}=await sb.from('gastos').select('tipo,categoria,descripcion,monto,desde,hasta').eq('tipo','fijo');g=data||[]}catch(e){}
   const hoy=new Date().toISOString().slice(0,10),act=g.filter(x=>(!x.desde||x.desde<=hoy)&&(!x.hasta||x.hasta>=hoy));
-  const sue=act.some(x=>/sueldo/i.test((x.categoria||'')+' '+(x.descripcion||'')))?0:(+(ECO.par||{}).estructuraMes||0)*(+ST.tc||+(ECO.par||{}).tc||0);
+  const sue=1||act.some(x=>/sueldo/i.test((x.categoria||'')+' '+(x.descripcion||'')))?0:(+(ECO.par||{}).estructuraMes||0)*(+ST.tc||+(ECO.par||{}).tc||0);
   return act.reduce((a,x)=>a+(+x.monto||0),0)+sue}
 
 async function plataMes(){const m=document.getElementById('m');if(!m||!m.querySelector('.ap')||m.querySelector('.mv'))return;
