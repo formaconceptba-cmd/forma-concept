@@ -774,6 +774,7 @@ body.ckp header,body.ckp .ftr,body.ckp .pbar{display:none!important}
 .ck3-f{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ck3-f .w{grid-column:1/-1}
 .ck3 input{width:100%;height:50px;border:1px solid #d6d4cf;border-radius:10px;padding:0 14px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
 .ck3 input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.ck3 select{width:100%;height:50px;border:1px solid #d6d4cf;border-radius:10px;padding:0 14px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}.ck3 select:invalid{color:#8a8a86}.ck3 select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .ck3-cp{display:flex;gap:10px;margin-bottom:12px}.ck3-cp button,.ck3-cup button{height:50px;padding:0 20px;border:1px solid #d6d4cf;border-radius:10px;background:#f3f2ef;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
 .ck3-vac{background:#f5f4f1;border-radius:10px;padding:16px;color:var(--soft);font-size:13.5px}
 .ck3-op{border:1px solid #d6d4cf;border-radius:12px;overflow:hidden}
@@ -1577,7 +1578,10 @@ const openCart=()=>{drawCart();$('#dr').classList.add('on');$('#dr').setAttribut
 const closeCart=()=>{$('#dr').classList.remove('on');$('#dr').setAttribute('aria-hidden','true')};
 document.querySelector('#dr .sh')?.addEventListener('click',closeCart);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dr').classList.contains('on'))closeCart()});
 /* Paso previo al pago: envío y resumen. El costo real lo vuelve a calcular el servidor. */
-let ENV='gratis', ENV_EXP=35000, PAYM='mp', BUY={n:'',e:'',t:'',d:'',a:''}, TRF=null, CFGT={};
+/* provincias (para la factura y la contadora); con el código postal se adivina la de CABA y GBA */
+const PROVS=['CABA','Buenos Aires','Catamarca','Chaco','Chubut','Córdoba','Corrientes','Entre Ríos','Formosa','Jujuy','La Pampa','La Rioja','Mendoza','Misiones','Neuquén','Río Negro','Salta','San Juan','San Luis','Santa Cruz','Santa Fe','Santiago del Estero','Tierra del Fuego','Tucumán'];
+const provCP=cp=>{const n=parseInt(cp,10);return n>=1000&&n<=1439?'CABA':n>=1440&&n<=1999?'Buenos Aires':''};
+let ENV='gratis', ENV_EXP=35000, PAYM='mp', BUY={n:'',e:'',t:'',d:'',a:'',p:''}, TRF=null, CFGT={};
 /* envío por volumen (depósito LMC): si en el panel hay una regla elegida, el precio lo calcula el servidor y acá se muestra */
 let QUO={k:'',d:null,busy:false};
 const REGLA=()=>['real','zona','gratis'].includes(CFGT.envio_regla)?CFGT.envio_regla:'';
@@ -1587,7 +1591,7 @@ function cotizarEnvio(){const k=quoSig();if(QUO.busy||QUO.k===k)return;QUO.busy=
   fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cotizar:true,cp:CPV,medio:PAYM==='transferencia'?'transferencia':'mp',items:cart.map(l=>({id:l.id,q:l.q,color:(byId(l.id).colors[l.c]||[''])[0],sku:(byId(l.id).skus||[])[l.c]||l.sku||null}))})})
    .then(r=>r.json()).then(d=>{QUO={k,d,busy:false};render()}).catch(()=>{QUO={k,d:{error:1},busy:false};render()})}
 const retiroOp=()=>['retiro','Retiro en depósito',[CFGT.retiro_dir,CFGT.retiro_horario].filter(Boolean).join(' · ')+(CFGT.retiro_dir||CFGT.retiro_horario?'. ':'')+(CFGT.retiro_nota||'Coordiná el día y horario por WhatsApp antes de ir.'),'Gratis'];
-const buyOk=()=>BUY.n.trim()&&/^\d{7,8}$/.test(BUY.d.replace(/\D/g,''))&&/\S+@\S+\.\S+/.test(BUY.e)&&BUY.t.replace(/\D/g,'').length>=8&&(ENV==='retiro'||BUY.a.trim().length>=5);
+const buyOk=()=>BUY.n.trim()&&PROVS.includes(BUY.p)&&/^\d{7,8}$/.test(BUY.d.replace(/\D/g,''))&&/\S+@\S+\.\S+/.test(BUY.e)&&BUY.t.replace(/\D/g,'').length>=8&&(ENV==='retiro'||BUY.a.trim().length>=5);
 const bultos=()=>cart.reduce((a,l)=>a+l.q*((byId(l.id)||{}).bul||1),0);
 const uTxt=()=>'u.';
 fetch(SB_URL+'/rest/v1/rpc/envio_precios',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(d=>{if(d&&d[0]&&d[0].express!=null)ENV_EXP=+d[0].express}).catch(()=>{});
@@ -1631,7 +1635,7 @@ function viewCheckout(){
    <div class="ck3-f"><input id="bu_e" type="email" placeholder="Mail" value="${esc(BUY.e)}" autocomplete="email"><input id="bu_t" inputmode="tel" placeholder="Celular / WhatsApp" value="${esc(BUY.t)}" autocomplete="tel"></div>
    <h2>Entrega</h2>
    <form id="ckForm" class="ck3-cp"><input id="ckCp" inputmode="numeric" maxlength="4" placeholder="Código postal" value="${esc(CPV)}" aria-label="Código postal"><button type="submit">Ver envíos</button></form>
-   <div class="ck3-f"><input id="bu_n" placeholder="Nombre y apellido" value="${esc(BUY.n)}" autocomplete="name"><input id="bu_d" inputmode="numeric" placeholder="DNI (para la factura)" value="${esc(BUY.d)}">${ENV==='retiro'?'':`<input id="bu_a" class="w" placeholder="Dirección: calle, número, piso y localidad" value="${esc(BUY.a)}" autocomplete="street-address">`}</div>
+   <div class="ck3-f"><input id="bu_n" placeholder="Nombre y apellido" value="${esc(BUY.n)}" autocomplete="name"><input id="bu_d" inputmode="numeric" placeholder="DNI (para la factura)" value="${esc(BUY.d)}"><select id="bu_p" aria-label="Provincia" class="w" required data-g="${BUY.p||(BUY.p=provCP(CPV))}"><option value="">Provincia</option>${PROVS.map(p=>`<option${p===BUY.p?' selected':''}>${p}</option>`).join('')}</select>${ENV==='retiro'?'':`<input id="bu_a" class="w" placeholder="Dirección: calle, número, piso y localidad" value="${esc(BUY.a)}" autocomplete="street-address">`}</div>
    <h3>Método de envío</h3>
    ${z?`<div class="ck3-op">${ops.map(([k,t,s,p])=>`<button class="${ENV===k?'on':''}" data-env2="${k}"><i></i><span><b>${t}</b><small>${s}</small></span><em>${p}</em></button>`).join('')}</div>`:`<div class="ck3-vac">Ingresá tu código postal para ver los métodos de envío y cuánto cuestan.</div>`}
    <h2>Pago</h2><p class="ck3-mut">Todas las transacciones son seguras y están encriptadas.</p>
@@ -1811,7 +1815,7 @@ document.addEventListener('click',e=>{
   if(a.dataset.env){ENV=a.dataset.env;drawEnvio();return}
   if(a.dataset.paym){PAYM=a.dataset.paym;render();return}
   if(a.id==='payMP'){const TR=PAYM==='transferencia',lbl=TR?'Confirmar pedido':'Ir a pagar';a.disabled=true;a.textContent=TR?'Reservando tu pedido…':'Abriendo el pago…';const tot=cart.reduce((s,l)=>s+precioCk(byId(l.id),TR)*l.q,0);track('inicio_checkout',{valor:tot});
-    (async()=>{const ss=sbInit()?(await sbInit().auth.getSession()).data.session:null;return fetch('/api/checkout',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},ss?{Authorization:'Bearer '+ss.access_token}:{}),body:JSON.stringify({cupon:!esProfT()&&CUP?CUP.codigo:null,tracking:trackingData(),medio:TR?'transferencia':'mp',buyer:{cp:CPV,nombre:BUY.n,email:BUY.e,telefono:BUY.t,dni:BUY.d,direccion:ENV==='retiro'?'':BUY.a},envio:ENV,cp:CPV,visitante:VID,items:cart.map(l=>({id:l.id,q:l.q,color:(byId(l.id).colors[l.c]||[''])[0],sku:(byId(l.id).skus||[])[l.c]||l.sku||null}))})})})()
+    (async()=>{const ss=sbInit()?(await sbInit().auth.getSession()).data.session:null;return fetch('/api/checkout',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},ss?{Authorization:'Bearer '+ss.access_token}:{}),body:JSON.stringify({cupon:!esProfT()&&CUP?CUP.codigo:null,tracking:trackingData(),medio:TR?'transferencia':'mp',buyer:{cp:CPV,nombre:BUY.n,email:BUY.e,telefono:BUY.t,dni:BUY.d,provincia:BUY.p,direccion:ENV==='retiro'?'':BUY.a},envio:ENV,cp:CPV,visitante:VID,items:cart.map(l=>({id:l.id,q:l.q,color:(byId(l.id).colors[l.c]||[''])[0],sku:(byId(l.id).skus||[])[l.c]||l.sku||null}))})})})()
       .then(r=>r.json()).then(d=>{if(d.url){try{localStorage.setItem('fc_last_order',JSON.stringify({order:d.order,total:d.total,ids:cart.map(l=>l.id)}))}catch(e){}location.href=d.url}else if(d.transfer){TRF=d.transfer;track('compra_transferencia',{valor:d.transfer.total});cart=[];save();location.hash='#transferencia'}else{toast(d.error||'No pudimos iniciar el pago.');a.disabled=false;a.textContent=lbl}})
       .catch(()=>{toast('No pudimos iniciar el pago. Probá de nuevo.');a.disabled=false;a.textContent=lbl});return}
   if(a.hasAttribute('data-back')){drawCart();return}

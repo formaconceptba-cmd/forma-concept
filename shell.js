@@ -28,7 +28,7 @@ const MENU=[
  ['rentab','Rentabilidad',[['rentab','Rentabilidad']]],
  ['anuncios','Anuncios',[['anuncios','Anuncios']]],
  ['ia','Análisis con IA',[['ia','Análisis con IA']]],
- ['ventas','Ventas',[['pedidos','Lista de ventas'],['carritos','Carritos abandonados'],['ppedidos','Ventas a profesionales'],['facturas','Facturas'],['canales','Comparar canales']]],
+ ['ventas','Ventas',[['pedidos','Lista de ventas'],['carritos','Carritos abandonados'],['ppedidos','Ventas a profesionales'],['facturas','Facturas'],['canales','Comparar canales'],['cierre','Cierre para la contadora']]],
  ['clientes','Clientes',[['clientes','Lista de clientes'],['pcuentas','Profesionales'],['pro','Mayoristas']]],
  ['§cargar','Para cargar, en este orden',[]],
  ['imp','1. Importación',[['maestro','Maestro de productos'],['eco','Contenedores']]],

@@ -32,6 +32,11 @@ export default async function handler(req, res) {
       nombre: clean(b.nombre, 120), email: clean(b.email, 160), telefono: clean(b.telefono, 40),
       direccion: clean(b.direccion, 240), cp: clean(b.cp || body.cp, 12), dni: clean(b.dni, 20).replace(/\D/g, '')
     };
+    /* provincia del comprador (para la factura y el cierre de la contadora); la de entrega es la misma salvo retiro */
+    const PROVS = ['CABA', 'Buenos Aires', 'Catamarca', 'Chaco', 'Chubut', 'Córdoba', 'Corrientes', 'Entre Ríos', 'Formosa', 'Jujuy', 'La Pampa', 'La Rioja', 'Mendoza', 'Misiones', 'Neuquén', 'Río Negro', 'Salta', 'San Juan', 'San Luis', 'Santa Cruz', 'Santa Fe', 'Santiago del Estero', 'Tierra del Fuego', 'Tucumán'];
+    const provIn = clean(b.provincia, 40);
+    buyer.provincia = PROVS.includes(provIn) ? provIn : null;
+    buyer.provincia_entrega = body.envio === 'retiro' ? 'Retiro en depósito' : buyer.provincia;
 
     const lines = (body.items || []).slice(0, 30).map(l => ({ id: clean(l.id, 40), color: clean(l.color, 60), sku: clean(l.sku, 30).toUpperCase() || null, q: Math.max(1, Math.min(20, parseInt(l.q) || 1)) }));
     if (!lines.length) return res.status(400).json({ error: 'El carrito está vacío.' });

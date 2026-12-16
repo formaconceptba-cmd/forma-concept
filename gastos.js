@@ -258,11 +258,25 @@ function editar(g,tipo){g=Object.assign({tipo,categoria:CATS[0],monto:'',desde:h
    ${F?`<div class="g2d" style="gap:10px;margin-top:10px"><div><label>Desde</label><input id="g_de" type="month" value="${(g.desde||'').slice(0,7)}"></div><div><label>Hasta</label><input id="g_ha" type="month" value="${(g.hasta||'').slice(0,7)}"><div class="hint">Vacío = sigue.</div></div></div>`
      :`<label style="margin-top:10px">Fecha</label><input id="g_f" type="date" value="${g.fecha||hoyISO()}">`}
    <label style="margin-top:10px">Nota (opcional)</label><input id="g_n" value="${esc(g.nota||'')}">
+   <details style="margin-top:12px"${g.proveedor||g.cuit||g.pdf_path?' open':''}><summary style="cursor:pointer;font-weight:600">Datos de la factura (para la contadora)</summary>
+    <div class="g2d" style="gap:10px;margin-top:8px"><div><label>Proveedor</label><input id="g_pv" value="${esc(g.proveedor||'')}"></div><div><label>CUIT</label><input id="g_cu" inputmode="numeric" value="${esc(g.cuit||'')}"></div></div>
+    <div class="g2d" style="gap:10px;margin-top:8px"><div><label>Tipo</label><select id="g_ct">${['','A','B','C','Ticket','Recibo','Otro'].map(t=>`<option${t===(g.comp_tipo||'')?' selected':''}>${t}</option>`).join('')}</select></div><div><label>Número</label><input id="g_cn" placeholder="0001-00001234" value="${esc(g.comp_numero||'')}"></div></div>
+    <label style="margin-top:8px">Concepto</label><select id="g_co">${['','Depósito','Envíos','Marketing','Comisiones','Honorarios Franco','Honorarios María','Otros'].map(t=>`<option${t===(g.concepto||'')?' selected':''}>${t}</option>`).join('')}</select>
+    <div class="g2d" style="gap:10px;margin-top:8px;grid-template-columns:1fr 1fr 1fr"><div><label>Neto</label><input id="g_ne" class="num" inputmode="numeric" value="${g.neto!=null?Math.round(g.neto).toLocaleString('es-AR'):''}"></div><div><label>IVA</label><input id="g_iv" class="num" inputmode="numeric" value="${g.iva!=null?Math.round(g.iva).toLocaleString('es-AR'):''}"></div><div><label>Percepciones</label><input id="g_pe" class="num" inputmode="numeric" value="${g.percepciones!=null?Math.round(g.percepciones).toLocaleString('es-AR'):''}"></div></div>
+    <div class="g2d" style="gap:10px;margin-top:8px"><div><label>Provincia donde se prestó</label><select id="g_pr">${['',...(window.PROVS||[])].map(t=>`<option${t===(g.provincia||'')?' selected':''}>${t}</option>`).join('')}</select></div><div><label style="display:flex;gap:6px;align-items:center;margin-top:22px"><input type="checkbox" id="g_pa"${g.pagada?' checked':''}> Ya está pagada</label></div></div>
+    <label style="margin-top:8px">PDF de la factura</label><input type="file" id="g_pdf" accept="application/pdf,image/*">${g.pdf_path?`<div class="hint">Ya tiene un archivo cargado. Si subís otro, lo reemplaza.</div>`:''}
+   </details>
    <div class="bar" style="margin-top:14px"><span class="hint neg" id="g_e"></span><span class="sp"></span><button class="btn dk" id="g_ok">Guardar</button></div></div>`;
   d.querySelector('[data-x]').onclick=()=>{d.close();d.remove()};d.showModal();
   d.querySelector('#g_ok').onclick=async()=>{const q=s=>d.querySelector(s),m=+String(q('#g_m').value).replace(/\D/g,'')||0;if(!(m>0))return q('#g_e').textContent='Poné el monto.';
     const row={tipo:g.tipo,descripcion:q('#g_d').value.trim()||null,categoria:q('#g_c').value,monto:m,nota:q('#g_n').value.trim()||null};
     if(F){row.desde=q('#g_de').value?q('#g_de').value+'-01':hoyISO().slice(0,8)+'01';const h=q('#g_ha').value;row.hasta=h?new Date(+h.slice(0,4),+h.slice(5,7),0).toISOString().slice(0,10):null}else row.fecha=q('#g_f').value||hoyISO();
+    /* datos de la factura: sólo se mandan si cargaste alguno */
+    const nn=s=>{const v=String(q(s).value).replace(/[^\d,]/g,'').replace(',','.');return v===''?null:+v};
+    const fx={proveedor:q('#g_pv').value.trim()||null,cuit:q('#g_cu').value.replace(/\D/g,'')||null,comp_tipo:q('#g_ct').value||null,comp_numero:q('#g_cn').value.trim()||null,concepto:q('#g_co').value||null,neto:nn('#g_ne'),iva:nn('#g_iv'),percepciones:nn('#g_pe'),provincia:q('#g_pr').value||null,pagada:q('#g_pa').checked};
+    const fl=q('#g_pdf').files[0];
+    if(fl){const p='compras/'+(row.fecha||row.desde||hoyISO()).slice(0,7)+'/'+Date.now()+'-'+fl.name.replace(/[^\w.-]+/g,'_');const up=await sb.storage.from('cierres').upload(p,fl,{upsert:true});if(up.error)return q('#g_e').textContent='No se pudo subir el PDF: '+up.error.message;fx.pdf_path=p}
+    if(Object.entries(fx).some(([k,v])=>k==='pagada'?v:v!=null)||g.proveedor||g.pdf_path)Object.assign(row,fx);
     const {error}=g.id?await sb.from('gastos').update(row).eq('id',g.id):await sb.from('gastos').insert(row);if(error)return q('#g_e').textContent='No se pudo: '+error.message;
     d.close();d.remove();toast('Guardado');pintar()}}
 
