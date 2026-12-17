@@ -12,7 +12,7 @@ const foto=p=>{const f=p.img||(p.imagenes&&p.imagenes[0])||'';return typeof src=
 /* parte de la venta con tarjeta que pasa los $2.000.000 (ahí el cliente elige 6 cuotas) */
 function share6(r){let v=0,v6=0;r.items.forEach(i=>{const pz=typeof pzEco==='function'?(+pzEco(i.codigo)||1):1,pl=PL(i.codigo)||i.precioARSef*pz,t=pl*(r.p.unidPorVenta||1.5),x=pl/pz*i.cant;v+=x;if(t>=2000000)v6+=x});return v?v6/v:0}
 /* corre los contenedores abiertos con cambios y suma (US$) */
-function sim(o={}){const R={venta:0,cf:0,iibb:0,dep:0,gv:0,base:0,gan:0,emp:0,sue:0,pico:0,flojos:0,pierden:0,n:0,anualW:0,tc:+ECO.par.tc||1};
+function sim(o={}){const R={uds:0,venta:0,cf:0,iibb:0,dep:0,gv:0,base:0,gan:0,emp:0,sue:0,pico:0,flojos:0,pierden:0,n:0,anualW:0,tc:+ECO.par.tc||1};
   for(const pe of abiertos()){try{if(pe.proyeccion)continue;const inp=ecoPedido(pe),cat=ecoCatPe(pe),d=+o.baja||0;
     const par={...(pe.par||{})};if(o.meses)par.meses=o.meses;if(o.descTransf!=null)par.descTransf=o.descTransf;if(o.sueldo!=null)par.estructuraMes=o.sueldo;
     /* el precio de lista es del producto completo; el contenedor cuenta piezas (ej. un par de sillas = 2): precio por pieza = lista ÷ piezas */
@@ -22,6 +22,7 @@ function sim(o={}){const R={venta:0,cf:0,iibb:0,dep:0,gv:0,base:0,gan:0,emp:0,su
     inp.par=par;const r=calcular(inp,cat,ECO.par,ECO.ar);
     R.venta+=r.venta;R.cf+=r.costoFinal;R.iibb+=r.iibbVenta;R.dep+=r.galpon+r.recepcion;R.gv+=-(r.gastos-r.g.estructura);
     R.base+=r.baseImponible;R.gan+=r.impGanancias;R.emp+=r.resultado;R.sue+=-r.g.estructura;R.pico+=r.pico;R.anualW+=r.anualizado*r.pico;R.n++;R.meses=r.p.meses;R.ganPct=r.p.ganancias;
+    r.items.forEach(i=>{R.uds+=(+i.cant||0)/(typeof pzEco==='function'?(+pzEco(i.codigo)||1):1)});
     r.items.forEach(i=>{const e=MG.estado(i.netoU,i.retorno,r.p.retornoMinProd);if(e==='warn')R.flojos++;if(e==='bad')R.pierden++})}catch(e){console.warn('sim',e)}}
   R.anual=R.pico?R.anualW/R.pico:0;R.vos=R.emp+R.sue;return R}
 const $$=(w,s)=>w.querySelector(s);
@@ -106,6 +107,77 @@ function resumen(D){const el=document.querySelector('#rt-res');if(!el)return;con
   el.querySelectorAll('[data-rtgo]').forEach(x=>x.onclick=()=>{const [k,id]=x.dataset.rtgo.split('|');if(window.RT_SET)RT_SET(k);const s=id&&document.getElementById(id);if(s){s.style.display='';s.scrollIntoView({behavior:'smooth',block:'start'});s.style.transition='box-shadow .3s';s.style.boxShadow='0 0 0 3px #2f6fdf';setTimeout(()=>s.style.boxShadow='',1600)}});
   el.querySelectorAll('[data-rtgast]').forEach(x=>x.onclick=e=>{e.preventDefault();tab='gastos';draw()})}
 
+/* ---- Rentabilidad anual: proyectada, real y real contra proyectada + "¿y si tardo N meses en vender?" ----
+   Siempre separa tres cosas: lo que gana la EMPRESA (después de honorarios e impuesto a las Ganancias),
+   los HONORARIOS de Franco y María, y el TOTAL (empresa + honorarios), para no mezclar ganancia con sueldo. */
+let RA=null,RA_T=0;
+async function realAnual(){if(RA&&Date.now()-RA_T<120000)return RA;const V=await ventasRent(),t=Date.now()-365*864e5,d0=new Date(t).toISOString().slice(0,10),X=V.filter(v=>new Date(v.f)>=t);
+  let ads=0,hon=0;try{const [{data:a},{data:g}]=await Promise.all([sb.from('ads_campania').select('gasto,fecha').gte('fecha',d0),sb.from('gastos').select('*').gte('fecha',d0)]);
+    ads=(a||[]).reduce((s,x)=>s+(+x.gasto||0),0);hon=(g||[]).filter(x=>/honorario/i.test([x.concepto,x.categoria,x.descripcion].join(' '))).reduce((s,x)=>s+(+x.monto||0),0)}catch(e){}
+  if(!X.length)RA={n:0,ads,hon};
+  else{const f0=Math.min(...X.map(v=>+new Date(v.f))),dias=Math.max(30,Math.min(365,(Date.now()-f0)/864e5)),S=k=>X.reduce((a,v)=>a+(+v[k]||0),0),venta=S('venta'),g=S('g');
+    RA={n:X.length,dias,venta,g,ads,hon,uds:X.reduce((a,v)=>a+(v.its||[]).reduce((b,i)=>b+(+i.q||0),0),0),cm:venta>0?(g-ads)/venta:null}}
+  RA_T=Date.now();return RA}
+let AN_M=null,AN_FIJ=true;try{AN_FIJ=localStorage.getItem('an_fij')!=='0'}catch(e){}
+const pcA=v=>v==null||!isFinite(v)?'—':Math.round(v*100)+'%';
+const corto=v=>(v<0?'−':'')+(Math.abs(v)>=1e6?'$'+(Math.round(Math.abs(v)/1e5)/10).toLocaleString('es-AR')+' M':'$'+Math.round(Math.abs(v)/1e3).toLocaleString('es-AR')+' mil');
+const nU=v=>(Math.round(v*10)/10).toLocaleString('es-AR');
+async function anual(D){let el=document.querySelector('#rt-anual');const res=document.querySelector('#rt-res');if(!res)return;
+  if(!el){res.insertAdjacentHTML('afterend',`<section class="bx" id="rt-anual" style="--cc:#141414;margin-top:14px"><header class="bx-h"><i></i><h3>Rentabilidad anual</h3><span class="hint">empresa, honorarios y total, separados</span></header><div class="bx-b"><p class="hint">Calculando…</p></div></section>`);el=document.querySelector('#rt-anual')}
+  const box=el.querySelector('.bx-b'),B=sim();if(!B.n){box.innerHTML='<p class="hint">Cargá un contenedor abierto en Costos de importación y venta para ver la rentabilidad anual.</p>';return}
+  const R=await realAnual().catch(()=>({n:0}));if(!box.isConnected)return;
+  const tc=B.tc,gp=+(B.ganPct||ECO.par.ganancias||0.25),fij=+D.fij||0,mB=+B.meses||10,cap=B.pico*tc;
+  /* una rotación de m meses, proyectada y con lo que dejan de verdad las ventas */
+  const cuenta=m=>{const P=m===mB?B:sim({meses:m}),VT=P.venta*tc,hon=P.sue*tc,fx=AN_FIJ?fij*m:0,imp=x=>x-Math.max(0,x)*gp;
+    const pe=imp(P.base*tc-fx),re=R.cm!=null?imp(VT*R.cm-hon-fx):null;
+    return {m,VT,vm:VT/m,um:P.uds/m,uds:P.uds,hon,pe,re,pt:pe+hon,rt:re==null?null:re+hon,pa:cap?pe*12/m/cap:null,ra:cap&&re!=null?re*12/m/cap:null}};
+  const b=cuenta(mB),fa=12/mB,fr=R.n?365/R.dias:0;
+  /* real en un año: lo que pasó en los últimos 12 meses (o lo que va, llevado a un año) */
+  const rA=R.n?(()=>{const antes=(R.g-R.ads-R.hon)*fr-(AN_FIJ?fij*12:0),emp=antes-Math.max(0,antes)*gp,hon=R.hon*fr;return {v:R.venta*fr,emp,hon,tot:emp+hon,u:R.uds*fr}})():null;
+  const pA={v:b.VT*fa,emp:b.pe*fa,hon:b.hon*fa,tot:b.pt*fa,u:b.uds*fa};
+  const fila=(t,v,c,h)=>`<div class="rt-r"><span class="hint">${t}${h?` <i class="qm" tabindex="0" data-tip="${esc(h)}">?</i>`:''}</span><b class="${c||''}">${v}</b></div>`;
+  const col=(t,cl,x,sub)=>`<div class="rt-c" style="--rc:${cl}"><div class="rt-h"><i></i><b>${t}</b></div><span class="hint" style="margin-top:-4px">${sub}</span>${x}</div>`;
+  const P1=col('Proyectado · por año','#2f6fdf',fila('Ventas (sin IVA)',ars(pA.v))+fila('Productos vendidos',Math.round(pA.u).toLocaleString('es-AR'))+fila('Ganancia de la empresa',ars(pA.emp),pA.emp<0?'neg':'pos','Lo que le queda a Del Gruppo después de pagar todo, los honorarios y el impuesto a las Ganancias.')+fila('Honorarios Franco y María',ars(pA.hon),'','Lo que facturan ustedes como monotributistas. No es ganancia de la empresa: es su trabajo.')+fila('Total (empresa + honorarios)',ars(pA.tot))+fila('Sobre la plata invertida: solo empresa',pcA(b.pa),'','Ganancia de la empresa en un año ÷ la plata que se pone en el contenedor (el pico de caja).')+fila('Sobre la plata invertida: con honorarios',pcA(cap?pA.tot/cap:null),'','Igual, pero sumando los honorarios. Este número se ve más lindo porque mezcla sueldo con ganancia.'),
+    `${mB} meses de rotación, ${B.n} contenedor${B.n>1?'es':''} abierto${B.n>1?'s':''}`);
+  const R1=rA?col('Real · por año','#8e5cd9',fila('Ventas (sin IVA)',ars(rA.v))+fila('Productos vendidos',Math.round(rA.u).toLocaleString('es-AR'))+fila('Ganancia de la empresa',ars(rA.emp),rA.emp<0?'neg':'pos','Lo que dejaron de verdad las ventas (costo, comisiones, IIBB, envíos, anuncios), menos gastos fijos, honorarios facturados e impuesto a las Ganancias.')+fila('Honorarios facturados',ars(rA.hon),'','Gastos cargados con concepto "Honorarios Franco" o "Honorarios María".')+fila('Total (empresa + honorarios)',ars(rA.tot))+fila('Sobre la plata invertida: solo empresa',pcA(cap?rA.emp/cap:null))+fila('Sobre la plata invertida: con honorarios',pcA(cap?rA.tot/cap:null)),
+    R.dias>=360?'últimos 12 meses':`${R.n} venta${R.n>1?'s':''} en ${Math.round(R.dias)} días, llevado a un año`)
+    :col('Real · por año','#8e5cd9','<p class="hint" style="margin:4px 0 0">Todavía no hay ventas. Cuando haya, se completa solo.</p>','');
+  const cmp=rA?(()=>{const L=[['Ventas',rA.v,pA.v],['Ganancia de la empresa',rA.emp,pA.emp],['Honorarios',rA.hon,pA.hon],['Total',rA.tot,pA.tot]],mx=Math.max(1,...L.flatMap(x=>[Math.abs(x[1]),Math.abs(x[2])]));
+    return col('Real contra proyectado','#1baf7a',L.map(([t,r,p])=>`<div class="an-cm"><div class="rt-r"><span class="hint">${t}</span><b class="${p&&r<p*0.95?'neg':'pos'}">${p?Math.round(r/p*100)+'%':'—'}</b></div>
+      <div class="an-b"><i style="width:${Math.abs(p)/mx*100}%;background:#2f6fdf${p<0?';opacity:.45':''}" data-tip="Proyectado: ${esc(ars(p))}"></i></div><div class="an-b"><i style="width:${Math.abs(r)/mx*100}%;background:#8e5cd9${r<0?';opacity:.45':''}" data-tip="Real: ${esc(ars(r))}"></i></div></div>`).join('')+'<span class="hint">Azul: proyectado · violeta: real. El % es real ÷ proyectado.</span>','por año')})()
+    :col('Real contra proyectado','#1baf7a','<p class="hint" style="margin:4px 0 0">Aparece con las primeras ventas.</p>','');
+  const ritmo=R.n?R.venta/(R.dias/30):0,mR=ritmo>0?b.VT/ritmo:null;
+  if(AN_M==null)AN_M=mB;
+  box.innerHTML=`<div class="rt-g">${P1}${R1}${cmp}</div>
+   <p class="hint" style="margin:8px 0 0">El % que se ve en cada contenedor (${pcA(B.anual)} anual) es sobre la plata invertida y <b>ya descuenta los honorarios</b>. Acá lo ves separado: lo que gana la empresa, lo que cobran ustedes, y la suma.</p>
+   <label class="an-sw"><input type="checkbox" id="an-fij" ${AN_FIJ?'checked':''}><span>Restar también los gastos fijos de la tienda (${fij?ars(fij)+' por mes':'<b class="neg">no hay cargados</b>'})</span></label>
+   <h4 class="bx-t" style="margin-top:18px">¿Y si tardo más o menos en vender todo? <span class="hint">· mové la barra</span></h4>
+   <div class="pj-row"><label>Tardo en vender todo el contenedor <b id="an-mv"></b></label><input type="range" id="an-m" min="4" max="18" step="1" value="${AN_M}">
+    <div class="an-tk"><span>4</span>${mR&&mR>=4&&mR<=18?`<em style="left:${Math.min(82,Math.max(18,(mR-4)/14*100))}%">▲ a tu ritmo real: ${nU(mR)} meses</em>`:''}<span>18</span></div></div>
+   <div id="an-out"></div>`;
+  box.querySelector('#an-fij').onchange=e=>{AN_FIJ=e.target.checked;try{localStorage.setItem('an_fij',AN_FIJ?'1':'0')}catch(x){}anual(D)};
+  const S=box.querySelector('#an-m'),C={};const get=m=>C[m]||(C[m]=cuenta(m));
+  const curva=()=>{const xs=[];for(let m=4;m<=18;m++)xs.push(get(m));const W=640,H=190,L=56,Rm=10,T=12,Bm=26,vals=xs.flatMap(x=>[x.pe,x.re].filter(v=>v!=null)).concat(0),mn=Math.min(...vals),mxv=Math.max(...vals),sp=mxv-mn||1;
+    const X=m=>L+(m-4)/14*(W-L-Rm),Y=v=>T+(mxv-v)/sp*(H-T-Bm),line=(k,c)=>xs.some(x=>x[k]!=null)?`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${xs.map(x=>X(x.m)+','+Y(x[k])).join(' ')}"/>${xs.map(x=>`<circle cx="${X(x.m)}" cy="${Y(x[k])}" r="${x.m===+S.value?5:3}" fill="${c}" data-tip="${x.m} meses · ${k==='pe'?'proyectado':'real'}: ${esc(ars(x[k]))}"/>`).join('')}`:'';
+    const yt=[mxv,(mxv+mn)/2,mn].map(v=>`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${corto(v)}</text>`).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" class="an-svg" role="img" aria-label="Ganancia de la empresa según los meses que tardás en vender">
+     ${mn<0?`<line x1="${L}" x2="${W-Rm}" y1="${Y(0)}" y2="${Y(0)}" stroke="#c0392b" stroke-dasharray="4 4"/>`:''}<line x1="${X(+S.value)}" x2="${X(+S.value)}" y1="${T}" y2="${H-Bm}" stroke="#141414" stroke-opacity=".15" stroke-width="10"/>
+     ${yt}${xs.filter(x=>x.m%2===0).map(x=>`<text x="${X(x.m)}" y="${H-8}" text-anchor="middle">${x.m}</text>`).join('')}${line('pe','#2f6fdf')}${line('re','#8e5cd9')}</svg>`};
+  const go=()=>{const m=+S.value;AN_M=m;box.querySelector('#an-mv').textContent=m+' meses';const x=get(m);
+    const k=(t,v,s,c)=>`<div><span>${t}</span><b class="${c||''}">${v}</b>${s?`<small class="hint">${s}</small>`:''}</div>`;
+    const tabla=[...new Set([9,10,11,12,m])].sort((a,b)=>a-b).map(get);
+    box.querySelector('#an-out').innerHTML=`<div class="kq kq3 an-k">${k('Hay que vender por mes',ars(x.vm),'sin IVA · '+ars(x.vm*1.21)+' con IVA')}${k('Productos por mes',nU(x.um),`de ${nU(x.uds)} en total`)}${k('Ritmo real hoy',R.n?ars(ritmo):'—',R.n?(ritmo>=x.vm?'te alcanza':'faltan '+ars(x.vm-ritmo)+' por mes'):'sin ventas todavía',R.n?(ritmo>=x.vm?'pos':'neg'):'')}</div>
+     <div class="rt-g" style="margin-top:10px">
+      ${col('Proyectado · '+m+' meses','#2f6fdf',fila('Ganancia de la empresa',ars(x.pe),x.pe<0?'neg':'pos')+fila('Honorarios',ars(x.hon))+fila('Total',ars(x.pt))+fila('Empresa, por año sobre lo invertido',pcA(x.pa)),'con los costos y supuestos del contenedor')}
+      ${col('Real · '+m+' meses','#8e5cd9',x.re==null?'<p class="hint" style="margin:4px 0 0">Sin ventas todavía.</p>':fila('Ganancia de la empresa',ars(x.re),x.re<0?'neg':'pos')+fila('Honorarios',ars(x.hon))+fila('Total',ars(x.rt))+fila('Empresa, por año sobre lo invertido',pcA(x.ra)),'si cada venta deja lo que dejan hoy de verdad')}
+      ${col('Diferencia','#1baf7a',x.re==null?'<p class="hint" style="margin:4px 0 0">—</p>':fila('Real − proyectado',ars(x.re-x.pe),x.re<x.pe?'neg':'pos')+fila('Contra '+mB+' meses (proyectado)',ars(x.pe-b.pe),x.pe<b.pe?'neg':'pos','Cuánto cambia la ganancia proyectada de la empresa si tardás '+m+' meses en vez de '+mB+'.'),'empresa, toda la rotación')}
+     </div>
+     <h4 class="bx-t" style="margin-top:14px">Ganancia de la empresa según cuánto tardás <span class="hint">· azul proyectado · violeta real · pasá el mouse por los puntos</span></h4>${curva()}
+     <div class="wrap"><table class="nosort an-t"><thead><tr><th>Meses</th><th class="n">Vender por mes</th><th class="n">Productos por mes</th><th class="n">Empresa proyectado</th><th class="n">Empresa real</th><th class="n">Por año (proy.)</th></tr></thead><tbody>
+      ${tabla.map(t=>`<tr class="${t.m===m?'an-sel':''}"><td>${t.m} meses</td><td class="n">${ars(t.vm)}</td><td class="n">${nU(t.um)}</td><td class="n"><b class="${t.pe<0?'neg':''}">${ars(t.pe)}</b></td><td class="n">${t.re==null?'—':`<b class="${t.re<0?'neg':''}">${ars(t.re)}</b>`}</td><td class="n">${pcA(t.pa)}</td></tr>`).join('')}</tbody></table></div>
+     <p class="hint" style="margin:6px 0 0">Más meses = más depósito, más honorarios y más gastos fijos para la misma venta: por eso la ganancia de la empresa baja. "Real" usa lo que dejaron de verdad las ventas ${R.n?`(de cada $100 sin IVA quedaron $${nU((R.cm||0)*100)} antes de fijos, honorarios y Ganancias)`:''}.</p>`};
+  S.oninput=go;go()}
+
 /* ---- pestañas ---- */
 const GRUPO={'g-eq':'proy','g-merc':'proy','g-real':'real','g-dia':'comp'};
 window.RT_TABS=function(m){m.querySelectorAll(':scope > .kq, :scope > nav.gnav').forEach(e=>e.remove());if(m.querySelector('#rt-res'))return;
@@ -125,6 +197,9 @@ const CSS=`.pj-row{display:grid;gap:6px;margin:0 0 12px}.pj-row label{display:fl
 .pj-pi{display:grid;gap:3px;min-width:0}.pj-pr{display:grid;gap:2px;text-align:right}.pj-vb{height:6px;border-radius:4px;background:#ecebe7;overflow:hidden}.pj-vb i{display:block;height:100%;background:#8e5cd9;border-radius:4px}
 .rt-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.rt-c{background:#fff;border:1px solid #e4e3df;border-top:3px solid var(--rc);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
 .rt-h{display:flex;align-items:center;gap:8px}.rt-h i{width:8px;height:8px;border-radius:50%;background:var(--rc)}.rt-h .lnk{margin-left:auto}.rt-r{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.an-cm{display:grid;gap:3px;margin:2px 0}.an-b{height:7px;border-radius:4px;background:#f1f0ec;overflow:hidden}.an-b i{display:block;height:100%;border-radius:4px}
+#rt-anual .rt-c{align-content:start}#rt-anual label.an-sw{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;gap:8px;align-items:center;margin:10px 0 0;font-size:13px;cursor:pointer;text-transform:none;letter-spacing:0}#rt-anual .an-sw input{width:auto!important;margin:0;flex:none}.an-tk{position:relative;display:flex;justify-content:space-between;font-size:12px;color:#77756f;height:30px}.an-tk em{position:absolute;top:0;transform:translateX(-50%);font-style:normal;color:#8e5cd9;font-weight:600;white-space:nowrap}
+.an-svg{width:100%;height:auto;display:block;margin:4px 0 10px}.an-svg text{font:11px var(--f,system-ui);fill:#77756f}.an-t tr.an-sel td{background:#f3f2ee;font-weight:600}
 .rt-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 12px}
 @media(max-width:600px){.pj-p{grid-template-columns:22px 44px 1fr}.pj-p img,.pj-ph{width:44px;height:44px}.pj-pr{grid-column:2/-1;text-align:left;display:flex;gap:8px}}`;
 window.PROY=function(w,D){if(!w||typeof calcular!=='function')return;if(!document.querySelector('#pj-css')){const s=document.createElement('style');s.id='pj-css';s.textContent=CSS;document.head.appendChild(s)}
@@ -132,5 +207,6 @@ window.PROY=function(w,D){if(!w||typeof calcular!=='function')return;if(!documen
   w.insertAdjacentHTML('beforeend',`${cajaSueldo()}${cajaSim()}`);pintaSueldo(w);pintaSim(w);
   const gr=document.querySelector('#greal');if(gr){const old=gr.querySelector('#pj-hacer');if(old)old.remove();gr.insertAdjacentHTML('beforeend',`<section class="bx" id="pj-hacer" style="--cc:#1baf7a;margin-top:14px"><header class="bx-h"><i></i><h3>Qué hacer ahora</h3><span class="hint">ventas contra el plan y qué productos empujar</span></header><div class="bx-b"><p class="hint">Calculando…</p></div></section>`);
     cajaHacer(gr.querySelector('#pj-hacer .bx-b'),D).catch(e=>console.warn('hacer',e))}
-  try{resumen(D)}catch(e){console.warn('resumen',e)}};
+  try{resumen(D)}catch(e){console.warn('resumen',e)}
+  anual(D).catch(e=>console.warn('anual',e))};
 })();
