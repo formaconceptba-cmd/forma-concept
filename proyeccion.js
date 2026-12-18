@@ -144,8 +144,8 @@ async function anual(D){let el=document.querySelector('#rt-anual');const res=doc
   const SC={},S2=(m,d)=>{const k=m+'|'+d;return SC[k]||(SC[k]=m===mB&&!d?B:sim({meses:m,baja:d/100}))};
   const reparte=a=>{const h=Math.max(0,Math.min(hp*a.VT,a.antes-resv));return {hon:h,emp:imp(a.antes-h),tope:h<hp*a.VT-1}};
   const CC={},cuenta=(m,d=0)=>{const k=m+'|'+d;if(CC[k])return CC[k];const P=S2(m,d),P0=S2(m,0),VT=P.venta*tc,VT0=P0.venta*tc,fx=AN_FIJ?fij*m:0;
-    const p=reparte({VT,antes:(P.base+P.sue)*tc-fx}),r=R.cm!=null?reparte({VT,antes:VT0*(R.cm-d/100)-P.dep*tc-fx}):null;
-    return CC[k]={m,d,VT,vm:VT/m,um:P.uds/m,uds:P.uds,hon:p.hon,pe:p.emp,tope:p.tope,pt:p.emp+p.hon,pa:cap?p.emp*12/m/cap:null,
+    const aP=(P.base+P.sue)*tc-fx,aR=R.cm!=null?VT0*(R.cm-d/100)-P.dep*tc-fx:null,p=reparte({VT,antes:aP}),r=aR!=null?reparte({VT,antes:aR}):null;
+    return CC[k]={P,fx,aP,aR,VT0,m,d,VT,vm:VT/m,um:P.uds/m,uds:P.uds,hon:p.hon,pe:p.emp,tope:p.tope,pt:p.emp+p.hon,pa:cap?p.emp*12/m/cap:null,
       re:r&&r.emp,rhon:r&&r.hon,rt:r&&r.emp+r.hon,ra:cap&&r?r.emp*12/m/cap:null}};
   const b=cuenta(mB),fa=12/mB,fr=R.n?365/R.dias:0;
   const rA=R.n?(()=>{const antes=(R.g-R.ads-R.hon)*fr-(AN_FIJ?fij*12:0),emp=imp(antes),hon=R.hon*fr;return {v:R.venta*fr,emp,hon,tot:emp+hon,u:R.uds*fr}})():null;
@@ -196,6 +196,30 @@ async function anual(D){let el=document.querySelector('#rt-anual');const res=doc
     const bg=v=>v==null?'transparent':v>=0?`rgba(27,175,122,${0.12+0.6*v/mx})`:`rgba(192,57,43,${0.12+0.6*-v/mx})`;
     return `<div class="wrap"><table class="nosort an-hm"><thead><tr><th>Meses ↓ · más barato →</th>${DS2.map(d=>`<th class="n">${d?'−'+d+'%':'lista'}</th>`).join('')}</tr></thead><tbody>
      ${MS.map((m,i)=>`<tr><td>${m} m</td>${DS2.map((d,j)=>`<td class="n${m===m0&&d===d0?' an-on':''}" style="background:${bg(G[i][j])}" data-am="${m}|${d}" data-tip="${m} meses, ${d?d+'% más barato':'a precio de lista'}: ${esc(met()[2].toLowerCase())} ${esc(FL(G[i][j]))}">${F(G[i][j])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`};
+  /* desglose: de la venta al % por año sobre lo invertido, paso a paso */
+  const desg=x=>{const P=x.P,o=v=>(v||0)*tc,hayR=x.aR!=null,m=x.m,rest=o(P.venta)-o(P.cf)-o(P.iibb)-o(P.gv)-o(P.dep)-(x.aP+x.fx);
+    const L=[['Ventas, sin IVA',x.VT,hayR?x.VT:null,'Lo que se cobra por todo el contenedor, sacando el IVA (que no es de ustedes).'],
+     ['− Costo del contenedor puesto en el depósito',-o(P.cf),null,'Fábrica (FOB), flete, seguro, aduana, impuestos de importación y despachante.'],
+     ['− Ingresos Brutos',-o(P.iibb),null,'Impuesto provincial sobre lo vendido.'],
+     ['− Gastos de venta',-o(P.gv),null,'Comisiones de cobro, costo de las cuotas, descuento por transferencia, envíos, publicidad y lo demás que cuesta vender.'],
+     ['− Depósito',-o(P.dep),hayR?-o(P.dep):null,'Alquiler del depósito y recepción durante '+m+' meses.']];
+    if(Math.abs(rest)>1000)L.push(['− Otros',-rest,null,'Resto de costos del contenedor que no entran en las líneas de arriba.']);
+    if(hayR)L.push(['− Costos y gastos, según las ventas reales',null,-(x.VT-x.VT0*(R.cm-x.d/100)),'En lo real no se separa línea por línea: se usa lo que de verdad dejó cada venta de los últimos 12 meses.']);
+    if(x.fx)L.push(['− Gastos fijos de la tienda',-x.fx,hayR?-x.fx:null,'']);
+    const gP=x.aP-x.hon-x.pe,gR=hayR?x.aR-x.rhon-x.re:null;
+    const T=[['= Queda antes de honorarios',x.aP,x.aR,'',1],['− Honorarios',-x.hon,hayR?-x.rhon:null,'Un % de lo vendido, con tope: nunca dejan a la empresa debajo de su ganancia mínima.'],['− Impuesto a las Ganancias',-gP,hayR?-gR:null,'Se paga sobre lo que queda después de honorarios.'],['= Ganancia de la empresa',x.pe,x.re,'',1],['Empresa + honorarios',x.pt,x.rt,'Lo que ganan ustedes en total: la empresa más lo que cobran.',1]];
+    const mon=v=>v<0?"−"+ars(-v):ars(v),pc=(v,f)=>cap&&v!=null?pcA(v*f/cap):'—',fA=12/m;
+    const tr=([t,a,b,h,bold],fmt)=>`<tr${bold?' class="an-sel"':''}><td>${t}${h?` <i class="qm" tabindex="0" data-tip="${esc(h)}">?</i>`:''}</td><td class="n">${a==null?'':fmt?fmt(a):mon(a)}</td>${hayR?`<td class="n">${b==null?'':fmt?fmt(b):mon(b)}</td>`:''}</tr>`;
+    const pr=(t,kP,kR,f,bold,h)=>tr([t,pc(kP,f),hayR?pc(kR,f):null,h,bold],v=>v);
+    let ab=false;try{ab=JSON.parse(localStorage.getItem('an_det')||'{}').x===true}catch(e){}
+    return `<details class="an-d an-dx" data-det="x" ${ab?'open':''}><summary><b>¿De dónde sale el %?</b> <span class="hint">· desglose paso a paso, ${m} meses${x.d?' · −'+x.d+'%':' · precio de lista'}</span></summary>
+     <div class="wrap"><table class="nosort an-t"><thead><tr><th></th><th class="n">Proyectado</th>${hayR?'<th class="n">Real</th>':''}</tr></thead><tbody>
+     ${L.map(r=>tr(r)).join('')}${T.map(r=>tr(r)).join('')}${tr(['Plata invertida (lo máximo puesto a la vez)',cap,hayR?cap:null,'Lo que llega a estar puesto en el contenedor antes de que las ventas lo devuelvan.',1])}
+     ${pr('Empresa: en los '+m+' meses, sobre lo invertido',x.pe,x.re,1,0,'Ganancia de la empresa ÷ plata invertida.')}
+     ${pr('Empresa: por año (× 12 ÷ '+m+')',x.pe,x.re,fA,1,'Lo mismo llevado a 12 meses, para comparar con un plazo fijo u otra inversión.')}
+     ${pr('Empresa + honorarios: en los '+m+' meses',x.pt,x.rt,1,0,'')}
+     ${pr('Empresa + honorarios: por año (× 12 ÷ '+m+')',x.pt,x.rt,fA,1,'')}
+     </tbody></table></div></details>`};
   const go=()=>{const m=+SM.value,d=+SD.value;AN_M=m;AN_D=d;box.querySelector('#an-mv').textContent=m+' meses';box.querySelector('#an-dv').textContent=d?d+'% más barato':'precio de lista';const x=cuenta(m,d);
     const k=(t,v,s,c)=>`<div><span>${t}</span><b class="${c||''}">${v}</b>${s?`<small class="hint">${s}</small>`:''}</div>`;
     const anio=(e,h)=>fila('Empresa, por año sobre lo invertido',pcA(cap?e*12/m/cap:null),'','Ganancia de la empresa llevada a un año ÷ la plata que se pone en el contenedor.')+fila('Empresa + honorarios, por año sobre lo invertido',pcA(cap?(e+h)*12/m/cap:null),'','Lo mismo sumando los honorarios: es lo que ganan ustedes en total por la plata que ponen.');
@@ -206,6 +230,7 @@ async function anual(D){let el=document.querySelector('#rt-anual');const res=doc
       ${col('Real · '+m+' meses'+(d?' · −'+d+'%':''),'#8e5cd9',x.re==null?'<p class="hint" style="margin:4px 0 0">Sin ventas todavía.</p>':fila('Ganancia de la empresa',ars(x.re),x.re<0?'neg':'pos')+fila('Honorarios',ars(x.rhon))+fila('Empresa + honorarios',ars(x.rt))+anio(x.re,x.rhon),'si cada venta deja lo que dejan hoy de verdad')}
       ${col('Diferencia','#1baf7a',(x.re==null?'':fila('Real − proyectado (empresa)',ars(x.re-x.pe),x.re<x.pe?'neg':'pos'))+fila('Empresa contra el plan',ars(x.pe-b.pe),x.pe<b.pe?'neg':'pos','Contra el plan de hoy: '+mB+' meses a precio de lista.')+fila('Honorarios contra el plan',ars(x.hon-b.hon),x.hon<b.hon?'neg':'')+fila('Empresa + honorarios contra el plan',ars(x.pt-b.pt),x.pt<b.pt?'neg':''),'toda la rotación, contra '+mB+' meses a precio de lista')}
      </div>
+     ${desg(x)}
      <div class="an-vis">${barra()}
       <div class="an-2v">
        <details class="an-d" data-det="g" ${abiertos2.g?'open':''}><summary><b>Según cuánto tardamos</b> <span class="hint">· ${d?'vendiendo '+d+'% más barato':'a precio de lista'} · azul proyectado, violeta real</span></summary>${curva(d)}</details>
@@ -246,7 +271,7 @@ const CSS=`.pj-row{display:grid;gap:6px;margin:0 0 12px}.pj-row label{display:fl
 .rt-h{display:flex;align-items:center;gap:8px}.rt-h i{width:8px;height:8px;border-radius:50%;background:var(--rc)}.rt-h .lnk{margin-left:auto}.rt-r{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .an-cm{display:grid;gap:3px;margin:2px 0}.an-b{height:7px;border-radius:4px;background:#f1f0ec;overflow:hidden}.an-b i{display:block;height:100%;border-radius:4px}
 #rt-anual .rt-c{align-content:start}#rt-anual label.an-sw{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;gap:8px;align-items:center;margin:10px 0 0;font-size:13px;cursor:pointer;text-transform:none;letter-spacing:0}#rt-anual .an-sw input{width:auto!important;margin:0;flex:none}.an-tk{position:relative;display:flex;justify-content:space-between;font-size:12px;color:#77756f;height:30px}.an-tk em{position:absolute;top:0;transform:translateX(-50%);font-style:normal;color:#8e5cd9;font-weight:600;white-space:nowrap}
-.an-svg{width:100%;max-width:560px;height:auto;display:block;margin:6px auto 4px}.an-vis{border:1px solid #e4e3df;border-radius:12px;padding:12px 14px;margin-top:14px;background:#fff}.an-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px}.an-2v{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px}@media(max-width:900px){.an-2v{grid-template-columns:1fr}}.an-d>summary{cursor:pointer;padding:4px 0;font-size:13.5px}.an-hm td,.an-hm th{padding:6px 7px;font-size:12.5px}.an-svg text{font:11px var(--f,system-ui);fill:#77756f}.an-t tr.an-sel td{background:#f3f2ee;font-weight:600}
+.an-svg{width:100%;max-width:560px;height:auto;display:block;margin:6px auto 4px}.an-vis{border:1px solid #e4e3df;border-radius:12px;padding:12px 14px;margin-top:14px;background:#fff}.an-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px}.an-2v{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px}@media(max-width:900px){.an-2v{grid-template-columns:1fr}}.an-dx{margin-top:12px;border:1px solid #e4e3df;border-radius:12px;padding:8px 14px;background:#fff}.an-dx .an-t td{padding:6px 8px;font-size:13px}.an-d>summary{cursor:pointer;padding:4px 0;font-size:13.5px}.an-hm td,.an-hm th{padding:6px 7px;font-size:12.5px}.an-svg text{font:11px var(--f,system-ui);fill:#77756f}.an-t tr.an-sel td{background:#f3f2ee;font-weight:600}
 .an-hb{margin-left:auto;display:flex;gap:6px}.an-hb .btn{padding:4px 10px;font-size:12.5px}#rt-anual.an-min>.bx-b{display:none}#rt-anual.an-full{position:fixed;inset:10px;z-index:80;overflow:auto;margin:0!important;background:#fff;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
 #rt-anual #an-hp{width:64px!important;flex:none;text-align:right}
 .an-2{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}@media(max-width:700px){.an-2{grid-template-columns:1fr}}.an-op{display:flex;flex-wrap:wrap;gap:4px 24px}
