@@ -919,11 +919,13 @@ const VID=(()=>{try{let v=localStorage.getItem('fc_vid');if(!v){v=Math.random().
 const SID=(()=>{try{let v=sessionStorage.getItem('fc_sid');if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem('fc_sid',v)}return v}catch(e){return 'x'}})();
 const UTM=(()=>{const q=new URLSearchParams(location.search);const u=['utm_source','utm_medium','utm_campaign'].map(k=>q.get(k)).filter(Boolean).join(' / ');try{if(u)sessionStorage.setItem('fc_utm',u);return u||sessionStorage.getItem('fc_utm')||''}catch(e){return u}})();
 const REF=(()=>{try{const r=document.referrer?new URL(document.referrer).hostname:'';return r&&r!==location.hostname?r:''}catch(e){return ''}})();
-function track(tipo,x={}){try{if(/[?&]notrack/.test(location.search)||localStorage.getItem('fc_notrack')||localStorage.getItem('fc_consent')==='no')return;
+/* ?yo=1 marca este celular/compu como del equipo: deja de contar visitas y clics para siempre (?yo=0 lo vuelve a contar) */
+try{const y=new URLSearchParams(location.search).get('yo');if(y==='1')localStorage.setItem('fc_yo','1');if(y==='0')localStorage.removeItem('fc_yo')}catch(e){}
+function track(tipo,x={}){try{if(localStorage.getItem('fc_yo')||/[?&]notrack/.test(location.search)||localStorage.getItem('fc_notrack')||localStorage.getItem('fc_consent')==='no')return;
   fetch(SB_URL+'/rest/v1/eventos',{method:'POST',keepalive:true,headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
   body:JSON.stringify({tipo,visitante:VID,sesion:SID,path:(location.hash||'#inicio').slice(0,200),ref:REF.slice(0,200),utm:UTM.slice(0,200),dispositivo:/Mobi|Android/i.test(navigator.userAgent)?'celular':'computadora',producto:x.producto||null,email:x.email||null,valor:x.valor||null})}).catch(()=>{})}catch(e){}}
 /* ---- Seguimiento para anuncios (Meta pixel + Conversions API, GA4). Respeta "rechazar" en el aviso de cookies. ---- */
-const NOCONS=()=>{try{return localStorage.getItem('fc_consent')==='no'||/[?&]notrack/.test(location.search)||!!localStorage.getItem('fc_notrack')}catch(e){return false}};
+const NOCONS=()=>{try{return !!localStorage.getItem('fc_yo')||localStorage.getItem('fc_consent')==='no'||/[?&]notrack/.test(location.search)||!!localStorage.getItem('fc_notrack')}catch(e){return false}};
 const gck=n=>{const m=document.cookie.match('(?:^|; )'+n.replace(/[.$?*|{}()[\]\/+^]/g,'\$&')+'=([^;]*)');return m?decodeURIComponent(m[1]):''};
 const sck=(n,v,d)=>{try{document.cookie=`${n}=${encodeURIComponent(v)}; max-age=${d*86400}; path=/; SameSite=Lax`}catch(e){}};
 /* de dónde vino: se guarda al entrar (último clic, 7 días) */
