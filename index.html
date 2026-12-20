@@ -1299,6 +1299,8 @@ async function proLoad(){
   }
   document.body.classList.toggle('pro',isPro()||isProf());document.body.classList.toggle('may',isPro());
   try{ISADM?localStorage.setItem('fc_notrack','1'):localStorage.removeItem('fc_notrack')}catch(e){}
+  /* modo Notas: sólo para admins (botón abajo a la izquierda) */
+  if(ISADM&&!window.__NOTAS){const s=document.createElement('script');s.src='/notas.js?v=1';document.head.appendChild(s)}
   if(new URLSearchParams(location.search).get('pro')){try{history.replaceState(null,'',location.pathname+(isPro()?'#inicio':'#pro'))}catch(e){}}
   if(!animating)render();
 }
