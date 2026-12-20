@@ -1294,13 +1294,15 @@ async function proLoad(){
   if(ME){
     const r=await c.from('profesionales').select('*').maybeSingle(); PRO=r.data||null;
     ISADM=(await c.rpc('is_admin')).data===true;
+    /* admin mirando la tienda como la ve un cliente (botón del modo Notas) */
+    try{if(ISADM&&localStorage.getItem('fc_vercli')==='1')PRO=null}catch(e){}
     if(isPro()){const {data}=await c.rpc('pro_catalogo');PROCAT=data||[];await contLoad();await misLoad()}
     if(isProf()){const {data}=await c.rpc('prof_precios');const m=Object.fromEntries((data||[]).map(x=>[x.id,x]));P.forEach(p=>{const x=m[p.id];if(x){p.price=x.precio;p.transf=x.transf;p.min=x.minimo||1}})}
   }
   document.body.classList.toggle('pro',isPro()||isProf());document.body.classList.toggle('may',isPro());
   try{ISADM?localStorage.setItem('fc_notrack','1'):localStorage.removeItem('fc_notrack')}catch(e){}
   /* modo Notas: sólo para admins (botón abajo a la izquierda) */
-  if(ISADM&&!window.__NOTAS){const s=document.createElement('script');s.src='/notas.js?v=1';document.head.appendChild(s)}
+  if(ISADM&&!window.__NOTAS){const s=document.createElement('script');s.src='/notas.js?v=2';document.head.appendChild(s)}
   if(new URLSearchParams(location.search).get('pro')){try{history.replaceState(null,'',location.pathname+(isPro()?'#inicio':'#pro'))}catch(e){}}
   if(!animating)render();
 }

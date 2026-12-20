@@ -30,7 +30,8 @@ function donde(n){let el=null;try{el=document.querySelector(n.sel)}catch(e){}
   if(el){const r=el.getBoundingClientRect();if(r.width||r.height)return {x:r.left+scrollX+n.fx*r.width,y:r.top+scrollY+n.fy*r.height}}
   return {x:n.px*innerWidth,y:n.py}}
 
-const bar=document.createElement('div');bar.className='nt-b';bar.innerHTML='<button type="button" data-nt="on">✎ Notas</button><button type="button" data-nt="ls">≡</button>';document.body.appendChild(bar);
+const bar=document.createElement('div');bar.className='nt-b';bar.innerHTML='<button type="button" data-nt="on">✎ Notas</button><button type="button" data-nt="ls">≡</button><button type="button" data-nt="vc"></button>';
+const vc=()=>{let v=false;try{v=localStorage.getItem('fc_vercli')==='1'}catch(e){}bar.querySelector('[data-nt=vc]').textContent=v?'Viendo: cliente':'Viendo: PRO';return v};document.body.appendChild(bar);
 const cerrarBox=()=>document.querySelectorAll('.nt-box,.nt-ls').forEach(b=>b.remove());
 function modo(v){ON=v;document.body.classList.toggle('nt-on',v);bar.querySelector('[data-nt=on]').classList.toggle('on',v);bar.querySelector('[data-nt=on]').textContent=v?'✓ Listo':'✎ Notas';
   document.querySelector('.nt-bar')?.remove();if(v){const b=document.createElement('div');b.className='nt-bar';b.textContent='Tocá donde quieras dejar una nota';document.body.appendChild(b)}}
@@ -44,6 +45,7 @@ document.addEventListener('click',async e=>{
   const t=e.target;
   if(t.closest('.nt-b')){const k=t.closest('button')?.dataset.nt;cerrarBox();
     if(k==='on')modo(!ON);
+    if(k==='vc'){try{localStorage.setItem('fc_vercli',vc()?'0':'1')}catch(e){}location.reload();return}
     if(k==='ls'){const b=document.createElement('div');b.className='nt-ls';b.innerHTML=L.length?'<b>Notas abiertas</b>'+L.map((n,i)=>`<a href="${H(n.pagina)}" data-ntgo="${n.id}">${i+1}. ${H(n.texto.slice(0,90))}<small>${H(n.pagina)} · ${new Date(n.created_at).toLocaleDateString('es-AR')}</small></a>`).join(''):'No hay notas abiertas.';document.body.appendChild(b)}
     return}
   if(t.closest('.nt-ls')){if(t.closest('[data-ntgo]'))setTimeout(()=>{cerrarBox();setTimeout(pintar,900)},50);return}
@@ -68,5 +70,5 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){cerrarBox();if(ON)m
 let tm=null;const re=()=>{clearTimeout(tm);tm=setTimeout(pintar,400)};
 addEventListener('hashchange',()=>{cerrarBox();setTimeout(pintar,900)});addEventListener('resize',re);
 new MutationObserver(re).observe(document.getElementById('app')||document.body,{childList:true,subtree:false});
-cargar();
+vc();cargar();
 })();
