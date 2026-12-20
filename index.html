@@ -747,6 +747,25 @@ body .vk-t h2{font-family:var(--f)!important;font-size:34px!important;line-heigh
 .dr .ft .cf-t{display:flex;justify-content:space-between;margin:12px 0 6px;padding-top:12px;border-top:1px solid var(--line);font-size:20px!important;font-weight:600!important}
 .dr .ft .cf-n{font-size:13px;color:#6E1F2B;margin:0 0 12px}
 .dr .ft .buy{border-radius:14px;height:54px;font-size:13px;letter-spacing:.12em;margin-top:8px}
+/* barra de beneficios: todos a la misma distancia */
+.cbar2-l[style*="--n"]{height:56px}.cbar2-l[style*="--n"] small{width:calc(100% / var(--n));font-size:10px}.cbar2-l[style*="--n"] small b{font-size:11px;white-space:nowrap}.colx p,.colx h3,.colx-sh h2,.colx [data-tx]{text-transform:none!important;letter-spacing:normal!important}
+/* regalo, completá el ambiente y ayuda por WhatsApp (carrito y checkout) */
+.ci-g .ph,.ck3-g .ck3-im{display:flex;align-items:center;justify-content:center;background:#f3f1ec;color:#6E1F2B}.ci-g.off{opacity:.55}.ci-g .ci-p,.ck3-g>span:last-child{color:#6E1F2B;font-weight:600}
+.amb{margin:16px 0 4px;padding-top:14px;border-top:1px solid var(--line)}.amb>b{display:block;font-size:13px;margin-bottom:10px}
+.amb-i{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;margin-bottom:8px}.amb-i img{width:52px;height:52px;object-fit:cover;border-radius:8px;background:#efeee9}
+.amb-i span{display:block;font-size:12.5px;line-height:1.3}.amb-i small{color:var(--soft);font-size:12px}.amb-i button{border:1px solid var(--ink);background:none;color:var(--ink);border-radius:99px;padding:6px 12px;font-size:12px;cursor:pointer}.amb-i button:hover{background:var(--ink);color:#fff}
+.wa-ay{display:block;text-align:center;font-size:12.5px;color:var(--soft);margin:12px 0 0;text-decoration:none;text-transform:none;letter-spacing:0;line-height:1.4}.wa-ay b{color:var(--ink);text-decoration:underline;font-weight:500}.ck3 .wa-ay{margin:-4px 0 18px;text-align:left}
+/* páginas de colección */
+.colx-h{position:relative;height:78svh;min-height:420px;overflow:hidden}.colx-h img{width:100%;height:100%;object-fit:cover;display:block}
+.colx-ht{position:absolute;left:0;right:0;bottom:0;padding:56px 5vw 44px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.5))}
+.colx-ht h1{font-size:clamp(44px,7vw,96px);line-height:1;margin:8px 0 12px;font-weight:400;color:#fff}.colx-ht p{max-width:520px;font-size:16px;line-height:1.5;margin:0 0 20px;color:#fff}.colx-ht .k{color:#fff;opacity:.85}
+.colx-ht .ob{color:#fff;border-color:#fff}
+.colx-s{padding:72px 5vw 0}.colx-sh{margin-bottom:28px}.colx-sh h2{font-size:clamp(26px,3.4vw,40px);font-weight:400;margin:6px 0 0}
+.colx-p{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.colx-pi{aspect-ratio:4/5;overflow:hidden;border-radius:4px;margin-bottom:14px;background:#efeee9}.colx-pi img{width:100%;height:100%;object-fit:cover;display:block}
+.colx-p h3{font-size:18px;font-weight:500;margin:6px 0}.colx-p p{font-size:14px;line-height:1.55;color:var(--soft);margin:0}
+.colx-e{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}.colx-e div{overflow:hidden;border-radius:4px;aspect-ratio:3/4}.colx-e div:first-child{aspect-ratio:auto}.colx-e img{width:100%;height:100%;object-fit:cover;display:block}
+.colx-c{margin:56px 5vw 24px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:180px 1fr;gap:16px}.colx-c p{margin:0;font-size:14.5px;line-height:1.6;max-width:720px}
+@media (max-width:720px){.colx-p{grid-template-columns:1fr}.colx-e{grid-template-columns:1fr 1fr}.colx-e div:first-child{grid-column:1/-1;aspect-ratio:4/3}.colx-c{grid-template-columns:1fr}.colx-h{height:70svh}.colx-s{padding-top:52px}}
 /* barra de beneficios (carrito y checkout) */
 .cbar2{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px 12px;margin:0 0 14px}
 .cbar2 p{margin:0 0 12px;font-size:13.5px;text-transform:none;letter-spacing:0;text-align:center}.cbar2 p b{color:#6E1F2B}
@@ -844,14 +863,14 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.addEventListe
 <header>
   <nav><button class="mbtn" id="menuBtn" aria-expanded="false" aria-controls="mn"><i></i>Menú</button><a class="hide-m" href="#tienda" data-r="tienda">Ver todo</a><a class="hide-m" href="#tienda/Sillas" data-r="Sillas">Sillas</a><a class="hide-m" href="#tienda/Butacas" data-r="Butacas">Sillones</a><a class="hide-m" href="#tienda/Mesas" data-r="Mesas">Mesas</a><a class="hide-m" href="#tienda/Mesas bajas" data-r="Mesas bajas">Mesas bajas</a><a class="hide-m" href="#tienda/Bancos" data-r="Bancos">Bancos</a><a class="hide-m" href="#nacional" data-r="nacional">Nacional</a></nav>
   <a class="mark" href="#inicio" aria-label="FORMA Concept, inicio"><span class="fcl"><b>forma</b></span></a>
-  <nav class="r"><a class="hide-m" href="#frm" data-r="frm">FRM Studio</a><a class="hide-m" href="#proyectos" data-r="proyectos">Profesionales</a><a class="prolink" href="#pro-catalogo">Catálogo PRO</a><button class="ico" id="adminBtn" aria-label="Ingreso administrador"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button><button class="ico" id="cartBtn" aria-label="Abrir carrito"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><i id="cartN">0</i></button></nav>
+  <nav class="r"><a class="hide-m" href="#comunidad" data-r="comunidad">Comunidad</a><a class="hide-m" href="#frm" data-r="frm">FRM Studio</a><a class="hide-m" href="#proyectos" data-r="proyectos">Profesionales</a><a class="prolink" href="#pro-catalogo">Catálogo PRO</a><button class="ico" id="adminBtn" aria-label="Ingreso administrador"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button><button class="ico" id="cartBtn" aria-label="Abrir carrito"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><i id="cartN">0</i></button></nav>
 </header>
 <div class="ld" id="ld" role="status" aria-label="Cargando"><canvas id="ldc" width="260" height="260"></canvas><span class="fcl"><b>forma</b></span></div>
 <div class="msh" id="msh"></div>
 <nav class="mn" id="mn" aria-label="Menú">
   <div><b>Tienda</b><a href="#tienda">Ver todo</a><a href="#tienda/Sillas">Sillas</a><a href="#tienda/Butacas">Sillones</a><a href="#tienda/Mesas">Mesas</a><a href="#tienda/Mesas bajas">Mesas bajas</a><a href="#tienda/Bancos">Bancos</a></div>
   <div><b>Colecciones</b><a href="#tienda/Fresno">Fresno</a><a href="#tienda/Acero">Acero</a><a href="#tienda/Laca">Laca</a><a href="#nacional">Nacional</a></div>
-  <div class="mn-forma"><b>FORMA</b><a href="#frm">FRM Studio</a><a href="#proyectos">Profesionales</a><a href="#contacto">Contacto</a></div>
+  <div class="mn-forma"><b>FORMA</b><a href="#comunidad">Comunidad</a><a href="#frm">FRM Studio</a><a href="#proyectos">Profesionales</a><a href="#contacto">Contacto</a></div>
   <div><b>Ayuda</b><a href="https://wa.me/541139443055" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:formaconcept.ba@gmail.com">Mail</a><a href="https://instagram.com/forma.concept" target="_blank" rel="noopener">Instagram</a></div>
 </nav>
 <main id="app"></main>
@@ -860,7 +879,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.addEventListe
     <div class="f-con"><span class="k">Contacto</span><div class="f-ico"><a href="https://wa.me/541139443055" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.4 4.8 5-1.3A9.8 9.8 0 1 0 12 2.2Zm0 17.8a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.6.3 2.6 2.6 0 0 0-.8 1.9 4.5 4.5 0 0 0 .9 2.4 10.3 10.3 0 0 0 4 3.5c1.5.6 2 .7 2.8.6a2.3 2.3 0 0 0 1.5-1.1 1.9 1.9 0 0 0 .1-1.1c0-.1-.2-.2-.4-.3Z"/></svg></a><a href="https://instagram.com/forma.concept" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4Zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0ZM21.1 8c-.1-1.5-.4-2.8-1.5-3.9S17.2 2.7 15.7 2.6c-1.5-.1-6-.1-7.5 0-1.5.1-2.8.4-3.9 1.5S2.9 6.5 2.8 8c-.1 1.5-.1 6 0 7.5.1 1.5.4 2.8 1.5 3.9s2.4 1.4 3.9 1.5c1.5.1 6 .1 7.5 0 1.5-.1 2.8-.4 3.9-1.5s1.4-2.4 1.5-3.9c.1-1.5.1-6 0-7.5Zm-2 9.2a3 3 0 0 1-1.7 1.7c-1.2.5-4 .4-5.3.4s-4.1.1-5.3-.4a3 3 0 0 1-1.7-1.7c-.5-1.2-.4-4-.4-5.3s-.1-4.1.4-5.3a3 3 0 0 1 1.7-1.7c1.2-.5 4-.4 5.3-.4s4.1-.1 5.3.4a3 3 0 0 1 1.7 1.7c.5 1.2.4 4 .4 5.3s.1 4.1-.4 5.3Z"/></svg></a></div><a class="f-mail" href="mailto:formaconcept.ba@gmail.com">formaconcept.ba@gmail.com</a><span class="f-ba">Buenos Aires, Argentina</span></div>
     <div class="f-tie"><span class="k">Tienda</span><a href="#tienda">Ver todo</a><a href="#tienda/Sillas">Sillas</a><a href="#tienda/Butacas">Sillones</a><a href="#tienda/Mesas">Mesas</a><a href="#tienda/Mesas bajas">Mesas bajas</a><a href="#tienda/Bancos">Bancos</a></div>
     <div class="f-acc"><span class="k">Ayuda</span><a href="#ayuda-envios">Envíos</a><a href="#ayuda-pagos">Medios de pago</a><a href="#ayuda-preventa">Cómo funciona la preventa</a><a href="#ayuda-cambios">Cambios y devoluciones</a><a href="#ayuda-preguntas">Preguntas frecuentes</a></div>
-    <div class="f-frm"><span class="k">FORMA</span><a href="#frm">FRM Studio</a><a href="#proyectos">Profesionales</a><a href="#nacional">Productos nacionales</a></div>
+    <div class="f-frm"><span class="k">FORMA</span><a href="#comunidad">Comunidad</a><a href="#frm">FRM Studio</a><a href="#proyectos">Profesionales</a><a href="#nacional">Productos nacionales</a></div>
     <div class="f-acc"><span class="k">Legales</span><a href="#terminos">Términos y condiciones</a><a href="#privacidad">Política de privacidad</a><a href="#arrepentimiento">Botón de arrepentimiento</a><a href="/admin">Acceso</a><a href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">Defensa de las y los consumidores. Para reclamos ingrese aquí</a></div>
   </div>
   <div class="nl nl3"><a class="ob ob2 nl3-b" href="#comunidad"><span class="o1">Tocá acá si querés más de lo que viniste a buscar</span></a></div>
@@ -989,7 +1008,14 @@ const title=p=>`${p.t} ${cap(p.n)}${p.pz>1?' x'+p.pz+' unidades':''}`;
 const slug=id=>'p-'+id.toLowerCase();
 const byId=id=>P.find(p=>p.id===id);
 /* ---- promociones y códigos de descuento ---- */
-function cuN(p){const cp=cuPromo();return cp&&p.price>=cp.desde?cp.n:CU()}
+function cuN(p){return cuMonto(p.price)}
+/* escalones de cuotas sin interés (ej. 6 desde $1.800.000 y 9 desde $2.900.000); cada uno sólo si está activado también en el procesador de pago */
+function CUT(){const c=typeof CFGT!=='undefined'?CFGT:{},L=[],cp=cuPromo();if(cp)L.push(cp);if(+c.cuotas_promo2_ok===1&&+c.cuotas_promo2_n>(cp?cp.n:CU())&&+c.cuotas_promo2_desde>0)L.push({n:+c.cuotas_promo2_n,desde:+c.cuotas_promo2_desde});return L.sort((a,b)=>a.desde-b.desde)}
+function cuMonto(v){let n=CU();CUT().forEach(t=>{if(v>=t.desde)n=t.n});return n}
+/* regalo con la compra: superando un monto (panel → Promociones), sin azar */
+function RG(){const c=typeof CFGT!=='undefined'?CFGT:{};return c.regalo_on==='1'&&+c.regalo_desde>0&&!esProfT()?{d:+c.regalo_desde,t:c.regalo_txt||'Regalo sorpresa'}:null}
+const IC_GIFT='<svg width="15" height="14" viewBox="0 0 15 14" fill="none" stroke="currentColor"><rect x=".5" y="4.5" width="14" height="3"/><path d="M1.5 7.5v6h12v-6M7.5 4.5v9M7.5 4.5C6 1 3 1 3.2 2.8 3.4 4.3 7.5 4.5 7.5 4.5ZM7.5 4.5C9 1 12 1 11.8 2.8 11.6 4.3 7.5 4.5 7.5 4.5Z"/></svg>';
+const corto=d=>d>=1e6?'$'+(d/1e6).toLocaleString('es-AR',{maximumFractionDigits:2})+' M':'$'+Math.round(d/1000)+' mil';
 function CU(){const n=+((typeof CFGT!=='undefined'&&CFGT.cuotas_si)||3);return n>1?n:3}
 /* más cuotas sin interés en compras grandes (sólo si está activado también en Mercado Pago) */
 function cuPromo(){const c=typeof CFGT!=='undefined'?CFGT:{};return +c.cuotas_promo_ok===1&&+c.cuotas_promo_n>CU()&&+c.cuotas_promo_desde>0?{n:+c.cuotas_promo_n,desde:+c.cuotas_promo_desde}:null}
@@ -1012,15 +1038,18 @@ function trPDP(p){const T=TRT(),x=trProd(p);
   if(x)return `<div class="ptr"><b>${ars(x.precio)}</b> con transferencia</div><div class="p15"><b>${ars(Math.round(p.price*(1-top[1]/100)))}</b> <span>te queda este producto con el ${top[1]}% off si tu compra supera ${ars(top[0])}</span></div>`;
   return `<div class="ptr ptr0"><small>${T.map(([d,q])=>`${q}% off con transferencia en compras desde ${ars(d)}`).join('<br>')}</small></div>`}
 function envGratisDesde(){const c=typeof CFGT!=='undefined'?CFGT:{};return typeof REGLA==='function'&&REGLA()&&+c.envio_gratis_desde>0?+c.envio_gratis_desde:0}
-function benPDP(p){const g=envGratisDesde(),m=trMax(),cp=cuPromo();return `<ul class="pben"><li>${IC_CARD}<span><b>${CU()} cuotas sin interés</b> de ${ars(p.price/CU())}</span></li>${cp?`<li>${IC_CARD}<span><b>${cp.n} cuotas sin interés</b> de ${ars(p.price/cp.n)} superando ${ars(cp.desde)}</span></li>`:''}${g?`<li>${IC_TRUCK}<span><b>Envío gratis</b> en compras desde ${ars(g)}</span></li>`:''}${m?`<li>${IC_PCT}<span><b>Hasta ${m}% off</b> pagando con transferencia</span></li>`:''}</ul>`}
-function pagoTxt(p){const T=TRT(),cp=cuPromo();return `${p.price?`<p><b>${CU()} cuotas sin interés</b> de ${ars(p.price/CU())} con tarjeta de crédito.</p>`:''}${cp?`<p><b>${cp.n} cuotas sin interés</b> en compras desde ${ars(cp.desde)}.</p>`:''}${T?`<p><b>Transferencia:</b> ${T.map(([d,q])=>d>0?`${q}% off en compras desde ${ars(d)}`:`${q}% off`).join(' y ')}.</p>`:p.transf?`<p><b>Transferencia:</b> ${ars(p.transf)}.</p>`:''}<p>También débito y dinero en cuenta.</p>`}
+function benPDP(p){const g=envGratisDesde(),m=trMax(),cp=cuPromo();return `<ul class="pben"><li>${IC_CARD}<span><b>${CU()} cuotas sin interés</b> de ${ars(p.price/CU())}</span></li>${CUT().map(t=>`<li>${IC_CARD}<span><b>${t.n} cuotas sin interés</b> de ${ars(p.price/t.n)} superando ${ars(t.desde)}</span></li>`).join('')}${RG()?`<li>${IC_GIFT}<span><b>${esc(RG().t)}</b> en compras desde ${ars(RG().d)}</span></li>`:''}${g?`<li>${IC_TRUCK}<span><b>Envío gratis</b> en compras desde ${ars(g)}</span></li>`:''}${m?`<li>${IC_PCT}<span><b>Hasta ${m}% off</b> pagando con transferencia</span></li>`:''}</ul>`}
+function pagoTxt(p){const T=TRT(),cp=cuPromo();return `${p.price?`<p><b>${CU()} cuotas sin interés</b> de ${ars(p.price/CU())} con tarjeta de crédito.</p>`:''}${CUT().map(t=>`<p><b>${t.n} cuotas sin interés</b> en compras desde ${ars(t.desde)}.</p>`).join('')}${T?`<p><b>Transferencia:</b> ${T.map(([d,q])=>d>0?`${q}% off en compras desde ${ars(d)}`:`${q}% off`).join(' y ')}.</p>`:p.transf?`<p><b>Transferencia:</b> ${ars(p.transf)}.</p>`:''}<p>También débito y dinero en cuenta.</p>`}
 function retiroTxt(){const c=typeof CFGT!=='undefined'?CFGT:{};return `Retiro sin costo en el depósito${c.retiro_dir?' ('+esc(c.retiro_dir)+')':''}, coordinando antes el día y horario.`}
 /* barra del carrito y del checkout: cuánto falta para cada beneficio (escalones de transferencia y envío gratis) */
-function MIL(){const M=[],T=TRT(),g=envGratisDesde();if(T)T.forEach(([d,q])=>M.push([d,q+'% off con transferencia']));if(g)M.push([g,'envío gratis']);const by={};M.forEach(([d,t])=>(by[d]=by[d]||[]).push(t));return Object.keys(by).map(Number).sort((a,b)=>a-b).map(d=>({d,t:by[d].join(' + ')}))}
-function barra(sub){const M=MIL();if(!M.length||esProfT())return '';const max=M[M.length-1].d,nx=M.find(m=>sub<m.d),ok=M.filter(m=>sub>=m.d),par=[];
-  ok.forEach(m=>m.t.split(' + ').forEach(t=>{const i=/transferencia/.test(t)?par.findIndex(u=>/transferencia/.test(u)):-1;if(i>=0)par[i]=t;else par.push(t)}));
-  const msg=nx?`Te faltan <b>${ars(nx.d-sub)}</b> para ${nx.t}`:`Tenés ${par.join(' y ')}`,pos=d=>d/max*100,T=Math.min(100,sub/max*100),P0=Math.min(BAR_PREV,T);
-  return `<div class="cbar2"><p>${msg}</p><div class="cbar2-t"><i style="width:${BAR_PREV}%" data-w="${T}"></i>${M.map(m=>`<span class="${pos(m.d)<=P0?'ok':''}" data-p="${pos(m.d)}" style="left:${pos(m.d)}%"></span>`).join('')}</div><div class="cbar2-l">${M.map(m=>`<small class="${pos(m.d)<=P0?'ok':''} ${pos(m.d)>=90?'r':pos(m.d)<25?'l':''}" style="left:${pos(m.d)}%"><b>${ars(m.d)}</b>${m.t}</small>`).join('')}</div></div>`}
+function MIL(){const M=[],T=TRT(),g=envGratisDesde(),r=RG();if(T)T.forEach(([d,q])=>M.push([d,q+'% off con transferencia',q+'% off transf.']));if(g)M.push([g,'envío gratis','Envío gratis']);CUT().forEach(t=>M.push([t.desde,t.n+' cuotas sin interés',t.n+' cuotas sin int.']));if(r)M.push([r.d,r.t.charAt(0).toLowerCase()+r.t.slice(1),r.t]);
+  const by={};M.forEach(([d,t,s])=>{(by[d]=by[d]||{t:[],s:[]}).t.push(t);by[d].s.push(s)});return Object.keys(by).map(Number).sort((a,b)=>a-b).map(d=>({d,t:by[d].t.join(' + '),s:by[d].s.join(' + ')}))}
+/* los beneficios van a la misma distancia uno de otro (si no, los cercanos se pisan); la barra se llena por tramos */
+function barra(sub){const M=MIL();if(!M.length||esProfT())return '';const n=M.length,nx=M.find(m=>sub<m.d),ok=M.filter(m=>sub>=m.d),par=[];
+  ok.forEach(m=>m.t.split(' + ').forEach(t=>{const tr=/transferencia/.test(t),cu=/cuotas/.test(t),i=tr?par.findIndex(u=>/transferencia/.test(u)):cu?par.findIndex(u=>/cuotas/.test(u)):-1;if(i>=0)par[i]=t;else par.push(t)}));
+  const msg=nx?`Te faltan <b>${ars(nx.d-sub)}</b> para ${nx.t}`:`Tenés ${par.join(', ').replace(/, ([^,]*)$/,' y $1')}`,pos=i=>(i+1)/n*100;
+  const k=M.findIndex(m=>sub<m.d),a0=k>0?M[k-1].d:0,T=k<0?100:(k+Math.max(0,sub-a0)/(M[k].d-a0||1))/n*100,P0=Math.min(BAR_PREV,T);
+  return `<div class="cbar2"><p>${msg}</p><div class="cbar2-t"><i style="width:${BAR_PREV}%" data-w="${T}"></i>${M.map((m,i)=>`<span class="${pos(i)<=P0?'ok':''}" data-p="${pos(i)}" style="left:${pos(i)}%"></span>`).join('')}</div><div class="cbar2-l" style="--n:${n}">${M.map((m,i)=>`<small class="${pos(i)<=P0?'ok':''} ${i===n-1?'r':''}" style="left:${pos(i)}%"><b>${corto(m.d)}</b>${esc(m.s)}</small>`).join('')}</div></div>`}
 /* la barrita se llena de a poco desde donde estaba: al llegar a cada beneficio hace una pausa y se prende */
 let BAR_PREV=0;
 function animBar(root,delay){const b=(root||document).querySelector('.cbar2');if(!b||b.dataset.an)return;b.dataset.an=1;const i=b.querySelector('.cbar2-t i'),T=+i.dataset.w,S=[...b.querySelectorAll('.cbar2-t span')],L=[...b.querySelectorAll('.cbar2-l small')];
@@ -1042,7 +1071,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-cupx]')){CUP=nu
 (()=>{try{const c=new URLSearchParams(location.search).get('cupon');if(c)setTimeout(()=>cupAplicar(c),900)}catch(e){}})();
 /* franja con cuenta regresiva arriba del inicio */
 function promoBar(){if(esProfT())return '';const x=PROMOS.find(y=>y.cuenta_regresiva&&y.hasta);
-  if(!x){const c=typeof CFGT!=='undefined'?CFGT:{};const cp=cuPromo();if(+c.cartel_on===1&&c.cartel_txt)return `<div class="pbar"><b>${esc(c.cartel_txt)}</b>${c.cartel_link?`<a href="${esc(c.cartel_link)}">${esc(c.cartel_btn||'Ver más')}</a>`:''}</div>`;
+  if(!x){const c=typeof CFGT!=='undefined'?CFGT:{};const cp=CUT().slice(-1)[0];if(+c.cartel_on===1&&c.cartel_txt)return `<div class="pbar"><b>${esc(c.cartel_txt)}</b>${c.cartel_link?`<a href="${esc(c.cartel_link)}">${esc(c.cartel_btn||'Ver más')}</a>`:''}</div>`;
     if(cp&&c.cartel_cuotas!=='0')return `<div class="pbar"><b>Hasta ${cp.n} cuotas sin interés</b><span>en compras desde ${ars(cp.desde)}</span><a href="#tienda">Ver productos</a></div>`;return ''}return `<div class="pbar"><b>${esc(x.banner||(x.nombre+' · '+Math.round(x.pct*100)+'% OFF'))}</b><span>Termina en <em data-cd="${esc(x.hasta)}">${cdTxt(x.hasta)}</em></span><a href="#tienda">Ver productos</a></div>`}
 /* cuenta regresiva de la portada: hasta el 20/03/2027 (hora de Buenos Aires) */
 const cdCfg=()=>typeof CFGT!=='undefined'?CFGT:{};
@@ -1490,11 +1519,34 @@ function viewShop(f){
    <div class="fg"><b>Colecciones</b>${FAMS.map(x=>`<button data-fam="${x}" class="${selF.has(x)?'on':''}" aria-pressed="${selF.has(x)}">${x}</button>`).join('')}</div>
    ${nf?'<div class="fg"><a href="#tienda" data-fclr class="fclr">Limpiar filtros</a></div>':''}`;
   const body=`<div class="grid">${tarjetas.map(([p,i])=>card(p,i)).join('')}</div>`;
-  return `<div class="shop">
+  const lnd=f==='Todos'&&selF.size===1&&!selK.size&&!selC.size&&COLX[[...selF][0]]?colLanding([...selF][0]):'';
+  return `${lnd}<div class="shop">
    <div class="smain"><div class="shead shead2"><div><nav class="bc"><a href="#inicio">Inicio</a> . <span>${esc(tit)}</span></nav><h1>${esc(tit)}</h1></div><div class="sbar"><div class="fwrap"><button class="fbtn" data-ftog aria-expanded="${FOPEN}">Filtrar${nf?` (${nf})`:''}<svg width="13" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor"><path d="M0 2h14M0 6h14M0 10h14"/><circle cx="4" cy="2" r="1.6" fill="#F7F7F5"/><circle cx="10" cy="6" r="1.6" fill="#F7F7F5"/><circle cx="6" cy="10" r="1.6" fill="#F7F7F5"/></svg></button>${FOPEN&&PF?`<div class="fmod fx" role="dialog" aria-label="Filtrar y ordenar"><div class="fmh"><span>Filtrar y ordenar</span><button data-ftog aria-label="Cerrar">×</button></div><div class="fmb" id="fmb">${fBody()}</div><div class="fmf"><button type="button" class="fclr2" data-fclr2>Limpiar filtros</button><button type="button" class="fapl" data-fapl>Ver productos</button></div></div>`:''}</div>${ord}</div></div>
    ${selF.has('Nacional')?'<p class="nac">Colección Nacional: piezas únicas, hechas en Argentina.</p>':''}${items.length||selF.has('Nacional')?body:'<p class="nac">No hay piezas con esa combinación.</p>'}</div></div>
 `;
 }
+/* Páginas de colección (Acero, Laqueados, Fresno): portada, cómo se hace, en espacios y cuidados, arriba de los productos.
+   Textos y fotos se cambian desde el panel con el editor de la web (claves col_<colección>_…). */
+const COLX={
+ Acero:{t:'Acero',lead:'Líneas finas y estructura firme. Muebles de acero con pintura epoxi en polvo, pensados para durar.',hero:'home_acero_2',
+  proc:[['El diseño','Cada pieza parte de un dibujo simple: pocas líneas, proporciones justas y nada que sobre.','home_acero_1'],['La estructura','Acero trabajado para lograr líneas continuas y una base firme que no se mueve.','ln_acero'],['La terminación','Pintura epoxi en polvo: un acabado parejo y resistente al uso de todos los días.','home_acero_3']],
+  esp:['lnd_hero','hv_varilla','hv_voladiza'],cuid:'Limpiá con un paño húmedo y jabón neutro. Evitá productos abrasivos y secá el agua que quede acumulada.'},
+ Laca:{t:'Laqueados',lead:'Formas puras y color profundo. MDF laqueado brillante, con un acabado que refleja la luz.',hero:'laca_ambiente',
+  proc:[['La forma','Planos y volúmenes simples que se ensamblan para leerse como una sola pieza.','home_laca'],['La superficie','Capas de fondo lijadas una a una hasta dejar la superficie lisa.','ln_laca'],['El brillo','Laca brillante pulida: color intenso y una terminación tipo espejo.','laca_ambiente']],
+  esp:['laca_ambiente','home_laca','ln_laca'],cuid:'Limpiá con un paño de microfibra apenas húmedo. Usá posavasos y no apoyes cosas calientes directamente.'},
+ Fresno:{t:'Fresno',lead:'Madera de fresno, veta marcada y tacto cálido. Piezas que mejoran con el tiempo.',hero:'fresno-comedor',
+  proc:[['La madera','Fresno elegido por su veta y su resistencia.','fresno-comedor'],['El armado','Uniones pensadas para que la pieza sea firme y dure años.','prj_cocina-madera'],['La terminación','Una terminación que protege la madera sin tapar su textura.','ctx_reunir']],
+  esp:['fresno-comedor','prj_cocina-madera','ctx_reunir'],cuid:'Limpiá con un paño seco o apenas húmedo. Evitá el sol directo y el calor fuerte cerca de la madera.'}};
+function colLanding(f){const c=COLX[f];if(!c)return '';const k='col_'+f.toLowerCase()+'_',im=(n,d)=>src(FX(k+n,d));
+  return `<div class="colx">
+   <section class="colx-h"><img src="${im('portada',c.hero)}" alt="Colección ${esc(c.t)} en un ambiente" loading="eager"><div class="colx-ht"><span class="k">Colección</span>${tx(k+'t',c.t,'h1')}${tx(k+'lead',c.lead,'p')}<a class="ob" href="#colx-p">Ver las piezas</a></div></section>
+   <section class="colx-s"><div class="colx-sh"><span class="k">Cómo se hace</span>${tx(k+'proc_t','Del dibujo a tu casa','h2')}</div>
+    <div class="colx-p">${c.proc.map(([t,p,i],j)=>`<div class="ap2"><div class="colx-pi"><img src="${im('proc'+(j+1),i)}" alt="" loading="lazy"></div><span class="cm-n">${String(j+1).padStart(2,'0')}</span>${tx(k+'proc'+(j+1)+'_t',t,'h3')}${tx(k+'proc'+(j+1)+'_p',p,'p')}</div>`).join('')}</div></section>
+   <section class="colx-s"><div class="colx-sh"><span class="k">En espacios</span>${tx(k+'esp_t','Así se ve en casa','h2')}</div>
+    <div class="colx-e">${c.esp.map((i,j)=>`<div class="ap2"><img src="${im('esp'+(j+1),i)}" alt="Colección ${esc(c.t)} en un ambiente" loading="lazy"></div>`).join('')}</div></section>
+   <section class="colx-c"><span class="k">Cuidados</span>${tx(k+'cuid',c.cuid,'p')}</section>
+   <div id="colx-p"></div></div>`}
+
 const FLB={Fresno:'Madera',Acero:'Acero',Laca:'Laqueados',Nacional:'Nacional'};
 let PF=null,SHOPF='Todos',selK=new Set();
 function fBody(){const c=PF,cv=x=>x[2].split('/')[1];return `<div class="fg fg-s"><b>Ordenar por</b>${SORTS.map(([k,l])=>`<button type="button" data-psort="${k}" class="${c.s===k?'on':''}">${l}</button>`).join('')}</div>
@@ -1565,7 +1617,7 @@ function drawCart(){
   const t=cart.reduce((a,l)=>a+precioCk(byId(l.id),false)*l.q,0);
   $('#cartList').innerHTML=cart.length?barra(t)+cart.map((l,i)=>{const p=byId(l.id);return `<div class="ci"><div class="ph"><img src="${src(p.img)}" alt=""></div>
     <div><b class="ci-n">${esc(title(p))}</b><small>${esc(p.colors[l.c][0])}</small><div class="q"><span class="qb"><button data-q="${i},-1" aria-label="Uno menos">−</button><span>${l.q}</span><button data-q="${i},1" aria-label="Uno más">+</button></span><button class="ci-x" data-rm="${i}">Quitar</button></div></div>
-    <div class="ci-p">${ars(precioCk(p,false)*l.q)}</div></div>`}).join(''):'<p class="empty">Tu carrito está vacío.</p>';
+    <div class="ci-p">${ars(precioCk(p,false)*l.q)}</div></div>`}).join('')+giftRow(t)+ambiente():'<p class="empty">Tu carrito está vacío.</p>';
   setTimeout(()=>animBar($('#cartList'),$('#dr').classList.contains('on')?60:420),0);
   if(location.hash==='#checkout'&&!animating&&$('.ck3'))setTimeout(render,0);
   if(false){const cbm=cart.reduce((s,l)=>s+(byId(l.id).cbm||0)*l.q,0),tot=CONT.usado+cbm,pc=Math.min(100,Math.round(tot/CONT.cap*100)),pc0=Math.min(100,Math.round(CONT.usado/CONT.cap*100)),bad=cart.filter(l=>l.q<(byId(l.id).moq||1));
@@ -1574,8 +1626,17 @@ function drawCart(){
     ${bad.length?`<p class="cwarn">Revisá los mínimos: ${bad.map(l=>esc(title(byId(l.id)))+' ('+(byId(l.id).moq||1)+' u.)').join(', ')}</p>`:''}
     <button class="buy" id="proReserve" ${bad.length?'disabled':''}>Reservar en el contenedor</button><button class="lnk" id="proQuote">Consultar por WhatsApp</button>`:'';return}
   const sinI=Math.round(t/1.21),q=trPct(t);
-  $('#cartFt').innerHTML=cart.length?`<div class="cf-r"><span>Precio sin impuestos nacionales</span><span>${ars(sinI)}</span></div><div class="cf-r"><span>IVA (21%)</span><span>${ars(t-sinI)}</span></div><div class="cf-t"><span>Total</span><span>${ars(t)}</span></div>${q>0?`<p class="cf-n">Pagando con transferencia: <b>${ars(cart.reduce((a,l)=>a+precioCk(byId(l.id),true)*l.q,0))}</b> (${Math.round(q*100)}% off)</p>`:''}<button class="buy" id="pay">Ir a pagar</button>`:'';
+  $('#cartFt').innerHTML=cart.length?`<div class="cf-r"><span>Precio sin impuestos nacionales</span><span>${ars(sinI)}</span></div><div class="cf-r"><span>IVA (21%)</span><span>${ars(t-sinI)}</span></div><div class="cf-t"><span>Total</span><span>${ars(t)}</span></div>${q>0?`<p class="cf-n">Pagando con transferencia: <b>${ars(cart.reduce((a,l)=>a+precioCk(byId(l.id),true)*l.q,0))}</b> (${Math.round(q*100)}% off)</p>`:''}<button class="buy" id="pay">Ir a pagar</button>${waAyuda()}`:'';
 }
+/* regalo en el carrito y el checkout: aparece como un renglón más, gratis */
+function giftRow(sub){const r=RG();if(!r)return '';const ok=sub>=r.d;return `<div class="ci ci-g${ok?'':' off'}"><div class="ph">${IC_GIFT}</div><div><b class="ci-n">${esc(r.t)}</b><small>${ok?'Va de regalo con tu compra':'Sumando '+ars(r.d-sub)+' más, va de regalo'}</small></div><div class="ci-p">${ok?'Gratis':''}</div></div>`}
+/* "Completá el ambiente": hasta 3 piezas de la misma colección que no están en el carrito (otra categoría primero) */
+function ambiente(){if(esProfT())return '';const en=new Set(cart.map(l=>l.id)),fam=new Set(cart.map(l=>byId(l.id)?.fam)),cat=new Set(cart.map(l=>byId(l.id)?.cat));
+  const L=P.filter(p=>p.price&&!en.has(p.id)&&fam.has(p.fam)&&p.disp!=='sin_stock'&&p.disp!=='proximamente').sort((a,b)=>cat.has(a.cat)-cat.has(b.cat)).slice(0,3);
+  return L.length?`<div class="amb"><b>Completá el ambiente</b>${L.map(p=>`<div class="amb-i"><img src="${src(p.img)}" alt="" loading="lazy"><div><span>${esc(title(p))}</span><small>${ars(p.price)}</small></div><button type="button" data-addx="${esc(p.id)}" aria-label="Agregar ${esc(title(p))}">Agregar</button></div>`).join('')}</div>`:''}
+/* ayuda por WhatsApp con el carrito ya escrito */
+function waAyuda(){const t='Hola! Tengo una consulta sobre mi carrito: '+cart.map(l=>{const p=byId(l.id);return l.q+' × '+title(p)+(p.colors[l.c]?' ('+p.colors[l.c][0]+')':'')}).join(', ');
+  return `<a class="wa-ay" href="https://wa.me/541139443055?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">¿Dudas con medidas, colores o envío? <b>Escribinos por WhatsApp</b></a>`}
 const openCart=()=>{drawCart();$('#dr').classList.add('on');$('#dr').setAttribute('aria-hidden','false')};
 const closeCart=()=>{$('#dr').classList.remove('on');$('#dr').setAttribute('aria-hidden','true')};
 document.querySelector('#dr .sh')?.addEventListener('click',closeCart);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dr').classList.contains('on'))closeCart()});
@@ -1619,9 +1680,9 @@ function viewCheckout(){
   const TR=PAYM==='transferencia',pu=p=>precioCk(p,TR),nU=cart.reduce((a,l)=>a+l.q,0);
   const sub=cart.reduce((a,l)=>a+pu(byId(l.id))*l.q,0),subMP=cart.reduce((a,l)=>a+precioCk(byId(l.id),false)*l.q,0),subTR=cart.reduce((a,l)=>a+precioCk(byId(l.id),true)*l.q,0);
   const env=REGLA()?(ENV==='retiro'?0:(quoP()||0)):(ENV==='express'&&z&&z!=='int'?ENV_EXP:0),tot=sub+env,okBuy=buyOk(),sinI=Math.round(tot/1.21);
-  const T=TRT(),cuN=cuPromo()&&subMP>=cuPromo().desde?cuPromo().n:CU();
+  const T=TRT(),cuN=cuMonto(subMP);
   const envTxt=!z?'Ingresá tu código postal':ENV==='interior'?'A cotizar':REGLA()&&ENV!=='retiro'&&quoP()==null?'Calculando…':env?ars(env):'Gratis';
-  const resumen=`<div class="ck3-its">${cart.map(l=>{const p=byId(l.id);return `<div class="ck3-i"><span class="ck3-im"><img src="${src(p.img)}" alt=""><em>${l.q}</em></span><div><b>${esc(title(p))}</b><small>${esc(p.colors[l.c]?p.colors[l.c][0]:'')}</small></div><span>${ars(pu(p)*l.q)}</span></div>`}).join('')}</div>
+  const resumen=`<div class="ck3-its">${cart.map(l=>{const p=byId(l.id);return `<div class="ck3-i"><span class="ck3-im"><img src="${src(p.img)}" alt=""><em>${l.q}</em></span><div><b>${esc(title(p))}</b><small>${esc(p.colors[l.c]?p.colors[l.c][0]:'')}</small></div><span>${ars(pu(p)*l.q)}</span></div>`}).join('')}${RG()&&subMP>=RG().d?`<div class="ck3-i ck3-g"><span class="ck3-im">${IC_GIFT}</span><div><b>${esc(RG().t)}</b><small>De regalo con tu compra</small></div><span>Gratis</span></div>`:''}</div>
    ${esProfT()?'':`<div class="ck3-cup">${CUP?`<div>Código <b>${esc(CUP.codigo)}</b> · −${Math.round(CUP.pct*100)}%${cart.some(l=>enAlc(CUP,byId(l.id)))?'':' <small>(no aplica a estos productos)</small>'} <button class="lnk" data-cupx>Quitar</button></div>`:`<form id="cupF"><input id="cupI" placeholder="Código de descuento" autocomplete="off" aria-label="Código de descuento"><button type="submit">Aplicar</button></form>`}</div>`}
    <div class="ck3-tt"><div><span>Subtotal · ${nU} ${nU>1?'productos':'producto'}</span><span>${ars(subMP)}</span></div>
     ${TR&&subMP>sub?`<div class="ck3-ds"><span>Descuento por transferencia</span><span>−${ars(subMP-sub)}</span></div>`:''}
@@ -1633,6 +1694,7 @@ function viewCheckout(){
    <div class="ck3-hd"><a href="#inicio" class="ck3-lg" aria-label="FORMA Concept, volver a la tienda">forma concept</a><button class="ck3-cart" data-opencart aria-label="Ver carrito"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></button></div>
    ${ancho?'':`<details class="ck3-m"><summary><span>Ver resumen del pedido</span><b>${ars(tot)}</b></summary>${resumen}</details>`}
    ${barra(subMP)}
+   ${waAyuda()}
    <h2>Contacto</h2>
    <div class="ck3-f"><input id="bu_e" type="email" placeholder="Mail" value="${esc(BUY.e)}" autocomplete="email"><input id="bu_t" inputmode="tel" placeholder="Celular / WhatsApp" value="${esc(BUY.t)}" autocomplete="tel"></div>
    <h2>Entrega</h2>
@@ -1752,6 +1814,7 @@ document.addEventListener('click',e=>{
   if(a.hasAttribute('data-back')){e.preventDefault();fadeTo('#tienda');return}
   if(a.dataset.col){col=+a.dataset.col;document.querySelectorAll('.chips button').forEach((b,i)=>b.classList.toggle('on',i===col));const p=P.find(x=>slug(x.id)===location.hash.slice(1));$('#swn').textContent=p.colors[col][0];const g=$('#pgal');if(g)g.innerHTML=pdpPics(p);return}
   if(a.dataset.th!=null){const p=P.find(x=>slug(x.id)===location.hash.slice(1)),m=$('#pmain');if(!p||!m)return;document.querySelectorAll('.pth button').forEach(b=>b.classList.toggle('on',b===a));m.innerHTML=a.dataset.th==='dr'?`<div class="pdr">${drawing(p)}</div>`:`<img src="${src(galeria(p,col)[+a.dataset.th])}" alt="${esc(title(p))}">`;return}
+  if(a.dataset.addx){const p=byId(a.dataset.addx);if(!p)return;track('agregar_carrito',{producto:p.id,valor:p.price});const l=cart.find(x=>x.id===p.id&&x.c===0);l?l.q++:cart.push({id:p.id,c:0,q:1,sku:p.skus?p.skus[0]:null});save();drawCart();return}
   if(a.dataset.add){const p=byId(a.dataset.add);if(p&&(p.disp==='proximamente'||p.disp==='sin_stock')){toast(p.disp==='proximamente'?'Próximamente: todavía no se puede comprar':'Sin stock');return}
     if(!p.price){window.open('https://wa.me/541139443055?text='+encodeURIComponent('Hola, quiero consultar por '+title(p)),'_blank','noopener');return}
     track('agregar_carrito',{producto:p.id,valor:p.price});const n=+($('#qn')?.textContent)||1;if(p.vdisp&&p.vdisp[col]!=null&&p.vdisp[col]<n){toast(p.vdisp[col]>0?`Quedan ${p.vdisp[col]} en ${p.colors[col][0]}`:`${p.colors[col][0]}: sin stock por ahora`);return}const l=cart.find(x=>x.id===p.id&&x.c===col); l?l.q+=n:cart.push({id:p.id,c:col,q:n,sku:p.skus?p.skus[col]:null}); save(); openCart(); return}
