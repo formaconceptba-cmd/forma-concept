@@ -357,3 +357,36 @@ html.xc-on input,html.xc-on textarea,html.xc-on select,html.xc-on [contenteditab
 .fg2-pr{background:#fff;border:1px solid var(--line)}
 .fg2-pr img{object-fit:contain;padding:12%;box-sizing:border-box}
 .fn3-bt{position:relative;z-index:3}.fn3-bt .ob2{background:var(--bg)}
+
+/* ===== Notas, octava tanda ===== */
+/* video nuevo en la compu, con 40% de zoom */
+.hs .hs-s video.v-web{transform:scale(1.4)!important;transform-origin:center}
+/* categorías: productos con zoom grande (100%) */
+.cs a.w img,.cs a[href="#tienda/Sillas"] img{padding:0!important;transform:scale(1.9)!important;transform-origin:50% 42%}
+.cs a.w:hover img,.cs a[href="#tienda/Sillas"]:hover img{transform:scale(2)!important}
+.cs a.w b{z-index:2;background:rgba(255,255,255,.88);padding:6px 14px!important;border-radius:99px;margin-bottom:14px}
+/* "Nuevos ingresos en stock": misma letra pero fina, y de a 3 con fotos más grandes */
+.dst h3>span:first-child,.dst h3>[data-tx]:first-child{font-weight:300!important}
+@media(min-width:721px){.dst .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+/* colecciones: 4 títulos centrados; al pasar el mouse se dibuja un círculo como a lápiz */
+.csw-n{display:flex;justify-content:space-evenly;align-items:center;padding:46px 12px 6px}
+.csw-n button{position:relative;border:0;background:none;padding:14px 26px;cursor:pointer;color:#c3c1bb;font:300 clamp(28px,3.4vw,52px)/1 "Outfit","Inter Tight",sans-serif;letter-spacing:-.02em;text-transform:none;transition:color .5s}
+.csw-n button span{position:relative;z-index:1;text-transform:none!important;letter-spacing:-.02em!important}
+.csw-n button.on,.csw-n button:hover{color:var(--ink)}
+.csw-o{position:absolute;left:-8%;top:-14%;width:116%;height:128%;overflow:visible;pointer-events:none}
+.csw-o path{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.1s cubic-bezier(.45,0,.2,1);vector-effect:non-scaling-stroke}
+.csw-n button:hover .csw-o path,.csw-n button.on .csw-o path{stroke-dashoffset:0}
+.csw-n button:not(.on) .csw-o path{transition-duration:.9s}
+.csw-tx{text-align:center;padding:8px 20px 30px}
+.csw-tx p,.csw-tx p *{margin:0 auto 10px;max-width:640px;color:var(--soft)!important;font-size:clamp(15px,1.2vw,18px)!important;line-height:1.45!important;text-transform:none!important;letter-spacing:0!important}
+.csw-lk{font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-transform:none;letter-spacing:0}
+.csw-lk *{text-transform:none!important;letter-spacing:0!important}
+@media(max-width:720px){.csw-n{padding:34px 4px 0}.csw-n button{padding:10px 8px;font-size:21px}.csw-o{left:-10%;width:120%}.csw-tx{padding:4px 18px 20px}}
+/* Nacional: movimiento más suave */
+.fn3 .st2-im img{transition:transform .25s linear,opacity .25s linear}
+.fn3-cl{transition:opacity .25s linear}
+.csw-n button,.csw-n button span{font-family:"Outfit","Inter Tight",sans-serif!important;font-weight:300!important;font-size:clamp(28px,3.4vw,52px)!important;line-height:1!important;letter-spacing:-.02em!important;text-transform:none!important}
+@media(max-width:720px){.csw-n button,.csw-n button span{font-size:21px!important}}
+.csw-o path{vector-effect:none!important;stroke-width:1.6!important;stroke-dasharray:1.02!important;stroke-dashoffset:1.02!important}
+.csw-n button:hover .csw-o path,.csw-n button.on .csw-o path{stroke-dashoffset:0!important}
+@media(max-width:720px){.csw-n button,.csw-n button span{font-size:18px!important}.csw-n button{padding:10px 6px!important}}

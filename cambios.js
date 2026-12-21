@@ -28,10 +28,10 @@ function crecen(){
     const p=suave(lim((innerHeight-r.top)/(innerHeight*.75)));el.style.transform=`scale(${(.72+.28*p).toFixed(4)})`});
   document.querySelectorAll('.fn3 .st2-im').forEach(el=>{const r=el.getBoundingClientRect();if(r.top>innerHeight+50||r.bottom<-50)return;
     if(!COMPU()){const p=suave(lim((innerHeight-r.top)/(innerHeight*.7)));el.style.transform=`scale(${(.6+.4*p).toFixed(4)})`;[...el.children].forEach(i=>{i.style.transform='';i.style.opacity=''});return}
-    el.style.transform='';const st=el.parentElement,W=st.clientWidth,H=st.clientHeight,p=suave(lim((innerHeight-r.top)/(innerHeight*.78))),e=1-p;
-    const S=[[-.12,-.42,.36,-7],[.02,.36,.3,4],[.13,-.34,.34,8]];
-    [...el.children].forEach((im,i)=>{const s=S[i%3];im.style.transform=`translate(${(s[0]*W*e).toFixed(1)}px,${(s[1]*H*e).toFixed(1)}px) scale(${(s[2]+(1-s[2])*p).toFixed(4)}) rotate(${(s[3]*e).toFixed(2)}deg)`;im.style.opacity=(.55+.45*p).toFixed(3)});
-    const cl=st.querySelector('.fn3-cl');if(cl){cl.style.opacity=Math.max(0,1-p*1.4).toFixed(3);cl.style.transform=`scale(${(1+.25*p).toFixed(3)})`}});
+    el.style.transform='';const st=el.parentElement,W=st.clientWidth,H=st.clientHeight,p=suave(lim((innerHeight*.8-r.top)/(innerHeight*.6))),e=1-p;
+    const S=[[-.06,-.12,.55,-4],[0,.16,.5,3],[.06,-.1,.55,5]];
+    [...el.children].forEach((im,i)=>{const s=S[i%3];im.style.transform=`translate(${(s[0]*W*e).toFixed(1)}px,${(s[1]*H*e).toFixed(1)}px) scale(${(s[2]+(1-s[2])*p).toFixed(4)}) rotate(${(s[3]*e).toFixed(2)}deg)`;im.style.opacity=(.6+.4*p).toFixed(3)});
+    const cl=st.querySelector('.fn3-cl');if(cl){cl.style.opacity=Math.max(0,1-p*1.8).toFixed(3);cl.style.transform=''}});
   /* "En casas de verdad" (colecciones): las fotos llegan desordenadas y se acomodan en línea */
   document.querySelectorAll('.fg2').forEach(s=>{const r=s.getBoundingClientRect();if(r.top>innerHeight+50||r.bottom<-50)return;
     const p=suave(lim((innerHeight-r.top)/(innerHeight*.65))),e=1-p,m=COMPU()?1:.5;const D=[[-40,90,-5],[30,30,4],[-20,120,-3],[40,50,6],[-30,100,-4],[20,20,3]];
@@ -88,3 +88,9 @@ if(!QUIETO&&typeof window.ldHide==='function'){const orig=window.ldHide;let prim
     requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${b.left-a.left+(b.width-a.width)/2}px,${b.top-a.top+(b.height-a.height)/2}px) scale(${(b.height/a.height).toFixed(3)})`;c.style.color=col}));
     setTimeout(()=>{m.style.transition='opacity .25s';m.style.opacity='';c.style.opacity='0';setTimeout(()=>{c.remove();w.style.opacity='';m.style.transition=''},300)},1250)}}
 })();
+/* celu: el menú se cierra solo al bajar la página, al tocar afuera o al cambiar de página */
+(function(){if(matchMedia('(hover:hover) and (pointer:fine)').matches)return;const abierto=()=>document.body.classList.contains('menu-on');
+  const cerrar=()=>{if(abierto()&&typeof closeMenu==='function')closeMenu()};let y0=0;
+  addEventListener('scroll',()=>{if(!abierto()){y0=scrollY;return}if(Math.abs(scrollY-y0)>40)cerrar()},{passive:true});
+  document.addEventListener('click',e=>{if(!abierto())return;if(e.target.closest&&(e.target.closest('#mn')||e.target.closest('#menuBtn')))return;cerrar()},true);
+  addEventListener('hashchange',cerrar)})();
