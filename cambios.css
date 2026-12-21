@@ -158,3 +158,46 @@
 
 /* siluetas: sólo en el celu */
 @media(min-width:721px){.sil{display:none!important}}
+
+/* ===== Notas, segunda tanda ===== */
+:root{--bg:#FBFBF9}
+.hs-hint,.hs-hint span{font-size:15px!important}
+@media(max-width:720px){.hs-hint,.hs-hint span{font-size:13px!important}}
+/* categorías: la foto se agranda 40% al pasar el mouse (el texto no) */
+.cs a.w:hover img{transform:scale(1.12)!important}
+.cs a:not(.w):hover img{transform:scale(1.4)!important}
+/* encabezados de colección: mismo espacio arriba y abajo, alineados con los productos, texto en una línea */
+.clh{padding:24px 12px 36px!important}
+@media(min-width:721px){.clh p,.clh p *{max-width:none!important;white-space:nowrap}}
+@media(max-width:720px){.clh{padding:40px 12px 24px!important}}
+.clh-b{position:relative;overflow:hidden;isolation:isolate;transition:color .8s cubic-bezier(.65,0,.35,1)!important}
+.clh-b::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);transform:scaleX(0);transform-origin:right center;transition:transform .9s cubic-bezier(.65,0,.35,1)}
+.clh-b:hover{background:transparent!important;color:#fff}
+.clh-b:hover::before{transform:scaleX(1);transform-origin:left center}
+/* mismo espacio entre productos en todos lados (el más fino: 10 px) y fondo blanco en el inicio */
+.grid,.sec .grid,.cl2-p .grid,.more .grid{column-gap:10px!important}
+.cl2-p .grid{row-gap:10px!important}
+body.home .c .ph{background:#fff!important}
+/* fotos de las colecciones: crecen al aparecer y tienen circulitos */
+.cl2-im{transform-origin:center;will-change:transform}
+.cl2-d{bottom:22px!important;z-index:3}
+.cl2-d button::before,.std3 .dots button::before{width:7px!important;height:7px!important}
+.std3 .dots{bottom:24px!important}
+/* FORMA Nacional: el texto arranca a la altura de la palabra "forma"; las fotos crecen al bajar */
+@media(min-width:721px){.fn3-b .lee{margin-top:45px}.fn3 .st2-im{transform-origin:center top;will-change:transform}}
+/* pie: al pasar el mouse, blanco y en negrita */
+.ftr .f-acc a:hover,.ftr .f-tie a:hover,.ftr .f-frm a:hover,.ftr .f-con a:hover{color:#fff!important;font-weight:600!important;background:none!important}
+/* cursor en cruz; sobre fotos y videos se pone negro */
+#cur{display:none!important}
+html.xc-on,html.xc-on *{cursor:none!important}
+html.xc-on input,html.xc-on textarea,html.xc-on select,html.xc-on [contenteditable]{cursor:text!important}
+#xc{position:fixed;left:0;top:0;width:0;height:0;z-index:100000;pointer-events:none;opacity:0;transition:opacity .2s}
+#xc.on{opacity:1}#xc.txt{opacity:0}
+#xc::before,#xc::after{content:"";position:absolute;background:#77756F;box-shadow:0 0 0 .6px rgba(255,255,255,.75);transition:background .12s,width .12s,height .12s,left .12s,top .12s}
+#xc::before{left:-11px;top:-.5px;width:22px;height:1px}
+#xc::after{left:-.5px;top:-11px;width:1px;height:22px}
+#xc.foto::before,#xc.foto::after{background:#000}
+#xc.foto::before{top:-1px;height:2px;left:-13px;width:26px}
+#xc.foto::after{left:-1px;width:2px;top:-13px;height:26px}
+/* "forma" que sube de la pantalla de carga al encabezado */
+.ld-fly{position:fixed;z-index:90;margin:0;display:flex;align-items:center;justify-content:center;transform-origin:center;pointer-events:none;color:var(--ink);transition:transform 1.15s cubic-bezier(.7,0,.2,1),color 1.15s ease,opacity .3s}

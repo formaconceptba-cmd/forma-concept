@@ -28,7 +28,6 @@ addEventListener('hashchange',()=>document.body.classList.remove('hdr-off'));
 /* pie del celu: Ayuda y Legales se despliegan */
 document.addEventListener('click',e=>{const k=e.target.closest&&e.target.closest('.ftr .f-acc .k');if(!k||innerWidth>720)return;k.parentElement.classList.toggle('open')});
 /* fotos de las colecciones del inicio: van pasando solas */
-setInterval(()=>{if(document.hidden)return;document.querySelectorAll('.cl2-sl').forEach(w=>{const im=[...w.querySelectorAll('img')];if(im.length<2)return;const r=w.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const i=Math.max(0,im.findIndex(x=>x.classList.contains('on')));im[i].classList.remove('on');im[(i+1)%im.length].classList.add('on')})},4200);
 /* FRM Studio: arrastrando el dedo (o el mouse apretado) por los puntitos se van viendo los proyectos */
 {let on=false;const pick=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest&&el.closest('[data-scrub] [data-car]');if(b&&typeof carGo==='function'){carGo(+b.dataset.car);if(typeof carStart==='function')carStart()}};
   document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('[data-scrub]')){on=true;pick(e)}},true);
