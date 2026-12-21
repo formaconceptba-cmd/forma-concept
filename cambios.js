@@ -74,8 +74,8 @@ if(MOUSE&&!QUIETO){const x=document.createElement('div');x.id='xc';x.setAttribut
   document.addEventListener('mouseleave',()=>x.classList.remove('on'))}
 
 /* al terminar de cargar: la palabra "forma" de la pantalla de carga sube y se acomoda arriba en el medio */
-if(!QUIETO&&typeof window.ldHide==='function'){const orig=window.ldHide;let primera=true;
-  window.ldHide=function(){const ld=document.getElementById('ld');if(!primera||!ld||ld.classList.contains('off'))return orig();primera=false;
+if(!QUIETO&&typeof window.ldHide==='function'){const orig=window.ldHide;let vuela=false;
+  window.ldHide=function(){const ld=document.getElementById('ld');if(vuela||!ld||ld.classList.contains('off'))return orig();vuela=true;setTimeout(()=>{vuela=false},1700);
     const w=ld.querySelector('.fcl'),m=document.querySelector('header .mark .fcl');if(!w||!m||!m.offsetParent)return orig();
     const a=w.getBoundingClientRect(),b=m.getBoundingClientRect();const c=w.cloneNode(true);c.className='fcl ld-fly';
     Object.assign(c.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});document.body.appendChild(c);
@@ -143,4 +143,46 @@ function zoomAdmin(){if(typeof ISADM==='undefined'||!ISADM)return;document.query
     document.querySelectorAll(`.cs a[data-cz="${CSS.escape(n)}"]`).forEach(x=>x.style.setProperty('--z',v/100));b.querySelector('em').textContent=v+'%';if(typeof CFGT!=='undefined')CFGT['cat_zoom_'+n]=String(v);
     clearTimeout(b._t);b._t=setTimeout(async()=>{try{const {error}=await sbInit().from('config_tienda').upsert({key:'cat_zoom_'+n,value:String(v)});if(typeof toast==='function')toast(error?'No se pudo guardar el zoom':'Zoom de '+n+' guardado: '+v+'%')}catch(_){}},700)},true)})}
 new MutationObserver(()=>setTimeout(zoomAdmin,300)).observe(document.getElementById('app')||document.body,{childList:true});setTimeout(zoomAdmin,1500);setTimeout(zoomAdmin,4000);
+})();
+
+/* ---- tanda 10 (21/12/2026) ---- */
+(function(){
+const lim=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),suave=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,QUIETO=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pag=()=>(location.hash||'#inicio').slice(1).split('?')[0];
+/* cada vez que volvés al inicio, la palabra "forma" aparece en grande y sube al encabezado */
+addEventListener('hashchange',()=>{const h=pag();if(QUIETO||!(h===''||h==='inicio'))return;const ld=document.getElementById('ld');if(!ld||typeof ldShow!=='function')return;
+  scrollTo(0,0);ldShow();setTimeout(()=>{if(typeof ldHide==='function')ldHide()},900)});
+
+/* en las páginas con foto de portada (colecciones, Nacional, Studio, Profesionales, Comunidad) el encabezado va sin fondo, sobre la foto */
+
+function sobre(){const h=pag(),a=document.getElementById('app'),f=a&&a.firstElementChild,c=f?f.className:'',b=document.body.classList;
+  const osc=/\bcolx\b/.test(c)||/\bfs\b/.test(c)||/\bnacl\b/.test(c),cla=/\bprj\b/.test(c)||/\bcm\b/.test(c);
+  b.toggle('sobre',osc||cla);b.toggle('sobre-osc',osc);b.toggle('pg-pro',h==='proyectos');
+  if(osc||cla)b.toggle('scrolled',scrollY>20)}
+new MutationObserver(()=>{sobre();const g=document.getElementById('gftBar');if(g&&typeof animBar==='function')setTimeout(()=>animBar(g,300),50)}).observe(document.getElementById('app'),{childList:true});
+addEventListener('hashchange',()=>setTimeout(sobre,50));addEventListener('scroll',()=>{if(document.body.classList.contains('sobre'))document.body.classList.toggle('scrolled',scrollY>20)},{passive:true});sobre();
+
+/* menús de arriba (Comunidad, Studio, Profesionales): al hacer clic no quedan abiertos cuando el mouse sale */
+document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.dd');if(d)setTimeout(()=>{if(document.activeElement&&d.contains(document.activeElement))document.activeElement.blur()},0)});
+
+/* carrito: "accedé a tu regalo" cierra el carrito y lleva a sumarse a la comunidad */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.csum-rg')&&typeof closeCart==='function')closeCart()},true);
+
+/* Clientes / En casas de verdad: 6 fotos verticales al 60%, desparramadas; al llegar a la mitad de las fotos crecen y quedan una al lado de la otra;
+   después pasan solas despacio (y con el dedo) */
+const J=[[0,-30,-3],[0,40,2],[0,-10,4],[0,55,-2],[0,-40,3],[0,20,-4]];
+function fg4(){document.querySelectorAll('.fg4').forEach(s=>{const v=s.querySelector('.fg4-v'),t=s.querySelector('.fg4-t');if(!v||!t)return;const r=v.getBoundingClientRect();if(r.top>innerHeight+60||r.bottom<-60)return;
+  const it=[...t.children],n=it.length/2,W=v.clientWidth,w=it[0].offsetWidth,g=parseFloat(getComputedStyle(t).columnGap)||14;
+  const p=QUIETO?1:suave(lim((innerHeight-(r.top+r.height*.5))/(innerHeight*.45))),e=1-p;s._p=p;
+  it.forEach((c,i)=>{const k=i%n,x=k*(w+g)-v.scrollLeft,x0=W*(Math.min(k,5)+.5)/6-w/2,j=J[k%6],vis=k<6&&i<n;
+    c.style.transform=e>.001?`translate(${((x0-x)*e).toFixed(1)}px,${(j[1]*e).toFixed(1)}px) scale(${(.6+.4*p).toFixed(4)}) rotate(${(j[2]*e).toFixed(2)}deg)`:'';
+    c.style.opacity=vis?1:p.toFixed(3);const cap=c.querySelector('figcaption');if(cap)cap.style.opacity=p.toFixed(3)});
+  v.classList.toggle('listo',p>.999)})}
+let raf=0;const tick=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;fg4()})};addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);
+new MutationObserver(()=>{setTimeout(tick,100);setTimeout(tick,800)}).observe(document.getElementById('app'),{childList:true});
+/* pasan solas: se corren de a poco y vuelven a empezar sin que se note (las fotos están dos veces) */
+let quieto=0;['touchstart','mousedown','wheel'].forEach(ev=>addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('.fg4-v'))quieto=Date.now()},{passive:true}));
+(function anda(){document.querySelectorAll('.fg4-v.listo').forEach(v=>{if(v.matches(':hover')||Date.now()-quieto<2500)return;const r=v.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+  const h=v.scrollWidth/2;v.scrollLeft+=.5;if(v.scrollLeft>=h)v.scrollLeft-=h});requestAnimationFrame(anda)})();
+document.addEventListener('scroll',e=>{const v=e.target;if(v.classList&&v.classList.contains('fg4-v')){const h=v.scrollWidth/2;if(v.scrollLeft>=h)v.scrollLeft-=h}},true);
 })();
