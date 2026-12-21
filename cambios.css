@@ -559,13 +559,12 @@ html.lbx-on,html.lbx-on body{overflow:hidden}
 body.pg-pro:not(.pro) .mark::after{content:"profesionales";font:400 13px/1 "Inter Tight",sans-serif;letter-spacing:.02em;margin-left:6px;text-transform:lowercase;background:none;color:inherit;padding:0;vertical-align:baseline}
 /* páginas con portada: encabezado sin fondo, sobre la foto */
 body.sobre header{position:fixed!important;left:0;right:0;top:0}
-body.sobre:not(.scrolled) header{background:transparent!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
-body.sobre.sobre-osc:not(.scrolled) header,body.sobre.sobre-osc:not(.scrolled) header a,body.sobre.sobre-osc:not(.scrolled) header button{color:#fff!important}
-body.sobre.sobre-osc:not(.scrolled) header{text-shadow:0 1px 12px rgba(0,0,0,.25)}
-body.sobre.sobre-osc:not(.scrolled) header .mbtn i,body.sobre.sobre-osc:not(.scrolled) header .mbtn i::before,body.sobre.sobre-osc:not(.scrolled) header .mbtn i::after{background:#fff!important}
-body.sobre.sobre-osc:not(.scrolled) .ico i{background:#fff;color:var(--ink)}
-body.sobre.sobre-osc:not(.scrolled) header .ico svg{stroke:#fff!important}
-body.sobre.sobre-osc:not(.scrolled) header .dd-m a{color:#fff!important}
+body.sobre:not(.sol) header{background:transparent!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+body.sobre.sobre-osc:not(.sol) header,body.sobre.sobre-osc:not(.sol) header a,body.sobre.sobre-osc:not(.sol) header button{color:#fff!important}
+body.sobre.sobre-osc:not(.sol) header{text-shadow:0 1px 12px rgba(0,0,0,.25)}
+body.sobre.sobre-osc:not(.sol) .ico i{background:#fff;color:var(--ink)}
+body.sobre.sobre-osc:not(.sol) header .ico svg{stroke:#fff!important}
+body.sobre.sobre-osc:not(.sol) header .dd-m a{color:#fff!important}
 /* menús de arriba: sólo se abren con el mouse encima (o con teclado) */
 @media(hover:hover){.dd:focus-within:not(:hover) .dd-m{opacity:0!important;visibility:hidden!important;transform:translateY(6px)!important}.dd:has(:focus-visible) .dd-m{opacity:1!important;visibility:visible!important;transform:none!important}}
 /* carrito: "Terminar mi compra" centrado */
@@ -627,3 +626,36 @@ body.sobre.sobre-osc:not(.scrolled) header .dd-m a{color:#fff!important}
 .gft-v{font:400 30px/1 "Outfit","Inter Tight",sans-serif!important}
 .gft-card b.lgf{font-size:44px!important;line-height:1!important}
 .gft-m{font:300 clamp(22px,2.4vw,34px)/1 "Outfit","Inter Tight",sans-serif!important}
+
+/* ---- tanda 11 (21/12/2026) ---- */
+/* pie: sin el brillo en "Tocá acá si querés más de lo que viniste a buscar" */
+.nl3-b,.nl3-b.in{animation:none!important;box-shadow:none!important}
+/* tienda: "Filtrar · Colección … · Ordenar por" en una sola línea, pegada a la foto */
+.shead3{padding-top:14px!important;padding-bottom:10px!important;margin-top:0!important}
+.shead3 .sbar{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;gap:12px}
+.shead3 .fwrap{justify-self:start}
+.shead3 .fsel{justify-self:end}
+.shead3 .s3-t{margin:0!important;text-align:center;font:400 clamp(15px,1.2vw,18px)/1.2 "Outfit","Inter Tight",sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap}
+@media(max-width:720px){.shead3 .sbar{gap:6px}.shead3 .s3-t{font-size:14px!important}.shead3 .fsel span{display:none}}
+/* colecciones: la foto ocupa toda la pantalla y lo de abajo sube por encima, como créditos */
+body.lnd .colx{position:sticky;top:0;z-index:0}
+body.lnd .colx-sl{height:100svh!important;max-height:none!important}
+body.lnd #app>*:not(.colx){position:relative;z-index:1;background:var(--bg)}
+body.lnd .ftr{position:relative;z-index:1}
+body.lnd #app>.shop{box-shadow:0 -30px 60px rgba(0,0,0,.12)}
+/* Nacional: las 3 fotos juntas como portada */
+.colx-3 .colx-tr{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.colx-3 .colx-tr img{width:100%;height:100%;object-fit:cover;display:block}
+.colx-3::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.45),rgba(0,0,0,0) 45%);pointer-events:none}
+.colx-3 .colx-ht{z-index:2}
+/* Profesionales: la foto de la derecha va de arriba hasta abajo de la pantalla, sin recortar */
+@media(min-width:721px){body.sobre .prj{min-height:100svh;align-items:center}body.sobre .prj>img{height:100svh!important;width:auto!important;max-width:58vw;object-fit:contain!important;object-position:right top;align-self:start}}
+/* recuadros comunidad / diseño: más bajos y más cerca de lo de arriba y abajo */
+.cta2{margin-top:34px!important}
+.cta2-a,.cta2-b{min-height:0!important;padding:24px 30px!important;gap:8px!important}
+.cta2 .ctg-b{margin-top:6px!important}
+.cta2+.fg4{padding-top:44px!important}
+@media(max-width:720px){.cta2{margin-top:26px!important}.cta2-a,.cta2-b{padding:20px 20px!important}.cta2+.fg4{padding-top:36px!important}}
+/* portadas: sombra suave arriba para que el menú blanco se lea sobre fotos claras */
+.colx-sl::before{content:"";position:absolute;left:0;right:0;top:0;height:150px;background:linear-gradient(to bottom,rgba(0,0,0,.38),rgba(0,0,0,0));z-index:2;pointer-events:none}
+@media(min-width:721px){body.sobre .prj{padding-right:0!important}body.sobre .prj>img{justify-self:end!important;margin-left:auto!important;margin-right:0!important}}

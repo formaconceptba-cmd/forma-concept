@@ -156,11 +156,13 @@ addEventListener('hashchange',()=>{const h=pag();if(QUIETO||!(h===''||h==='inici
 /* en las páginas con foto de portada (colecciones, Nacional, Studio, Profesionales, Comunidad) el encabezado va sin fondo, sobre la foto */
 
 function sobre(){const h=pag(),a=document.getElementById('app'),f=a&&a.firstElementChild,c=f?f.className:'',b=document.body.classList;
-  const osc=/\bcolx\b/.test(c)||/\bfs\b/.test(c)||/\bnacl\b/.test(c),cla=/\bprj\b/.test(c)||/\bcm\b/.test(c);
-  b.toggle('sobre',osc||cla);b.toggle('sobre-osc',osc);b.toggle('pg-pro',h==='proyectos');
-  if(osc||cla)b.toggle('scrolled',scrollY>20)}
+  const osc=/\bcolx\b/.test(c)||/\bfs\b/.test(c)||/\bnacl\b/.test(c),cla=/\bprj\b/.test(c)||/\bcm\b/.test(c)||/\bctg\b/.test(c);
+  b.toggle('sobre',osc||cla);b.toggle('sobre-osc',osc);b.toggle('pg-pro',h==='proyectos');b.toggle('lnd',/\bcolx\b/.test(c));sol()}
+/* el fondo blanco del encabezado aparece recién cuando pasaste la primera foto entera (y al subir se va de nuevo) */
+function sol(){const b=document.body.classList;if(!b.contains('sobre'))return b.remove('sol');const f=document.getElementById('app').firstElementChild;if(!f)return;
+  const hero=/\bprj\b/.test(f.className)?f:(f.firstElementChild||f),hh=(document.querySelector('header')||{}).offsetHeight||52;b.toggle('sol',scrollY>hero.offsetHeight-hh)}
 new MutationObserver(()=>{sobre();const g=document.getElementById('gftBar');if(g&&typeof animBar==='function')setTimeout(()=>animBar(g,300),50)}).observe(document.getElementById('app'),{childList:true});
-addEventListener('hashchange',()=>setTimeout(sobre,50));addEventListener('scroll',()=>{if(document.body.classList.contains('sobre'))document.body.classList.toggle('scrolled',scrollY>20)},{passive:true});sobre();
+addEventListener('hashchange',()=>setTimeout(sobre,50));addEventListener('scroll',sol,{passive:true});addEventListener('resize',sol);sobre();
 
 /* menús de arriba (Comunidad, Studio, Profesionales): al hacer clic no quedan abiertos cuando el mouse sale */
 document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.dd');if(d)setTimeout(()=>{if(document.activeElement&&d.contains(document.activeElement))document.activeElement.blur()},0)});

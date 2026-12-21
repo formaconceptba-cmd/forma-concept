@@ -650,7 +650,7 @@ body.fopen{overflow:hidden}
 .ask .ask-g{margin-top:18px;padding:0!important;grid-template-columns:repeat(4,minmax(0,1fr));text-align:left}
 @media (max-width:720px){.ask{padding:28px 12px 24px}.ask .ask-g{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 <script src="provincias.js"></script>
-<link rel="stylesheet" href="tienda2.css?v=15"><script src="tienda2.js?v=6" defer></script><script src="cambios.js?v=10" defer></script>
+<link rel="stylesheet" href="tienda2.css?v=15"><script src="tienda2.js?v=6" defer></script><script src="cambios.js?v=11" defer></script>
 
 <style>
 /* cursor más chico */
@@ -856,7 +856,7 @@ body.ckp header,body.ckp .ftr,body.ckp .pbar{display:none!important}
 .ftr .fb{margin-top:40px}
 .ftr .wm{color:rgba(255,255,255,.92)!important;margin:40px 0 0!important}
 </style>
-<link rel="stylesheet" href="cambios.css?v=20">
+<link rel="stylesheet" href="cambios.css?v=21">
 <script>
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('a,button,summary');if(!el||el.classList.contains('lpz')||el.dataset.nopz)return;
   if(el.querySelector('img,video')||el.closest('.csw-t,.cm-fq,.pmod,.prb,.full,.cs,.c,.fpg-d,.dots,.car,.vk-m,.ico,.mn,.dd-m,.fgal,.ftr')||!el.textContent.trim()||el.offsetHeight>70)return;
@@ -1516,7 +1516,8 @@ function arInit(){
   st.onwheel=e=>{e.preventDefault();AR.s=Math.max(8,Math.min(90,AR.s-(e.deltaY>0?2:-2)));p.style.width=AR.s+'%';const sl=$('#arS');if(sl)sl.value=AR.s};
 }
 const DISP={stock:'En stock',pedido:'A pedido',proximamente:'Próximamente',sin_stock:'Sin stock'};
-function viewNacional(){
+function viewNacional(){selF=new Set(['Nacional']);selK=new Set();return viewShop('Todos')}
+function viewNacionalViejo(){
   const L=P.filter(p=>p.fam==='Nacional');
   return `<div class="nacl">
   <section class="nac-h"><div class="nac-im">${['nac_1','nac_2','nac_3'].map((n,i)=>`<img src="${src(FX('nacional_'+(i+1),n))}" alt="" loading="lazy">`).join('')}</div>
@@ -1568,7 +1569,7 @@ function viewShop(f){
   const body=`<div class="grid">${tarjetas.map(([p,i])=>card(p,i)).join('')}</div>`;
   const lnd=f==='Todos'&&selF.size===1&&!selK.size&&!selC.size&&COLX[[...selF][0]]?colLanding([...selF][0]):'';
   return `${lnd}<div class="shop">
-   <div class="smain"><div class="shead shead2"><div><nav class="bc"><a href="#inicio">Inicio</a> . <span>${esc(tit)}</span></nav><h1>${esc(tit)}</h1></div><div class="sbar"><div class="fwrap"><button class="fbtn" data-ftog aria-expanded="${FOPEN}">Filtrar${nf?` (${nf})`:''}<svg width="13" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor"><path d="M0 2h14M0 6h14M0 10h14"/><circle cx="4" cy="2" r="1.6" fill="#F7F7F5"/><circle cx="10" cy="6" r="1.6" fill="#F7F7F5"/><circle cx="6" cy="10" r="1.6" fill="#F7F7F5"/></svg></button>${FOPEN&&PF?`<div class="fmod fx" role="dialog" aria-label="Filtrar y ordenar"><div class="fmh"><span>Filtrar y ordenar</span><button data-ftog aria-label="Cerrar">×</button></div><div class="fmb" id="fmb">${fBody()}</div><div class="fmf"><button type="button" class="fclr2" data-fclr2>Limpiar filtros</button><button type="button" class="fapl" data-fapl>Ver productos</button></div></div>`:''}</div>${ord}</div></div>
+   <div class="smain"><div class="shead shead2 shead3"><div class="sbar"><div class="fwrap"><button class="fbtn" data-ftog aria-expanded="${FOPEN}">Filtrar${nf?` (${nf})`:''}<svg width="13" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor"><path d="M0 2h14M0 6h14M0 10h14"/><circle cx="4" cy="2" r="1.6" fill="#F7F7F5"/><circle cx="10" cy="6" r="1.6" fill="#F7F7F5"/><circle cx="6" cy="10" r="1.6" fill="#F7F7F5"/></svg></button>${FOPEN&&PF?`<div class="fmod fx" role="dialog" aria-label="Filtrar y ordenar"><div class="fmh"><span>Filtrar y ordenar</span><button data-ftog aria-label="Cerrar">×</button></div><div class="fmb" id="fmb">${fBody()}</div><div class="fmf"><button type="button" class="fclr2" data-fclr2>Limpiar filtros</button><button type="button" class="fapl" data-fapl>Ver productos</button></div></div>`:''}</div><h1 class="s3-t">${esc(tit)}</h1>${ord}</div></div>
    ${selF.has('Nacional')?'<p class="nac">Colección Nacional: piezas únicas, hechas en Argentina.</p>':''}${items.length||selF.has('Nacional')?body:'<p class="nac">No hay piezas con esa combinación.</p>'}</div></div>${dosCta()}${fgal2(lnd?[...selF][0]:'')}
 `;
 }
@@ -1591,21 +1592,23 @@ function fgal(){const ver=CFGT.testimonios_on==='1'||ISADM,ej=CFGT.testimonios_o
    Textos y fotos se cambian desde el panel con el editor de la web (claves col_<colección>_…). */
 const COLX={
  Acero:{t:'Acero',lead:'Líneas finas y estructura firme. Muebles de acero con pintura epoxi en polvo, pensados para durar.',hero:'home_acero_2',
-  proc:[['El diseño','Cada pieza parte de un dibujo simple: pocas líneas, proporciones justas y nada que sobre.','home_acero_1'],['La estructura','Acero trabajado para lograr líneas continuas y una base firme que no se mueve.','ln_acero'],['La terminación','Pintura epoxi en polvo: un acabado parejo y resistente al uso de todos los días.','home_acero_3']],
+  proc:[['El diseño','Cada pieza parte de un dibujo simple: pocas líneas, proporciones justas y nada que sobre.','home_acero_1'],['La estructura','Acero trabajado para lograr líneas continuas y una base firme que no se mueve.','home_acero_3'],['La terminación','Pintura epoxi en polvo: un acabado parejo y resistente al uso de todos los días.','home_acero_3']],
   esp:['lnd_hero','hv_varilla','hv_voladiza'],cuid:'Limpiá con un paño húmedo y jabón neutro. Evitá productos abrasivos y secá el agua que quede acumulada.'},
  Laca:{t:'Laqueados',lead:'Formas puras y color profundo. MDF laqueado brillante, con un acabado que refleja la luz.',hero:'laca_ambiente',
-  proc:[['La forma','Planos y volúmenes simples que se ensamblan para leerse como una sola pieza.','home_laca'],['La superficie','Capas de fondo lijadas una a una hasta dejar la superficie lisa.','ln_laca'],['El brillo','Laca brillante pulida: color intenso y una terminación tipo espejo.','laca_ambiente']],
-  esp:['laca_ambiente','home_laca','ln_laca'],cuid:'Limpiá con un paño de microfibra apenas húmedo. Usá posavasos y no apoyes cosas calientes directamente.'},
+  proc:[['La forma','Planos y volúmenes simples que se ensamblan para leerse como una sola pieza.','home_laca'],['La superficie','Capas de fondo lijadas una a una hasta dejar la superficie lisa.','home_laca'],['El brillo','Laca brillante pulida: color intenso y una terminación tipo espejo.','laca_ambiente']],
+  esp:['laca_ambiente','home_laca'],cuid:'Limpiá con un paño de microfibra apenas húmedo. Usá posavasos y no apoyes cosas calientes directamente.'},
+ Nacional:{t:'Nacional',lead:'Piezas únicas fabricadas en Buenos Aires por talleres con los que trabajamos hace años. Algunas en stock para entrega inmediata y otras a pedido.',hero:'nac_1',tres:['nac_1','nac_2','nac_3'],proc:[],esp:[]},
  Fresno:{t:'Madera',lead:'Madera de fresno, veta marcada y tacto cálido. Piezas que mejoran con el tiempo.',hero:'fresno-comedor',
   proc:[['La madera','Fresno elegido por su veta y su resistencia.','fresno-comedor'],['El armado','Uniones pensadas para que la pieza sea firme y dure años.','hv_linea'],['La terminación','Una terminación que protege la madera sin tapar su textura.','ctx_reunir']],
   esp:['fresno-comedor','hv_envolvente','ctx_reunir','hv_linea','ctx_pause'],cuid:'Limpiá con un paño seco o apenas húmedo. Evitá el sol directo y el calor fuerte cerca de la madera.'}};
 function colLanding(f){const c=COLX[f];if(!c)return '';const k='col_'+f.toLowerCase()+'_',im=(n,d)=>src(FX(k+n,d));
+  if(c.tres)return `<div class="colx"><section class="colx-h colx-sl colx-3"><div class="colx-tr">${c.tres.map((d,i)=>`<img src="${src(FX('nacional_'+(i+1),d))}" alt="FORMA Nacional: muebles hechos en Buenos Aires" loading="eager">`).join('')}</div>
+    <div class="colx-ht"><span class="k">Hecho en Argentina</span>${tx(k+'t','Productos nacionales','h1')}${tx(k+'lead',c.lead,'p')}</div></section></div>`;
   const S=[...new Set([c.hero,...c.esp,...c.proc.map(x=>x[2])])].slice(0,6);
   return `<div class="colx">
    <section class="colx-h colx-sl"><div class="colx-ims">${S.map((d,i)=>`<img class="${i?'':'on'}" src="${im(i?'sl'+i:'portada',d)}" alt="Colección ${esc(c.t)} en un ambiente" ${i?'loading="lazy"':'loading="eager"'}>`).join('')}</div>
     <div class="colx-ht"><span class="k">Colección</span>${tx(k+'t',c.t,'h1')}${tx(k+'lead',c.lead,'p')}</div>
-    ${S.length>1?`<div class="dots colx-d">${S.map((x,i)=>`<button type="button" class="${i?'':'on'}" data-colx="${i}" aria-label="Ver foto ${i+1}"></button>`).join('')}</div>`:''}</section>
-   ${prBanner()}</div>`}
+    ${S.length>1?`<div class="dots colx-d">${S.map((x,i)=>`<button type="button" class="${i?'':'on'}" data-colx="${i}" aria-label="Ver foto ${i+1}"></button>`).join('')}</div>`:''}</section></div>`}
 /* banner finito con todas las promociones, abajo de la foto de cada colección */
 function promosLista(){const L=[['Devolución gratis','Si no estás conforme, tenés 10 días desde que lo recibís para devolverlo. El envío de vuelta corre por nuestra cuenta.',0,'Devolución gratis']];
   L.push([CU()+' cuotas sin interés','Con tarjeta de crédito, en cualquier compra.',0,CU()+' cuotas sin interés']);
@@ -1634,7 +1637,7 @@ document.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.clo
 {let x0=null;document.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest('.colx-sl'))x0=e.touches[0].clientX},{passive:true});document.addEventListener('touchend',e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40){const im=[...document.querySelectorAll('.colx-ims img')];colxIr(im.findIndex(x=>x.classList.contains('on'))+(d<0?1:-1))}},{passive:true})}
 /* "En casas de verdad" de cada colección: fotos en ambientes que se acomodan en línea al bajar, con la reseña de un cliente abajo.
    Las reseñas son de EJEMPLO: sólo las ven los admins hasta que se carguen las reales y se prenda testimonios_on=1. */
-const GAL2={Acero:['home_acero_2','home_acero_1','lnd_hero','hv_varilla','home_acero_3','hv_voladiza'],Laca:['laca_ambiente','ln_laca'],Fresno:['fresno-comedor','hv_envolvente','hv_linea','ctx_reunir','ctx_pause']};
+const GAL2={Acero:['home_acero_2','home_acero_1','lnd_hero','hv_varilla','home_acero_3','hv_voladiza'],Laca:['laca_ambiente','home_laca'],Fresno:['fresno-comedor','hv_envolvente','hv_linea','ctx_reunir','ctx_pause']};
 const RES={Acero:[[5,'Silla Varilla','Las compramos para el balcón y pasaron todo el invierno sin una marca. Son livianas y el color queda hermoso con las plantas.','Valeria M., Palermo'],
   [5,'Silla Voladiza','Pensé que iba a ser incómoda y es al revés: tiene un rebote suave que se agradece en las sobremesas largas. Muy firme.','Diego R., Villa Urquiza'],
   [5,'Mesa Acanalada 100','Es más linda en persona que en las fotos. Las acanaladuras le dan textura y la pintura es pareja. Entramos justo cuatro.','Sofía L., Belgrano'],
