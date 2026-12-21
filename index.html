@@ -1698,16 +1698,16 @@ function dosCta(){if(esProfT())return '';return `<section class="cta2"><a class=
 let GIFT=0;
 function viewGift(){const M=MIL(),b=GIFT?barra(GIFT):barra(0);
   return `<div class="gft"><section class="gft-h"><div><span class="k ap2">Gift card FORMA</span><h1 class="ap2">${tx('gft_t','Regalá FORMA, a tu medida','span')}</h1>
-    <div class="lee ap2">${tx('gft_p','No tiene precio fijo: armala sumando de a $50.000 o $100.000. Quien la recibe elige su mueble, y la gift card también suma para las promociones (cuotas, transferencia y envío gratis).','p')}</div></div>
+    <div class="lee ap2">${tx('gft_p','No tiene precio fijo: armala sumando de a $100.000, $200.000 o $500.000. Quien la recibe elige su mueble, y la gift card también suma para las promociones (cuotas, transferencia y envío gratis).','p')}</div></div>
     <div class="gft-c ap2" aria-hidden="true"><div class="gft-card"><b class="lgf">forma</b><span class="gft-m" id="gftM">${GIFT?ars(GIFT):'$0'}</span><small>gift card</small></div></div></section>
    <section class="gft-b"><h2>Armá tu gift card</h2>
-    <div class="gft-k"><button type="button" data-gft="-50000" ${GIFT<50000?'disabled':''}>− $50.000</button><span class="gft-v" id="gftV">${ars(GIFT)}</span><button type="button" data-gft="50000">+ $50.000</button><button type="button" data-gft="100000">+ $100.000</button></div>
+    <div class="gft-k"><button type="button" data-gft="-100000" ${GIFT<100000?'disabled':''}>− $100.000</button><span class="gft-v" id="gftV">${ars(GIFT)}</span><button type="button" data-gft="100000">+ $100.000</button><button type="button" data-gft="200000">+ $200.000</button><button type="button" data-gft="500000">+ $500.000</button></div>
     <div class="gft-bar" id="gftBar">${b}</div>
-    <ol class="gft-s"><li><b>Elegí el monto</b><span>Sumá de a $50.000 o $100.000 hasta llegar al que quieras.</span></li><li><b>Pedila</b><span>Te escribimos para el pago (con las mismas cuotas y descuentos de la tienda) y para personalizarla con un mensaje.</span></li><li><b>La mandamos lista para regalar</b><span>Digital o impresa, con un código que se usa en la web o en el depósito.</span></li></ol>
+    <ol class="gft-s"><li><b>Elegí el monto</b><span>Sumá de a $100.000, $200.000 o $500.000 hasta llegar al que quieras.</span></li><li><b>Pedila</b><span>Te escribimos para el pago (con las mismas cuotas y descuentos de la tienda) y para personalizarla con un mensaje.</span></li><li><b>La mandamos lista para regalar</b><span>Digital o impresa, con un código que se usa en la web o en el depósito.</span></li></ol>
     <a class="buy gft-go${GIFT?'':' off'}" id="gftGo" href="${GIFT?waL('Hola! Quiero una gift card de FORMA de '+ars(GIFT)+'.'):'#giftcard'}" ${GIFT?'target="_blank" rel="noopener"':''}>${GIFT?'Pedir mi gift card de '+ars(GIFT):'Sumá un monto para seguir'}</a></section></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gft]');if(!b)return;GIFT=Math.max(0,GIFT+ +b.dataset.gft);
   const s=document.querySelector('.gft');if(!s)return;const v=ars(GIFT);document.getElementById('gftV').textContent=v;document.getElementById('gftM').textContent=GIFT?v:'$0';
-  s.querySelector('[data-gft="-50000"]').disabled=GIFT<50000;const g=document.getElementById('gftGo');g.classList.toggle('off',!GIFT);g.textContent=GIFT?'Pedir mi gift card de '+v:'Sumá un monto para seguir';
+  s.querySelector('[data-gft="-100000"]').disabled=GIFT<100000;const g=document.getElementById('gftGo');g.classList.toggle('off',!GIFT);g.textContent=GIFT?'Pedir mi gift card de '+v:'Sumá un monto para seguir';
   if(GIFT){g.href=waL('Hola! Quiero una gift card de FORMA de '+v+'.');g.target='_blank';g.rel='noopener'}else{g.href='#giftcard';g.removeAttribute('target')}
   const w=document.getElementById('gftBar');w.innerHTML=barra(GIFT);animBar(w,60);const c=document.querySelector('.gft-card');c.classList.remove('pum');void c.offsetWidth;c.classList.add('pum')});
 const FLB={Fresno:'Madera',Acero:'Acero',Laca:'Laqueados',Nacional:'Nacional'};
