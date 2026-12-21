@@ -854,7 +854,7 @@ body.ckp header,body.ckp .ftr,body.ckp .pbar{display:none!important}
 .ftr .fb{margin-top:40px}
 .ftr .wm{color:rgba(255,255,255,.92)!important;margin:40px 0 0!important}
 </style>
-<link rel="stylesheet" href="cambios.css?v=8">
+<link rel="stylesheet" href="cambios.css?v=9">
 <script>
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('a,button,summary');if(!el||el.classList.contains('lpz')||el.dataset.nopz)return;
   if(el.querySelector('img,video')||el.closest('.full,.cs,.c,.fpg-d,.dots,.car,.vk-m,.ico,.mn,.dd-m,.fgal,.ftr')||!el.textContent.trim()||el.offsetHeight>70)return;
@@ -1168,8 +1168,6 @@ function viewHome(){
   <section class="sil sil2 on" aria-hidden="true"><div class="sil-t" id="silT"><div class="sil-s">${[1,2,4,5,6,7,1,2,4,5,6,7].map((n,i)=>`<img src="img/sil/s${n}.png" alt="" style="--d:${i*.3}s" draggable="false">`).join("")}</div></div></section>
   ${dest()}
   ${colSw()}
-  ${colHead('clq2','Laqueados','Formas puras y color profundo, para darle carácter a cualquier ambiente.','#tienda/Laca','Conocé la colección Laqueados')}
-  ${coleccion('Laqueados','clq','#tienda/Laca',P.filter(p=>p.fam==='Laca'&&p.img),['home_laca'],1)}
   ${fnac()}
   <div class="zr" id="zr"><section class="std std3" id="estudio"><div class="std3-t"><span class="fn3-k ap2"><b class="lgf">FRM</b></span><div class="ap2">${tx('frm_t','El estudio detrás de FORMA Concept','h2')}</div>${ob2('#frm','frm_b','Conocé el estudio')}</div>
    <div class="car" id="car">${STD.map((s,i)=>`<img class="${i?'':'on'}" src="${src(FX('estudio_'+(i+1),s[0]))}" alt="${s[1]}, proyecto de FRM Studio" loading="lazy">`).join('')}<div class="dots" data-scrub>${STD.map((s,i)=>`<button class="${i?'':'on'}" data-car="${i}" aria-label="Ver proyecto ${i+1}"></button>`).join('')}</div></div></section></div>
@@ -1185,13 +1183,16 @@ function coleccion(t,k,href,L,I,inv){L=L.slice(0,8);
 const colHead=(k,t,p,href,b)=>`<section class="clh"><div class="clh-t ap2">${tx(k+'_ht',t,'h2')}${tx(k+'_hp',p,'p')}</div><a class="clh-b ap2" href="${href}">${tx(k+'_hb',b,'span')}</a></section>`;
 /* Acero y Madera juntos: un selector con dos óvalos y cada colección aparece al elegirla */
 function colSw(){const C=[['Acero','cac','cac2','#tienda/Acero','Muebles diseñados para complementar espacios, tanto en interiores como en exteriores.',P.filter(p=>p.fam==='Acero'&&p.img),['home_acero_1','home_acero_2','home_acero_3']],
-   ['Madera','cfr','cfr2','#tienda/Fresno','Madera de fresno, veta marcada y tacto cálido. Piezas que mejoran con el tiempo.',P.filter(p=>p.fam==='Fresno'&&p.img),['fresno-comedor','prj_cocina-madera','ctx_reunir']]].filter(c=>c[5].length);
+   ['Madera','cfr','cfr2','#tienda/Fresno','Madera de fresno, veta marcada y tacto cálido. Piezas que mejoran con el tiempo.',P.filter(p=>p.fam==='Fresno'&&p.img),['fresno-comedor','prj_cocina-madera','ctx_reunir']],
+   ['Laqueados','clq','clq2','#tienda/Laca','Formas puras y color profundo, para darle carácter a cualquier ambiente.',P.filter(p=>p.fam==='Laca'&&p.img),['home_laca']]].filter(c=>c[5].length);
   if(!C.length)return '';
-  return `<div class="csw">${C.length>1?`<div class="csw-t ap2" role="tablist" aria-label="Elegí una colección">${C.map((c,i)=>`<button type="button" role="tab" aria-selected="${!i}" class="${i?'':'on'}" data-csw="${i}">${c[0]}</button>`).join('')}<i aria-hidden="true"></i></div>`:''}
-   <div class="csw-g">${C.map(([t,k,k2,h,p,L,I],i)=>`<div class="csw-p${i?'':' on'}" data-cswp="${i}"${i?' aria-hidden="true"':''}>${colHead(k2,t,p,h,'Conocé la colección '+t)}${coleccion(t,k,h,L,I,0)}</div>`).join('')}</div></div>`}
+  const pane=(i,html)=>`<div class="csw-p${i?'':' on'}" data-cswp="${i}"${i?' aria-hidden="true"':''}>${html}</div>`;
+  return `<div class="csw" style="--n:${C.length}"><div class="csw-g">${C.map(([t,k,k2,h,p],i)=>pane(i,colHead(k2,t,p,h,'Conocé la colección '+t))).join('')}</div>
+   ${C.length>1?`<div class="csw-t ap2" role="tablist" aria-label="Elegí una colección">${C.map((c,i)=>`<button type="button" role="tab" aria-selected="${!i}" class="${i?'':'on'}" data-csw="${i}">${c[0]}</button>`).join('')}<i aria-hidden="true"></i></div>`:''}
+   <div class="csw-g">${C.map(([t,k,k2,h,p,L,I],i)=>pane(i,coleccion(t,k,h,L,I,0))).join('')}</div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-csw]');if(!b)return;const w=b.closest('.csw'),i=+b.dataset.csw;
-  w.querySelectorAll('[data-csw]').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-selected',j===i)});w.querySelector('.csw-t').classList.toggle('dos',i===1);
-  w.querySelectorAll('[data-cswp]').forEach((x,j)=>{x.classList.toggle('on',j===i);j===i?x.removeAttribute('aria-hidden'):x.setAttribute('aria-hidden','true');if(j===i)x.querySelectorAll('.ap2,.obs,.cae').forEach(a=>a.classList.add('in'))});dispatchEvent(new Event('scroll'))});
+  w.querySelectorAll('[data-csw]').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-selected',j===i)});w.querySelector('.csw-t').style.setProperty('--i',i);
+  w.querySelectorAll('[data-cswp]').forEach(x=>{const on=+x.dataset.cswp===i;x.classList.toggle('on',on);on?x.removeAttribute('aria-hidden'):x.setAttribute('aria-hidden','true');if(on)x.querySelectorAll('.ap2,.obs,.cae').forEach(a=>a.classList.add('in'))});dispatchEvent(new Event('scroll'))});
 /* fila de productos como Destacados: en la compu de a 4, en el celu de a 2 (hasta 8) */
 function fila(t,k,href,L,cls=''){L=L.slice(0,8);if(!L.length)return '';
   const pags=n=>{const pg=[];for(let i=0;i<L.length;i+=n)pg.push(L.slice(i,i+n));return `<div class="fpg"><div class="fpg-t" data-pg>${pg.map(c=>`<div class="fpg-p"><div class="grid">${c.map(x=>card(x)).join('')}</div></div>`).join('')}</div>${pg.length>1?`<div class="fpg-d">${pg.map((c,i)=>`<button data-fpg="${i}" class="${i?'':'on'}" aria-label="Ver ${t} ${i+1}"></button>`).join('')}</div>`:''}</div>`};
@@ -1980,7 +1981,7 @@ function ldWatch(){
 }
 ldShow();
 /* la carga se va recién cuando están los productos, las fotos elegidas en el panel y la foto de portada */
-addEventListener('load',()=>Promise.race([Promise.all([window.pDB,window.pSF]).catch(()=>{}),new Promise(r=>setTimeout(r,2100))]).then(()=>new Promise(r=>requestAnimationFrame(()=>{const h=document.querySelector('#app .full img');if(!h||h.complete)return r();h.addEventListener('load',r,{once:true});h.addEventListener('error',r,{once:true});setTimeout(r,1500)}))).then(()=>setTimeout(()=>{ldFirst=false;ldHide();setTimeout(nudge,350)},Math.max(0,960-performance.now()))));
+addEventListener('load',()=>Promise.race([Promise.all([window.pDB,window.pSF]).catch(()=>{}),new Promise(r=>setTimeout(r,2100))]).then(()=>new Promise(r=>requestAnimationFrame(()=>{const h=document.querySelector('#app .full img');if(!h||h.complete)return r();h.addEventListener('load',r,{once:true});h.addEventListener('error',r,{once:true});setTimeout(r,1500)}))).then(()=>setTimeout(()=>{ldFirst=false;ldHide();setTimeout(nudge,2000)},Math.max(0,960-performance.now()))));
 setTimeout(()=>{if(ldFirst){ldFirst=false;ldHide()}},4200);
 function openMenu(){document.body.classList.add('menu-on');$('#menuBtn').setAttribute('aria-expanded','true')}
 function closeMenu(){document.body.classList.remove('menu-on');$('#menuBtn').setAttribute('aria-expanded','false')}
