@@ -36,6 +36,8 @@ function html(CT){const P=ECO.par,cc=costoCobro(P),f=1+(P.iva||0.21),six=+ST.cuo
   <div class="rw"><span><b>3 cuotas sin interés</b><div class="hint">En todas las compras. Cuestan ${p2(cc.cuotas/f)} de lo que paga el cliente.</div></span><span><input type="checkbox" id="cb3" ${+(ST.cuotas_sin_interes??3)>=3?'checked':''} style="width:auto"></span></div>
   <div class="rw"><span><b>6 cuotas sin interés en compras grandes</b><div class="hint">Desde el monto del carrito (con IVA). Cuestan ${p2(cc.cuotas6/f)}. Ojo: Nave no deja limitar las cuotas por compra desde la web; hay que pedirles que lo configuren así.</div></span>
    <span style="white-space:nowrap"><input type="checkbox" id="cb6" ${six?'checked':''} style="width:auto"> desde $ <input class="num" id="cb6d" style="width:110px" value="${ST.cuotas_promo_desde?Math.round(ST.cuotas_promo_desde).toLocaleString('es-AR'):'2.000.000'}" inputmode="numeric"></span></div>
+  <div class="rw"><span><b>12 cuotas sin interés en compras grandes</b><div class="hint">Desde el monto del carrito (con IVA). Costo extra estimado ${p2(+P.com12Cuotas||0.18)} + IVA (editable abajo). Hay que pedirle a Nave que lo active.</div></span>
+   <span style="white-space:nowrap"><input type="checkbox" id="cb12" ${+ST.cuotas_promo2_ok===1&&+ST.cuotas_promo2_n>=12?'checked':''} style="width:auto"> desde $ <input class="num" id="cb12d" style="width:110px" value="${ST.cuotas_promo2_desde?Math.round(ST.cuotas_promo2_desde).toLocaleString('es-AR'):'3.000.000'}" inputmode="numeric"></span></div>
   <div class="rw"><span><b>Cuotas con interés (Plan Simple)</b><div class="hint">El interés lo paga el cliente y vos solo el 1,8%. Necesita el certificado MiPyME: queda apagado hasta tenerlo.</div></span><span><input type="checkbox" disabled style="width:auto"> <span class="hint">apagado</span></span></div>
   <div class="rw"><span><b>Transferencia</b><div class="hint">${CT.tr_on==='1'?`Escalonada: ${CT.tr1_pct}% desde ${ars(+CT.tr1_desde)} y ${CT.tr2_pct}% desde ${ars(+CT.tr2_desde)}.`:`${p2(ST.desc_transf??0.15)} fijo.`} Se cambia en Promociones y códigos.</div></span><span></span></div>
   <h4 class="bx-t" style="margin-top:14px">Cómo te pagan los clientes</h4>
@@ -46,7 +48,18 @@ function html(CT){const P=ECO.par,cc=costoCobro(P),f=1+(P.iva||0.21),six=+ST.cuo
   <div class="l100" style="margin-top:12px">
    ${[['Transferencia (el descuento)',cc.transf],['Débito / dinero en cuenta',cc.debito],['Tarjeta 1 pago',cc.unPago],['3 cuotas sin interés',cc.cuotas],['6 cuotas sin interés',cc.cuotas6]].map(([t,v])=>`<div class="r100"><i style="background:#9aa3ad"></i><span>${t}</span><b>$${(v*100).toFixed(2).replace('.',',')}</b></div>`).join('')}
    <div class="r100 tot"><i style="background:#0e0e0f"></i><span>Promedio con tu mezcla: de cada $100 vendidos (sin IVA), cobrar te cuesta</span><b>$${(cc.total*100).toFixed(2).replace('.',',')}</b></div></div>
-  ${imp}</div>`}
+  ${imp}${tabla12(P)}</div>`}
+/* ¿qué productos aguantan 12 cuotas sin interés? Lo que te queda limpio de cada uno cobrando en 3, 6 y 12 cuotas (con todos los costos) */
+function tabla12(P){if(typeof MG==='undefined'||typeof prods==='undefined')return '';const c6=+P.com6Cuotas||0.099,c12=+P.com12Cuotas||0.18;
+  const L=prods.filter(p=>p.activo!==false&&+p.precio_lista>0).map(p=>{const pr=+p.precio_lista,a=MG.cuentas(p.id,pr,{medio:'cuotas'}),b=MG.cuentas(p.id,pr,{medio:'cuotasN',cuotasCosto:c6}),d=MG.cuentas(p.id,pr,{medio:'cuotasN',cuotasCosto:c12});return {p,pr,a,b,d}});
+  const con=L.filter(x=>x.d).sort((x,y)=>(y.d.margen||0)-(x.d.margen||0)),sin=L.filter(x=>!x.d),ok=con.filter(x=>x.d.estado==='ok'||x.d.estado==='top').length;
+  const ce=v=>v?`<span class="${v.neto<0?'neg':''}">${ars(v.neto)}</span>`:'—';
+  return `<h4 class="bx-t" style="margin-top:18px">¿Qué productos aguantan 12 cuotas sin interés?</h4>
+   <p class="hint" style="margin:0 0 8px;max-width:820px">Lo que te queda limpio por unidad (después de producto, cobro, impuestos, envío y Ganancias) si el cliente paga en 3, 6 o 12 cuotas, al precio de lista. Costo extra de 12 cuotas: <input class="num" data-cb="com12Cuotas" value="${String(+(c12*100).toFixed(2)).replace('.',',')}" style="width:60px" inputmode="decimal"> % + IVA <span class="hint">(estimado: pedile a Nave la tarifa real y cargala acá)</span>.
+   Hoy <b>${ok} de ${con.length}</b> productos con costo cargado siguen bien en 12 cuotas.</p>
+   <div class="wrap"><table class="nosort"><thead><tr><th>Producto</th><th class="n">Precio</th><th class="n">3 cuotas</th><th class="n">6 cuotas</th><th class="n">12 cuotas</th><th class="n">Margen 12</th><th>¿Lo aguanta?</th></tr></thead><tbody>
+   ${con.map(({p,pr,a,b,d})=>`<tr><td>${esc((p.tipo||'')+' '+(p.nombre||p.id))}</td><td class="n">${ars(pr)}</td><td class="n">${ce(a)}</td><td class="n">${ce(b)}</td><td class="n">${ce(d)}</td><td class="n">${d.margen!=null?Math.round(d.margen*100)+'%':'—'}</td><td>${MG.estadoHTML(d.estado)}</td></tr>`).join('')}
+   </tbody></table></div>${sin.length?`<p class="hint" style="margin:6px 0 0">Sin costo cargado (no se puede calcular): ${sin.map(x=>esc((x.p.tipo||'')+' '+(x.p.nombre||x.p.id))).join(', ')}.</p>`:''}`}
 const pick=P=>({comDebito:P.comDebito,comChk:P.comChk,com3Cuotas:P.com3Cuotas,com6Cuotas:P.com6Cuotas,diasAcredTarjeta:P.diasAcredTarjeta});
 
 /* reglas de precio, explicadas con un producto real */
@@ -61,7 +74,7 @@ function reglas(){const pr=prods.filter(p=>p.activo&&+p.precio_lista>0).sort((a,
 
 async function pintar(){const m=$('#m');if(tab!=='rent'||!m||m.querySelector('#cbx'))return;
   const old=[...m.querySelectorAll('.card.pad')].find(c=>/^Reglas/.test((c.querySelector('h4')||{}).textContent||''));const host=old?old.closest('.g2d')||old:m.querySelector('.bar');
-  try{await ecoLoad()}catch(e){}const {data}=await sb.from('config_tienda').select('key,value').in('key',['pago_proc','tr_on','tr1_desde','tr1_pct','tr2_desde','tr2_pct']);const CT=Object.fromEntries((data||[]).map(x=>[x.key,x.value]));
+  try{await ecoLoad()}catch(e){}try{if(typeof MG!=='undefined')await MG.cargar()}catch(e){}const {data}=await sb.from('config_tienda').select('key,value').in('key',['pago_proc','tr_on','tr1_desde','tr1_pct','tr2_desde','tr2_pct']);const CT=Object.fromEntries((data||[]).map(x=>[x.key,x.value]));
   if(tab!=='rent'||m.querySelector('#cbx'))return;
   const w=document.createElement('div');w.innerHTML=html(CT)+reglas();if(old){(old.closest('.g2d')||old).replaceWith(w)}else host.after(w);
   const re=()=>{w.remove();pintar()};
@@ -74,6 +87,10 @@ async function pintar(){const m=$('#m');if(tab!=='rent'||!m||m.querySelector('#c
   const g6=async()=>{const on=w.querySelector('#cb6').checked,d=num(w.querySelector('#cb6d').value)||2000000;await setS('cuotas_promo_n',on?6:0,'Cuotas promo: cantidad sin interés');await setS('cuotas_promo_desde',d,'Cuotas promo: desde este monto');await setS('cuotas_promo_ok',on?1:0,'6 cuotas activadas');await setS('cuotas_promo_costo',+ECO.par.com6Cuotas||0.099,'Costo extra de 6 cuotas');
     await ctS('cuotas_promo_n',on?6:0);await ctS('cuotas_promo_desde',d);await ctS('cuotas_promo_ok',on?1:0);toast('Guardado: la tienda ya lo muestra');re()};
   w.querySelector('#cb6').onchange=g6;w.querySelector('#cb6d').onchange=g6;
+  const g12=async()=>{const on=w.querySelector('#cb12').checked,d=num(w.querySelector('#cb12d').value)||3000000;if(on&&!confirm('¿Mostrar 12 cuotas sin interés desde '+ars(d)+' en la tienda? Antes confirmá que Nave lo tenga activado.'))return re();
+    await setS('cuotas_promo2_n',on?12:0,'Cuotas promo 2: cantidad');await setS('cuotas_promo2_desde',d,'Cuotas promo 2: desde');await setS('cuotas_promo2_ok',on?1:0,'12 cuotas activadas');
+    await ctS('cuotas_promo2_n',on?12:0);await ctS('cuotas_promo2_desde',d);await ctS('cuotas_promo2_ok',on?1:0);toast('Guardado: la tienda ya lo muestra');re()};
+  w.querySelector('#cb12').onchange=g12;w.querySelector('#cb12d').onchange=g12;
   w.querySelector('#cbrp').onchange=async e=>{const v=num(e.target.value);if(v==null)return;toast(await setS('regla_prof',v/100,'Profesional: descuento sobre el precio público vigente')?'Guardado: los precios profesionales ya cambiaron':'No se pudo guardar');re()};
   w.querySelector('#cbrm').onchange=async e=>{const v=num(e.target.value);if(v==null)return;toast(await setS('regla_may',v/100,'Mayorista: descuento sobre el precio público con transferencia')?'Guardado: los precios mayoristas ya cambiaron':'No se pudo guardar');re()}}
 if(typeof drawRent==='function'){const _r=drawRent;drawRent=async function(){const o=await _r.apply(this,arguments);try{await pintar()}catch(e){console.warn('cobros',e)}return o}}

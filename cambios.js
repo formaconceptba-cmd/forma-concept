@@ -26,16 +26,12 @@ function zoom(){const z=document.getElementById('zr');if(!z||QUIETO||IOS)return;
 function crecen(){
   document.querySelectorAll('.cl2-im').forEach(el=>{const r=el.getBoundingClientRect();if(r.top>innerHeight+50||r.bottom<-50)return;
     const p=suave(lim((innerHeight-r.top)/(innerHeight*.75)));el.style.transform=`scale(${(.72+.28*p).toFixed(4)})`});
-  document.querySelectorAll('.fn3 .st2-im').forEach(el=>{const r=el.getBoundingClientRect();if(r.top>innerHeight+50||r.bottom<-50)return;
-    if(!COMPU()){const p=suave(lim((innerHeight-r.top)/(innerHeight*.7)));el.style.transform=`scale(${(.6+.4*p).toFixed(4)})`;[...el.children].forEach(i=>{i.style.transform='';i.style.opacity=''});return}
-    el.style.transform='';const st=el.parentElement,W=st.clientWidth,H=st.clientHeight,p=suave(lim((innerHeight*.8-r.top)/(innerHeight*.6))),e=1-p;
-    const S=[[-.06,-.12,.55,-4],[0,.16,.5,3],[.06,-.1,.55,5]];
-    [...el.children].forEach((im,i)=>{const s=S[i%3];im.style.transform=`translate(${(s[0]*W*e).toFixed(1)}px,${(s[1]*H*e).toFixed(1)}px) scale(${(s[2]+(1-s[2])*p).toFixed(4)}) rotate(${(s[3]*e).toFixed(2)}deg)`;im.style.opacity=(.6+.4*p).toFixed(3)});
-    const cl=st.querySelector('.fn3-cl');if(cl){cl.style.opacity=Math.max(0,1-p*1.8).toFixed(3);cl.style.transform=''}});
-  /* "En casas de verdad" (colecciones): las fotos llegan desordenadas y se acomodan en línea */
-  document.querySelectorAll('.fg2').forEach(s=>{const r=s.getBoundingClientRect();if(r.top>innerHeight+50||r.bottom<-50)return;
-    const p=suave(lim((innerHeight-r.top)/(innerHeight*.65))),e=1-p,m=COMPU()?1:.5;const D=[[-40,90,-5],[30,30,4],[-20,120,-3],[40,50,6],[-30,100,-4],[20,20,3]];
-    s.querySelectorAll('.fg2-i').forEach((c,i)=>{const d=D[i%6];c.style.transform=`translate(${(d[0]*e*m).toFixed(1)}px,${(d[1]*e*m).toFixed(1)}px) rotate(${(d[2]*e*m).toFixed(2)}deg)`;c.style.opacity=(.25+.75*p).toFixed(3)})})}
+  /* FORMA Nacional: las 3 fotos, una al lado de la otra, arrancan al 70% y crecen hasta su tamaño cuando el bloque llega abajo de todo de la pantalla */
+  document.querySelectorAll('.fn3 .st2-im').forEach(el=>{const st=el.parentElement,r=st.getBoundingClientRect();if(r.top>innerHeight+50||r.bottom<-50)return;
+    const p=suave(lim((innerHeight-r.top)/Math.max(1,r.height)));el.style.transform=`scale(${(.7+.3*p).toFixed(4)})`;[...el.children].forEach(i=>{i.style.transform='';i.style.opacity=''})});
+  /* "En casas de verdad": las fotos crecen hasta su tamaño al aparecer */
+  document.querySelectorAll('.fg3').forEach(s=>{const t=s.querySelector('.fg3-t');if(!t)return;const r=t.getBoundingClientRect();if(r.top>innerHeight+50||r.bottom<-50)return;
+    const p=suave(lim((innerHeight-r.top)/(innerHeight*.7)));t.style.transform=`scale(${(.82+.18*p).toFixed(4)})`;t.style.opacity=(.4+.6*p).toFixed(3)})}
 /* FORMA Nacional (compu): el texto de la derecha arranca un 30% más abajo que la palabra "forma" de la izquierda */
 function nacAlinear(){const k=document.querySelector(".fn3-k"),l=document.querySelector(".fn3-b .lee");if(!k||!l)return;if(!COMPU()){l.style.marginTop="";return}l.style.marginTop="0px";const d=k.getBoundingClientRect().top+k.offsetHeight*.3-l.getBoundingClientRect().top;l.style.marginTop=Math.max(0,Math.round(d))+"px"}
 
@@ -73,7 +69,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* cursor en cruz (compu): sobre fotos y videos se pone negro */
 if(MOUSE&&!QUIETO){const x=document.createElement('div');x.id='xc';x.setAttribute('aria-hidden','true');document.body.appendChild(x);document.documentElement.classList.add('xc-on');
   let mx=-100,my=-100,f=0;
-  addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;x.classList.add('on');const t=e.target;x.classList.toggle('foto',!!(t&&t.closest&&t.closest('img,video,picture,canvas,.hs,.car,.cl2-im,.fg-f,.ph')));
+  addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;x.classList.add('on');const t=e.target;
     x.classList.toggle('txt',!!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]')));if(!f)f=requestAnimationFrame(()=>{f=0;x.style.transform=`translate(${mx}px,${my}px)`})},{passive:true});
   document.addEventListener('mouseleave',()=>x.classList.remove('on'))}
 
@@ -94,3 +90,57 @@ if(!QUIETO&&typeof window.ldHide==='function'){const orig=window.ldHide;let prim
   addEventListener('scroll',()=>{if(!abierto()){y0=scrollY;return}if(Math.abs(scrollY-y0)>40)cerrar()},{passive:true});
   document.addEventListener('click',e=>{if(!abierto())return;if(e.target.closest&&(e.target.closest('#mn')||e.target.closest('#menuBtn')))return;cerrar()},true);
   addEventListener('hashchange',cerrar)})();
+
+/* ---- tanda 9 (21/12/2026) ---- */
+(function(){
+const TOQUE=!matchMedia('(hover:hover) and (pointer:fine)').matches;
+/* celu: al bajar se esconde el encabezado (FORMA); al subir vuelve */
+{let y0=scrollY;addEventListener('scroll',()=>{if(innerWidth>720){document.body.classList.remove('hdr-fuera');return}const y=scrollY,d=y-y0;if(Math.abs(d)<6)return;
+  document.body.classList.toggle('hdr-fuera',d>0&&y>90&&!document.body.classList.contains('menu-on'));y0=y},{passive:true})}
+
+/* "Registrate en la comunidad y accedé a tu regalo": abre el cartel de la comunidad */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-nlp]');if(!a||typeof nlpAbrir!=='function')return;e.preventDefault();
+  if(typeof closeCart==='function')closeCart();if(typeof closeMenu==='function'&&document.body.classList.contains('menu-on'))closeMenu();setTimeout(()=>nlpAbrir(true),250)},true);
+
+/* "En casas de verdad": puntitos que siguen a la foto, y se pasan tocándolos */
+document.addEventListener('scroll',e=>{const t=e.target;if(!t.classList||!t.classList.contains('fg3-t'))return;const it=[...t.children];if(!it.length)return;
+  const c=t.scrollLeft+t.clientWidth/2;let k=0,b=1e9;it.forEach((x,i)=>{const d=Math.abs(x.offsetLeft+x.offsetWidth/2-c);if(d<b){b=d;k=i}});
+  t.parentElement.querySelectorAll('[data-fg3]').forEach((x,i)=>x.classList.toggle('on',i===k))},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fg3]');if(!b)return;const t=b.closest('.fg3').querySelector('.fg3-t'),x=t.children[+b.dataset.fg3];
+  if(x)t.scrollTo({left:x.offsetLeft-(t.clientWidth-x.offsetWidth)/2,behavior:'smooth'})});
+/* compu: arrastrar con el mouse */
+{let d=null;document.addEventListener('mousedown',e=>{const t=e.target.closest&&e.target.closest('.fg3-t');if(!t)return;d={t,x:e.clientX,s:t.scrollLeft,m:0};t.style.scrollSnapType='none';e.preventDefault()});
+  addEventListener('mousemove',e=>{if(!d)return;d.m=e.clientX-d.x;d.t.scrollLeft=d.s-d.m});
+  addEventListener('mouseup',()=>{if(!d)return;const t=d.t,it=[...t.children],c=t.scrollLeft+t.clientWidth/2;let k=0,b=1e9;it.forEach((x,i)=>{const q=Math.abs(x.offsetLeft+x.offsetWidth/2-c);if(q<b){b=q;k=i}});
+    if(Math.abs(d.m)>40)k=Math.max(0,Math.min(it.length-1,k+(d.m<0&&it[k].offsetLeft+it[k].offsetWidth/2<c+5?0:0)));t.scrollTo({left:it[k].offsetLeft-(t.clientWidth-it[k].offsetWidth)/2,behavior:'smooth'});setTimeout(()=>t.style.scrollSnapType='',500);d=null})}
+
+/* celu: tocar la foto del producto la abre en grande; con dos dedos se hace zoom y con uno se mueve */
+let mov=0;document.addEventListener('touchstart',e=>{mov=0},{passive:true});document.addEventListener('touchmove',()=>{mov++},{passive:true});
+document.addEventListener('click',e=>{const sl=e.target.closest&&e.target.closest('.psw-s, #pmain'),im=sl&&sl.querySelector('img');if(!im||mov>3||(!TOQUE&&innerWidth>720))return;
+  const L=[...document.querySelectorAll('.psw-s img')].map(i=>i.currentSrc||i.src);const ini=Math.max(0,L.indexOf(im.currentSrc||im.src));if(!L.length)return;abrir(L.length?L:[im.src],ini)});
+function abrir(L,ini){document.getElementById('lbx')?.remove();const d=document.createElement('div');d.id='lbx';d.className='lbx';d.setAttribute('role','dialog');d.setAttribute('aria-label','Foto en grande');
+  d.innerHTML=`<button type="button" class="lbx-x" aria-label="Cerrar">×</button><div class="lbx-t">${L.map(u=>`<div class="lbx-s"><img src="${u}" alt="" draggable="false"></div>`).join('')}</div>${L.length>1?`<div class="lbx-d">${L.map((u,i)=>`<i class="${i===ini?'on':''}"></i>`).join('')}</div>`:''}`;
+  document.body.appendChild(d);document.documentElement.classList.add('lbx-on');const t=d.querySelector('.lbx-t');requestAnimationFrame(()=>{t.scrollLeft=t.clientWidth*ini;d.classList.add('on')});
+  const cerrar=()=>{d.classList.remove('on');document.documentElement.classList.remove('lbx-on');setTimeout(()=>d.remove(),250)};d.querySelector('.lbx-x').onclick=cerrar;
+  t.addEventListener('scroll',()=>{const i=Math.round(t.scrollLeft/t.clientWidth);d.querySelectorAll('.lbx-d i').forEach((x,j)=>x.classList.toggle('on',j===i))},{passive:true});
+  d.querySelectorAll('.lbx-s').forEach(s=>{const img=s.querySelector('img');let k=1,x=0,y=0,g=null,ult=0;
+    const pon=()=>{const W=s.clientWidth,H=s.clientHeight;k=Math.min(5,Math.max(1,k));if(k===1){x=0;y=0}else{const mx=W*(k-1),my=H*(k-1);x=Math.min(0,Math.max(-mx,x));y=Math.min(0,Math.max(-my,y))}
+      img.style.transform=`translate(${x}px,${y}px) scale(${k})`;s.classList.toggle('zoom',k>1);t.classList.toggle('quieto',k>1)};
+    const rel=p=>{const r=s.getBoundingClientRect();return {x:p.clientX-r.left,y:p.clientY-r.top}};
+    s.addEventListener('touchstart',e=>{const T=e.touches;if(T.length===2){const a=rel(T[0]),b=rel(T[1]);g={tipo:2,d:Math.hypot(a.x-b.x,a.y-b.y),c:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},k0:k,x0:x,y0:y}}
+      else if(T.length===1){const a=rel(T[0]);g={tipo:1,p:a,x0:x,y0:y};const ahora=Date.now();if(ahora-ult<280){if(k>1){k=1}else{k=2.5;x=a.x-(a.x)*2.5;y=a.y-(a.y)*2.5}img.style.transition='transform .25s';pon();setTimeout(()=>img.style.transition='',260);g=null}ult=ahora}},{passive:true});
+    s.addEventListener('touchmove',e=>{if(!g)return;const T=e.touches;
+      if(g.tipo===2&&T.length===2){e.preventDefault();const a=rel(T[0]),b=rel(T[1]),dd=Math.hypot(a.x-b.x,a.y-b.y),c={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+        const nk=Math.min(5,Math.max(1,g.k0*dd/g.d)),f=nk/g.k0;k=nk;x=c.x-(g.c.x-g.x0)*f;y=c.y-(g.c.y-g.y0)*f;pon()}
+      else if(g.tipo===1&&T.length===1&&k>1){e.preventDefault();const a=rel(T[0]);x=g.x0+a.x-g.p.x;y=g.y0+a.y-g.p.y;pon()}},{passive:false});
+    s.addEventListener('touchend',e=>{if(e.touches.length===0)g=null;else if(e.touches.length===1&&k>1){const a=rel(e.touches[0]);g={tipo:1,p:a,x0:x,y0:y}}},{passive:true})})}
+
+/* admin: cambiar el zoom de cada foto de categoría (Sillas, Sillones, Mesas…) desde la misma web */
+function zoomAdmin(){if(typeof ISADM==='undefined'||!ISADM)return;document.querySelectorAll('.cs a[data-cz]:not(.dup):not([data-czo])').forEach(a=>{a.dataset.czo=1;const n=a.dataset.cz;
+  const z=()=>Math.round((parseFloat(getComputedStyle(a).getPropertyValue('--z'))||1.9)*100);
+  const b=document.createElement('span');b.className='cz-ad';b.innerHTML=`<button type="button" data-czd="-10" aria-label="Menos zoom">−</button><em>${z()}%</em><button type="button" data-czd="10" aria-label="Más zoom">+</button>`;a.appendChild(b);
+  b.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();const k=e.target.closest('[data-czd]');if(!k)return;const v=Math.max(50,Math.min(400,z()+ +k.dataset.czd));
+    document.querySelectorAll(`.cs a[data-cz="${CSS.escape(n)}"]`).forEach(x=>x.style.setProperty('--z',v/100));b.querySelector('em').textContent=v+'%';if(typeof CFGT!=='undefined')CFGT['cat_zoom_'+n]=String(v);
+    clearTimeout(b._t);b._t=setTimeout(async()=>{try{const {error}=await sbInit().from('config_tienda').upsert({key:'cat_zoom_'+n,value:String(v)});if(typeof toast==='function')toast(error?'No se pudo guardar el zoom':'Zoom de '+n+' guardado: '+v+'%')}catch(_){}},700)},true)})}
+new MutationObserver(()=>setTimeout(zoomAdmin,300)).observe(document.getElementById('app')||document.body,{childList:true});setTimeout(zoomAdmin,1500);setTimeout(zoomAdmin,4000);
+})();
