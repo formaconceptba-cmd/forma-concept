@@ -259,3 +259,13 @@ html.xc-on input,html.xc-on textarea,html.xc-on select,html.xc-on [contenteditab
 /* FRM: circulitos 30% más arriba */
 .std3 .dots{bottom:42px!important}
 @media(max-width:720px){.std3 .dots{bottom:26px!important}}
+
+/* ===== Notas, quinta tanda ===== */
+/* selector: los tres óvalos del mismo ancho, así el texto queda centrado en el negro */
+.csw-t{display:grid!important;grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
+.csw-t button{min-width:0!important;padding:12px 26px!important;text-align:center;text-decoration:none!important}
+.csw-t button:hover{text-decoration:none!important}
+@media(max-width:720px){.csw-t button{padding:11px 16px!important}}
+/* el título de la colección más cerca de lo de arriba (centrado entre los circulitos y el texto) */
+.csw .clh{padding-top:14px!important}
+@media(max-width:720px){.csw .clh{padding-top:10px!important}}
