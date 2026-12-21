@@ -14,7 +14,7 @@ function medir(z){const car=z.querySelector('#car'),sec=z.querySelector('#estudi
   z.classList.toggle('zr-off',sec.scrollHeight>innerHeight+4)}
 function zoom(){const z=document.getElementById('zr');if(!z||QUIETO)return;const car=z.querySelector('#car'),sec=z.querySelector('#estudio');if(!car||!sec)return;
   if(!base||base.z!==z)medir(z);if(z.classList.contains('zr-off')){car.style.transform='';return}
-  const r=z.getBoundingClientRect(),antes=innerHeight*.3,run=z.offsetHeight-innerHeight+antes,p=suave(lim((antes-r.top)/run));
+  const r=z.getBoundingClientRect(),antes=innerHeight*.3,run=z.offsetHeight-innerHeight+antes-innerHeight*.6,p=suave(lim((antes-r.top)/run));
   const st=sec.getBoundingClientRect().top,W=sec.clientWidth,H=innerHeight,S=Math.max(W/base.w,H/base.h)*1.002,k=1+(S-1)*p;
   const dx=(W/2-(base.x+base.w/2))*p,dy=((H/2-st)-(base.y+base.h/2))*p;
   car.style.transform=`translate(${dx}px,${dy}px) scale(${k})`;
@@ -24,14 +24,17 @@ function zoom(){const z=document.getElementById('zr');if(!z||QUIETO)return;const
 function crecen(){
   document.querySelectorAll('.cl2-im').forEach(el=>{const r=el.getBoundingClientRect();if(r.top>innerHeight+50||r.bottom<-50)return;
     const p=suave(lim((innerHeight-r.top)/(innerHeight*.75)));el.style.transform=`scale(${(.72+.28*p).toFixed(4)})`});
-  document.querySelectorAll('.fn3 .st2-im').forEach(el=>{if(!COMPU()){el.style.transform='';return}const r=el.getBoundingClientRect();if(r.top>innerHeight+50||r.bottom<-50)return;
-    const p=suave(lim((innerHeight-r.top)/(innerHeight*.7)));el.style.transform=`scale(${(.2+.8*p).toFixed(4)})`})}
+  document.querySelectorAll('.fn3 .st2-im').forEach(el=>{const r=el.getBoundingClientRect();if(r.top>innerHeight+50||r.bottom<-50)return;const s0=COMPU()?.2:.6;
+    const p=suave(lim((innerHeight-r.top)/(innerHeight*.7)));el.style.transform=`scale(${(s0+(1-s0)*p).toFixed(4)})`})}
+/* FORMA Nacional (compu): el texto de la derecha arranca un 30% más abajo que la palabra "forma" de la izquierda */
+function nacAlinear(){const k=document.querySelector(".fn3-k"),l=document.querySelector(".fn3-b .lee");if(!k||!l)return;if(!COMPU()){l.style.marginTop="";return}l.style.marginTop="0px";const d=k.getBoundingClientRect().top+k.offsetHeight*.3-l.getBoundingClientRect().top;l.style.marginTop=Math.max(0,Math.round(d))+"px"}
 
 /* galería flotante de la tienda */
 function flota(){document.querySelectorAll('.fgal').forEach(s=>{const r=s.getBoundingClientRect();if(r.bottom<-200||r.top>innerHeight+200)return;
   const p=(innerHeight-r.top)/(innerHeight+r.height);s.querySelectorAll('.fg-col').forEach(c=>{c.style.transform=`translateY(${((p-.5)*(+c.dataset.v||0)*900).toFixed(1)}px)`})})}
 
 let raf=0;const tick=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;zoom();if(!QUIETO){crecen();flota()}})};
+let nacT=0;const nac=()=>{clearTimeout(nacT);nacT=setTimeout(nacAlinear,120)};addEventListener("resize",nac);new MutationObserver(()=>{nac();setTimeout(nacAlinear,1200)}).observe(document.getElementById("app")||document.body,{childList:true});nac();
 addEventListener('scroll',tick,{passive:true});
 addEventListener('resize',()=>{base=null;tick()},{passive:true});
 new MutationObserver(()=>{base=null;setTimeout(tick,80);setTimeout(tick,700);setTimeout(flechas,100)}).observe(document.getElementById('app')||document.body,{childList:true});

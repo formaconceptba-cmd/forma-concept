@@ -184,7 +184,7 @@ body.home .c .ph{background:#fff!important}
 .cl2-d button::before,.std3 .dots button::before{width:7px!important;height:7px!important}
 .std3 .dots{bottom:24px!important}
 /* FORMA Nacional: el texto arranca a la altura de la palabra "forma"; las fotos crecen al bajar */
-@media(min-width:721px){.fn3-b .lee{margin-top:45px}.fn3 .st2-im{transform-origin:center top;will-change:transform}}
+@media(min-width:721px){.fn3 .st2-im{transform-origin:center top;will-change:transform}}
 /* pie: al pasar el mouse, blanco y en negrita */
 .ftr .f-acc a:hover,.ftr .f-tie a:hover,.ftr .f-frm a:hover,.ftr .f-con a:hover{color:#fff!important;font-weight:600!important;background:none!important}
 /* cursor en cruz; sobre fotos y videos se pone negro */
@@ -201,3 +201,46 @@ html.xc-on input,html.xc-on textarea,html.xc-on select,html.xc-on [contenteditab
 #xc.foto::after{left:-1px;width:2px;top:-13px;height:26px}
 /* "forma" que sube de la pantalla de carga al encabezado */
 .ld-fly{position:fixed;z-index:90;margin:0;display:flex;align-items:center;justify-content:center;transform-origin:center;pointer-events:none;color:var(--ink);transition:transform 1.15s cubic-bezier(.7,0,.2,1),color 1.15s ease,opacity .3s}
+
+/* ===== Notas, tercera tanda (y celular) ===== */
+:root{--bg:#FDFDFC}
+/* FRM: al llegar al máximo, la foto queda quieta un rato antes de seguir; circulitos más arriba */
+.zr{height:calc(100svh + 180vh)!important}
+.std3 .dots{bottom:32px!important}
+/* categorías: fondo blanco, productos un poco más abajo y al pasar el mouse crecen 25% */
+.cs a{background:#fff!important}
+.cs a.w img{padding:5% 0 7%!important}
+.cs a.w:hover img{transform:scale(1)!important}
+/* Destacados: centrado entre las categorías y los productos, con la letra de FORMA */
+.dst{padding-top:34px!important}
+.dst h3{margin:0 0 34px!important;align-items:baseline}
+.dst h3>span:first-child,.dst h3>[data-tx]:first-child{font-family:"Outfit","Inter Tight",sans-serif!important;font-size:clamp(24px,2.2vw,34px)!important;font-weight:500!important;letter-spacing:-.02em!important;text-transform:none!important}
+.clh h2,.clh h2 *{font-family:"Outfit","Inter Tight",sans-serif!important;font-weight:500!important;letter-spacing:-.02em!important}
+/* selector Acero / Madera */
+.csw{position:relative}
+.csw-t{position:relative;display:flex;width:max-content;margin:40px auto 0;padding:5px;border:1px solid var(--line);border-radius:99px;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.05)}
+.csw-t button{position:relative;z-index:1;min-width:132px;padding:12px 28px;border:0;border-radius:99px;background:none;font:500 15px/1 "Outfit","Inter Tight",sans-serif;letter-spacing:.01em;color:var(--soft);cursor:pointer;transition:color .45s}
+.csw-t button.on{color:#fff}
+.csw-t i{position:absolute;z-index:0;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:99px;background:var(--ink);transition:transform .55s cubic-bezier(.65,0,.35,1)}
+.csw-t.dos i{transform:translateX(100%)}
+.csw-g{display:grid}
+.csw-p{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1),visibility 0s .7s}
+.csw-p.on{opacity:1;visibility:visible;transform:none;transition:opacity .7s ease .1s,transform .8s cubic-bezier(.2,.7,.2,1) .1s,visibility 0s}
+.csw .clh{padding-top:28px!important}
+
+/* ---- celular ---- */
+@media(max-width:720px){
+ .csw-t{margin-top:30px}.csw-t button{min-width:112px;padding:11px 22px;font-size:14px}
+ .dst{padding-top:26px!important}.dst h3{margin-bottom:22px!important}
+ .clh-b{transition:color .6s!important}.clh-b:active::before{transform:scaleX(1);transform-origin:left center}.clh-b:active{color:#fff}
+ /* sin mouse: las categorías se agrandan apenas al tocarlas */
+ .cs a.w:active img{transform:scale(.9)!important}
+ /* menú: en el celu no hay mouse, así que los links van más oscuros */
+ .mn a{color:#5f5d58!important}
+ .hs-hint{bottom:78px}
+ .cl2-d{bottom:14px!important}
+ .std3 .dots{bottom:20px!important}
+}
+@media(min-width:721px){.fn3-a,.fn3-b{align-self:start!important}}
+@media(max-width:720px){html,body{overflow-x:clip!important}}
+.csw-t button{text-transform:none!important;letter-spacing:.01em!important}
