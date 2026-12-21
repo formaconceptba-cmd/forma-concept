@@ -659,3 +659,24 @@ body.lnd #app>.shop{box-shadow:0 -30px 60px rgba(0,0,0,.12)}
 /* portadas: sombra suave arriba para que el menú blanco se lea sobre fotos claras */
 .colx-sl::before{content:"";position:absolute;left:0;right:0;top:0;height:150px;background:linear-gradient(to bottom,rgba(0,0,0,.38),rgba(0,0,0,0));z-index:2;pointer-events:none}
 @media(min-width:721px){body.sobre .prj{padding-right:0!important}body.sobre .prj>img{justify-self:end!important;margin-left:auto!important;margin-right:0!important}}
+
+/* ---- tanda 12 (21/12/2026) ---- */
+/* colecciones: la portada no ocupa todo el alto, así se asoma lo que sigue */
+body.lnd .colx-sl{height:84svh!important}
+@media(max-width:720px){body.lnd .colx-sl{height:78svh!important}}
+/* después de los productos el fondo ya es blanco: no se vuelve a ver la foto entre bloques */
+body.lnd #app>*:not(.colx){margin-top:0!important;margin-bottom:0!important}
+body.lnd .cta2{padding-top:34px!important;padding-bottom:0!important}
+body.lnd #app{background:linear-gradient(to bottom,transparent 0,transparent 84svh,var(--bg) 84svh)}
+/* al lado del logo, chiquito: "forma comunidad", "forma studio", "forma profesionales" */
+body.cmn:not(.pro) .mark::after{content:"forma comunidad"!important}
+body.frm:not(.pro) .mark::after{content:"forma studio"!important}
+body.pg-pro:not(.pro) .mark::after{content:"forma profesionales"!important}
+body.cmn:not(.pro) .mark::after,body.frm:not(.pro) .mark::after,body.pg-pro:not(.pro) .mark::after{font:400 13px/1 "Outfit","Inter Tight",sans-serif!important;letter-spacing:.01em!important;text-transform:lowercase!important;margin-left:8px!important;white-space:nowrap}
+@media(max-width:720px){body.cmn:not(.pro) .mark::after,body.frm:not(.pro) .mark::after,body.pg-pro:not(.pro) .mark::after{font-size:11px!important;margin-left:5px!important}}
+/* menús de Comunidad, Studio y Profesionales: se leen siempre (fondo blanco y letra negra) */
+.dd-m{background:#fff!important;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.12);padding:12px 18px 6px!important;margin-top:8px}
+.dd-m::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
+.dd-m a,body.sobre.sobre-osc:not(.sol) header .dd-m a,body.home:not(.scrolled) header .dd-m a{color:var(--ink)!important;text-shadow:none!important}
+body.lnd .cta2{max-width:none!important;padding-left:max(var(--gut,40px),calc((100% - 1360px)/2))!important;padding-right:max(var(--gut,40px),calc((100% - 1360px)/2))!important}
+@media(max-width:720px){body.lnd .cta2{padding-left:16px!important;padding-right:16px!important}}
