@@ -269,3 +269,13 @@ html.xc-on input,html.xc-on textarea,html.xc-on select,html.xc-on [contenteditab
 /* el título de la colección más cerca de lo de arriba (centrado entre los circulitos y el texto) */
 .csw .clh{padding-top:14px!important}
 @media(max-width:720px){.csw .clh{padding-top:10px!important}}
+
+/* ===== Notas, sexta tanda ===== */
+/* FRM: el zoom sólo se arma si el navegador lo soporta (lo prende cambios.js con .zr-on); si no, se ve normal */
+.zr:not(.zr-on){height:auto!important}
+.zr:not(.zr-on)>#estudio{position:relative!important;height:auto!important;overflow:visible!important}
+.zr:not(.zr-on) .std3-t>*{opacity:1!important}
+.zr:not(.zr-on) #car{transform:none!important}
+/* categorías: la foto de Sillas 15% más chica para que no tape el texto */
+.cs a[href="#tienda/Sillas"] img{transform:scale(.68)!important}
+.cs a[href="#tienda/Sillas"]:hover img{transform:scale(.85)!important}

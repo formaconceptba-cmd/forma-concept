@@ -9,12 +9,13 @@ const suave=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
 /* FRM Studio: al bajar, la foto se agranda hasta ocupar toda la pantalla y el texto desaparece (al subir, al revés).
    Arranca cuando el bloque está al 30% de llegar arriba. */
 let base=null;
-function medir(z){const car=z.querySelector('#car'),sec=z.querySelector('#estudio');car.style.transform='none';
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function medir(z){z.classList.add('zr-on');const car=z.querySelector('#car'),sec=z.querySelector('#estudio');car.style.transform='none';
   const s=sec.getBoundingClientRect(),c=car.getBoundingClientRect();base={x:c.left-s.left,y:c.top-s.top,w:c.width,h:c.height,z};
-  const K=[...sec.children].map(e=>e.getBoundingClientRect()),alto=Math.max(...K.map(r=>r.bottom))-Math.min(...K.map(r=>r.top));if(!z.classList.contains('zr-x'))z.classList.toggle('zr-off',alto+40>sec.clientHeight||sec.clientHeight>innerHeight+60)}
-function zoom(){const z=document.getElementById('zr');if(!z||QUIETO)return;const car=z.querySelector('#car'),sec=z.querySelector('#estudio');if(!car||!sec)return;
+  const K=[...sec.children].map(e=>e.getBoundingClientRect()),alto=Math.max(...K.map(r=>r.bottom))-Math.min(...K.map(r=>r.top));if(!z.classList.contains('zr-x'))z.classList.toggle('zr-off',alto+40>sec.clientHeight||sec.clientHeight>innerHeight+60);if(z.classList.contains('zr-off'))z.classList.remove('zr-on')}
+function zoom(){const z=document.getElementById('zr');if(!z||QUIETO||IOS)return;const car=z.querySelector('#car'),sec=z.querySelector('#estudio');if(!car||!sec)return;
   if(!base||base.z!==z)medir(z);if(z.classList.contains('zr-off')){car.style.transform='';return}
-  {const zt=z.getBoundingClientRect(),stt=sec.getBoundingClientRect().top;if(zt.top<-60&&zt.bottom>innerHeight+60&&Math.abs(stt)>8){z.classList.add('zr-off','zr-x');car.style.transform='';return}}
+  {const zt=z.getBoundingClientRect(),stt=sec.getBoundingClientRect().top;if(zt.top<-60&&zt.bottom>innerHeight+60&&Math.abs(stt)>8){z.classList.add('zr-off','zr-x');z.classList.remove('zr-on');car.style.transform='';return}}
   const r=z.getBoundingClientRect(),antes=innerHeight*.3,run=z.offsetHeight-innerHeight+antes-innerHeight*.6,p=suave(lim((antes-r.top)/run));
   const st=sec.getBoundingClientRect().top,W=sec.clientWidth,H=innerHeight,S=Math.max(W/base.w,H/base.h)*1.002,k=1+(S-1)*p;
   const dx=(W/2-(base.x+base.w/2))*p,dy=((H/2-st)-(base.y+base.h/2))*p;
