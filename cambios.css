@@ -694,3 +694,23 @@ body.lnd .cta2{max-width:none!important;padding-left:max(var(--gut,40px),calc((1
 .pfx span>*{position:relative}
 .pfx span.ok{background:#ecebe7!important}
 .pfx-ok{margin-left:auto;font-style:normal;font-size:14px;color:var(--ink);font-weight:600}
+
+/* ---- tanda 14 (21/12/2026) ---- */
+/* ficha: cartelito arriba y recuadros que se llenan de a poco (carrito + este producto) */
+.pfx-h{margin:18px 0 8px!important;font-size:12px!important;color:var(--soft)!important;text-transform:none!important;letter-spacing:0!important}
+.pfx{margin-top:0!important;cursor:default!important}
+.pfx>button{position:relative;display:block;padding:0;border:1px solid var(--line);border-radius:4px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit;overflow:visible}
+.pfx>button::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--f,0%);background:#ecebe7;border-radius:3px;transition:width 1.4s cubic-bezier(.45,.05,.3,1)}
+.pfx .pfx-i{position:relative;display:flex!important;align-items:center;gap:12px;padding:16px 14px!important;border:0!important;background:none!important;font-size:14px;line-height:1.3}
+.pfx .pfx-i b{font-weight:400}
+.pfx-ok{margin-left:auto;font-style:normal;font-weight:600;opacity:0;transform:scale(.4);transition:opacity .4s .9s,transform .4s .9s}
+.pfx>button.ok .pfx-ok{opacity:1;transform:none}
+.pfx-tip{position:absolute;z-index:20;left:0;right:0;bottom:calc(100% + 8px);padding:10px 12px;border-radius:8px;background:#141414;color:#fff;font:13px/1.4 inherit;font-style:normal;text-transform:none;letter-spacing:0;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .2s,transform .2s,visibility .2s;pointer-events:none}
+.pfx>button:hover .pfx-tip,.pfx>button:focus-visible .pfx-tip{opacity:1;visibility:visible;transform:none}
+@media(max-width:720px){.pfx .pfx-i{padding:14px 10px!important;gap:9px;font-size:12.5px}.pfx-tip{font-size:12px}}
+/* cuando se llega a un beneficio, titila en negrita */
+@keyframes pfxPum{0%,100%{font-weight:400}20%,60%{font-weight:600;color:var(--ink)}40%,80%{font-weight:400}}
+.pfx>button.pum b{animation:pfxPum 1.6s ease 1.1s}
+.pfx>button.pum{animation:pfxBox 1.6s ease 1.1s}
+@keyframes pfxBox{0%,40%,80%,100%{box-shadow:none}20%,60%{box-shadow:0 0 0 2px var(--ink)}}
+.pdp .pcu.pum{animation:pfxPum 1.6s ease}

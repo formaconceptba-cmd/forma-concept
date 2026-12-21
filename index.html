@@ -856,7 +856,7 @@ body.ckp header,body.ckp .ftr,body.ckp .pbar{display:none!important}
 .ftr .fb{margin-top:40px}
 .ftr .wm{color:rgba(255,255,255,.92)!important;margin:40px 0 0!important}
 </style>
-<link rel="stylesheet" href="cambios.css?v=24">
+<link rel="stylesheet" href="cambios.css?v=25">
 <script>
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('a,button,summary');if(!el||el.classList.contains('lpz')||el.dataset.nopz)return;
   if(el.querySelector('img,video')||el.closest('.csw-t,.cm-fq,.pmod,.prb,.full,.cs,.c,.fpg-d,.dots,.car,.vk-m,.ico,.mn,.dd-m,.fgal,.ftr')||!el.textContent.trim()||el.offsetHeight>70)return;
@@ -1046,10 +1046,23 @@ function pagoTxt(p){const T=TRT(),cp=cuPromo();return `${p.price?`<p><b>${CU()} 
 /* ficha: 4 recuadros con los beneficios (en vez de "Medios de pago") */
 const IC_BANK='<svg width="16" height="15" viewBox="0 0 16 15" fill="none" stroke="currentColor"><path d="M1 5.5 8 1.5l7 4M2.5 6v6M6 6v6M10 6v6M13.5 6v6M1 13.5h14"/></svg>';
 const IC_PIN='<svg width="13" height="16" viewBox="0 0 13 16" fill="none" stroke="currentColor"><path d="M6.5 15S1 9.6 1 6a5.5 5.5 0 0 1 11 0c0 3.6-5.5 9-5.5 9Z"/><circle cx="6.5" cy="6" r="2"/></svg>';
+/* ficha: recuadros de beneficios. Se llenan en gris según lo que llevás (carrito + este producto) y se actualizan solos al cambiar el carrito */
+function pfxBase(p){const sub=subCarrito();return cart.some(l=>l.id===p.id)?sub:sub+p.price}
 function pfx(p){if(!p.price||esProfT())return '';const T=CUT(),Tr=TRT(),g=envGratisDesde(),top=Tr?Tr[Tr.length-1]:null;
-  const B=[...T.map(t=>[IC_CARD,`${t.n} cuotas sin interés`,t.desde]),[IC_TRUCK,'Envío gratis',g],[IC_BANK,top?`${top[1]}% off por transferencia`:'Descuento por transferencia',top?top[0]:0]];
-  /* cada recuadro se llena en gris clarito según cuánto le falta a este producto para ese beneficio; lleno = lo tiene (con tilde) */
-  return `<button type="button" class="pfx" data-promos aria-label="Ver promociones">${B.map(([i,t,d])=>{const f=d>0?Math.min(1,p.price/d):1;return `<span class="${f>=1?'ok':''}" style="--f:${Math.round(f*100)}%">${i}<b>${t}</b>${f>=1?'<i class="pfx-ok" aria-label="Incluido">✓</i>':''}</span>`}).join('')}</button>`}
+  const B=[...T.map(t=>[IC_CARD,`${t.n} cuotas sin interés`,t.desde,'cu',t.n]),[IC_TRUCK,'Envío gratis',g,'env'],[IC_BANK,top?`${top[1]}% off por transferencia`:'Descuento por transferencia',top?top[0]:0,'tr',top?top[1]:0]];
+  return `<p class="pfx-h">Sumá productos a tu carrito para acceder a estas promociones.</p><div class="pfx" data-pid="${esc(p.id)}">${B.map(([i,t,d,k,n])=>`<button type="button" data-promos data-d="${d}" data-k="${k}" data-n="${n||''}" style="--f:0%"><span class="pfx-i">${i}<b>${t}</b><i class="pfx-ok" aria-hidden="true">✓</i></span><em class="pfx-tip"></em></button>`).join('')}</div>`}
+function pfxUpd(anim){const w=document.querySelector('.pfx[data-pid]');if(!w)return;const p=byId(w.dataset.pid);if(!p)return;const base=pfxBase(p),en=cart.some(l=>l.id===p.id);
+  w.querySelectorAll('[data-d]').forEach(b=>{const d=+b.dataset.d,f=d>0?Math.min(1,base/d):1,ok=f>=1,k=b.dataset.k,n=b.dataset.n,falta=ars(Math.max(0,d-base));
+    const was=b.classList.contains('ok');b.classList.toggle('ok',ok);b.style.setProperty('--f',Math.round(f*100)+'%');
+    b.querySelector('.pfx-tip').textContent=k==='cu'?(ok?`Ya tenés ${n} cuotas sin interés: pagás con tarjeta de crédito en ${n} cuotas de ${ars(base/n)}${en?'':' sumando este producto'}.`:`En compras desde ${ars(d)}. Sumando ${falta} más al carrito, pagás en ${n} cuotas sin interés.`)
+      :k==='env'?(ok?'Tu compra tiene envío gratis.':`Envío gratis en compras desde ${ars(d)}. Te faltan ${falta}.`)
+      :(ok?`Pagando con transferencia tenés ${n}% off.`:`${n}% off pagando con transferencia en compras desde ${ars(d)}. Te faltan ${falta}.`);
+    if(ok&&!was&&!anim){b.classList.remove('pum');void b.offsetWidth;b.classList.add('pum')}});
+  const c=document.querySelector('.pdp .pcu');if(c){const N=cuMonto(base),old=+c.dataset.n||0;c.dataset.n=N;c.textContent=`en ${N} cuotas sin interés de ${ars(p.price/N)}`;if(old&&N>old){c.classList.remove('pum');void c.offsetWidth;c.classList.add('pum')}}}
+/* cada vez que entrás a un producto los recuadros arrancan vacíos y se llenan de a poco; si cambia el carrito, se actualizan */
+new MutationObserver(()=>{const w=document.querySelector('.pfx[data-pid]');if(!w||w.dataset.go)return;w.dataset.go=1;const c=document.querySelector('.pdp .pcu');if(c)c.dataset.n=cuMonto(pfxBase(byId(w.dataset.pid)));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>pfxUpd(true),250)))}).observe(document.getElementById('app'),{childList:true,subtree:true});
+{const n=document.getElementById('cartN');if(n)new MutationObserver(()=>pfxUpd()).observe(n,{childList:true,characterData:true,subtree:true})}
 function retiroTxt(){const c=typeof CFGT!=='undefined'?CFGT:{};return `Retiro sin costo en el depósito${c.retiro_dir?' ('+esc(c.retiro_dir)+')':''}, coordinando antes el día y horario.`}
 /* barra del carrito y del checkout: cuánto falta para cada beneficio (escalones de transferencia y envío gratis) */
 function MIL(){const M=[],T=TRT(),g=envGratisDesde(),r=RG();if(T)T.forEach(([d,q])=>M.push([d,q+'% off con transferencia',q+'% off transf.']));if(g)M.push([g,'envío gratis','Envío gratis']);CUT().forEach(t=>M.push([t.desde,t.n+' cuotas sin interés',t.n+' cuotas sin int.']));if(r)M.push([r.d,r.t.charAt(0).toLowerCase()+r.t.slice(1),r.t]);
