@@ -650,7 +650,7 @@ body.fopen{overflow:hidden}
 .ask .ask-g{margin-top:18px;padding:0!important;grid-template-columns:repeat(4,minmax(0,1fr));text-align:left}
 @media (max-width:720px){.ask{padding:28px 12px 24px}.ask .ask-g{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 <script src="provincias.js"></script>
-<link rel="stylesheet" href="tienda2.css?v=15"><script src="tienda2.js?v=6" defer></script><script src="cambios.js?v=5" defer></script>
+<link rel="stylesheet" href="tienda2.css?v=15"><script src="tienda2.js?v=6" defer></script><script src="cambios.js?v=6" defer></script>
 
 <style>
 /* cursor más chico */
@@ -856,10 +856,10 @@ body.ckp header,body.ckp .ftr,body.ckp .pbar{display:none!important}
 .ftr .fb{margin-top:40px}
 .ftr .wm{color:rgba(255,255,255,.92)!important;margin:40px 0 0!important}
 </style>
-<link rel="stylesheet" href="cambios.css?v=11">
+<link rel="stylesheet" href="cambios.css?v=14">
 <script>
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('a,button,summary');if(!el||el.classList.contains('lpz')||el.dataset.nopz)return;
-  if(el.querySelector('img,video')||el.closest('.csw-t,.full,.cs,.c,.fpg-d,.dots,.car,.vk-m,.ico,.mn,.dd-m,.fgal,.ftr')||!el.textContent.trim()||el.offsetHeight>70)return;
+  if(el.querySelector('img,video')||el.closest('.csw-t,.cm-fq,.pmod,.prb,.full,.cs,.c,.fpg-d,.dots,.car,.vk-m,.ico,.mn,.dd-m,.fgal,.ftr')||!el.textContent.trim()||el.offsetHeight>70)return;
   const cs=getComputedStyle(el),bg=cs.backgroundColor;if(bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent')return;if(parseFloat(cs.borderBottomWidth)>0||parseFloat(cs.borderTopWidth)>0||cs.textDecorationLine==='underline')return;
   el.classList.add('lpz');if(cs.position==='static')el.classList.add('lpzr')},true);
 </script>
@@ -1218,7 +1218,7 @@ function fresnoEscena(){const a='fresno/assets/';return `<section class="forma-s
 /* FORMA Nacional: como FRM Studio pero al revés (fotos a la izquierda, texto a la derecha) */
 function fnac(){if(!P.some(p=>p.fam==='Nacional'))return '';const I=[1,2,3].map(i=>FX('nacional_'+i,'nac_'+i));
   return `<section class="fn3" id="fnac"><div class="fn3-a"><span class="fn3-k"><b class="lgf">forma</b> <span class="fn3-n">Nacional</span></span></div><div class="fn3-b"><div class="lee">${tx('fnac_p2','Conocé las piezas de FORMA diseñadas y fabricadas en Buenos Aires, por talleres con los que trabajamos hace años. Algunas están en stock para entrega inmediata y otras se hacen a pedido, en la medida y terminación que elijas.','p')}</div></div><div class="fn3-s ap2"><h2>Hecho en <b>Argentina</b>, a tu medida</h2></div>
-   <div class="fn3-im"><div class="fn3-bt">${ob2('#nacional','fnac_b','Ver FORMA Nacional')}</div><div class="st2-im">${I.map(s=>`<img class="ap2" src="${src(s)}" alt="FORMA Nacional: muebles hechos en Buenos Aires" loading="lazy">`).join('')}</div></div></section>`}
+   <div class="fn3-im"><div class="fn3-bt">${ob2('#nacional','fnac_b','Ver FORMA Nacional')}</div><div class="fn3-st"><div class="fn3-cl" aria-hidden="true">${[...new Set(P.filter(p=>p.fam==='Nacional').flatMap(p=>[p.img,...((p.vfotos||[])[0]||[])]).filter(Boolean))].filter(u=>!I.includes(u)).slice(0,9).map((u,i)=>`<img src="${src(u)}" alt="" loading="lazy" style="--i:${i}">`).join('')}</div><div class="st2-im">${I.map(s=>`<img src="${src(s)}" alt="FORMA Nacional: muebles hechos en Buenos Aires" loading="lazy">`).join('')}</div></div></div></section>`}
 let carNI=0,carNT=null;
 function carNGo(i){const c=document.getElementById('carN');if(!c)return;const im=c.querySelectorAll('img');carNI=(i+im.length)%im.length;im.forEach((m,j)=>m.classList.toggle('on',j===carNI));c.querySelectorAll('[data-carn]').forEach((b,j)=>b.classList.toggle('on',j===carNI))}
 function carNStart(){clearInterval(carNT);const c=document.getElementById('carN');if(!c||REDUCED)return;carNT=setInterval(()=>{if(!document.getElementById('carN'))return clearInterval(carNT);if(!c.matches(':hover'))carNGo(carNI+1)},3200)}
@@ -1557,7 +1557,7 @@ function viewShop(f){
   const lnd=f==='Todos'&&selF.size===1&&!selK.size&&!selC.size&&COLX[[...selF][0]]?colLanding([...selF][0]):'';
   return `${lnd}<div class="shop">
    <div class="smain"><div class="shead shead2"><div><nav class="bc"><a href="#inicio">Inicio</a> . <span>${esc(tit)}</span></nav><h1>${esc(tit)}</h1></div><div class="sbar"><div class="fwrap"><button class="fbtn" data-ftog aria-expanded="${FOPEN}">Filtrar${nf?` (${nf})`:''}<svg width="13" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor"><path d="M0 2h14M0 6h14M0 10h14"/><circle cx="4" cy="2" r="1.6" fill="#F7F7F5"/><circle cx="10" cy="6" r="1.6" fill="#F7F7F5"/><circle cx="6" cy="10" r="1.6" fill="#F7F7F5"/></svg></button>${FOPEN&&PF?`<div class="fmod fx" role="dialog" aria-label="Filtrar y ordenar"><div class="fmh"><span>Filtrar y ordenar</span><button data-ftog aria-label="Cerrar">×</button></div><div class="fmb" id="fmb">${fBody()}</div><div class="fmf"><button type="button" class="fclr2" data-fclr2>Limpiar filtros</button><button type="button" class="fapl" data-fapl>Ver productos</button></div></div>`:''}</div>${ord}</div></div>
-   ${selF.has('Nacional')?'<p class="nac">Colección Nacional: piezas únicas, hechas en Argentina.</p>':''}${items.length||selF.has('Nacional')?body:'<p class="nac">No hay piezas con esa combinación.</p>'}</div></div>${fgal()}
+   ${selF.has('Nacional')?'<p class="nac">Colección Nacional: piezas únicas, hechas en Argentina.</p>':''}${items.length||selF.has('Nacional')?body:'<p class="nac">No hay piezas con esa combinación.</p>'}</div></div>${lnd?fgal2([...selF][0]):fgal()}
 `;
 }
 /* Galería flotante al final de la tienda: fotos en ambientes que se mueven a distinta velocidad al bajar, con opiniones de clientes.
@@ -1588,14 +1588,63 @@ const COLX={
   proc:[['La madera','Fresno elegido por su veta y su resistencia.','fresno-comedor'],['El armado','Uniones pensadas para que la pieza sea firme y dure años.','prj_cocina-madera'],['La terminación','Una terminación que protege la madera sin tapar su textura.','ctx_reunir']],
   esp:['fresno-comedor','prj_cocina-madera','ctx_reunir'],cuid:'Limpiá con un paño seco o apenas húmedo. Evitá el sol directo y el calor fuerte cerca de la madera.'}};
 function colLanding(f){const c=COLX[f];if(!c)return '';const k='col_'+f.toLowerCase()+'_',im=(n,d)=>src(FX(k+n,d));
+  const S=[...new Set([c.hero,...c.esp,...c.proc.map(x=>x[2])])].slice(0,6);
   return `<div class="colx">
-   <section class="colx-h"><img src="${im('portada',c.hero)}" alt="Colección ${esc(c.t)} en un ambiente" loading="eager"><div class="colx-ht"><span class="k">Colección</span>${tx(k+'t',c.t,'h1')}${tx(k+'lead',c.lead,'p')}<a class="ob" href="#colx-p">Ver las piezas</a></div></section>
-   <section class="colx-s"><div class="colx-sh"><span class="k">Cómo se hace</span>${tx(k+'proc_t','Del dibujo a tu casa','h2')}</div>
-    <div class="colx-p">${c.proc.map(([t,p,i],j)=>`<div class="ap2"><div class="colx-pi"><img src="${im('proc'+(j+1),i)}" alt="" loading="lazy"></div><span class="cm-n">${String(j+1).padStart(2,'0')}</span>${tx(k+'proc'+(j+1)+'_t',t,'h3')}${tx(k+'proc'+(j+1)+'_p',p,'p')}</div>`).join('')}</div></section>
-   <section class="colx-s"><div class="colx-sh"><span class="k">En espacios</span>${tx(k+'esp_t','Así se ve en casa','h2')}</div>
-    <div class="colx-e">${c.esp.map((i,j)=>`<div class="ap2"><img src="${im('esp'+(j+1),i)}" alt="Colección ${esc(c.t)} en un ambiente" loading="lazy"></div>`).join('')}</div></section>
-   <section class="colx-c"><span class="k">Cuidados</span>${tx(k+'cuid',c.cuid,'p')}</section>
-   <div id="colx-p"></div></div>`}
+   <section class="colx-h colx-sl"><div class="colx-ims">${S.map((d,i)=>`<img class="${i?'':'on'}" src="${im(i?'sl'+i:'portada',d)}" alt="Colección ${esc(c.t)} en un ambiente" ${i?'loading="lazy"':'loading="eager"'}>`).join('')}</div>
+    <div class="colx-ht"><span class="k">Colección</span>${tx(k+'t',c.t,'h1')}${tx(k+'lead',c.lead,'p')}</div>
+    ${S.length>1?`<div class="dots colx-d">${S.map((x,i)=>`<button type="button" class="${i?'':'on'}" data-colx="${i}" aria-label="Ver foto ${i+1}"></button>`).join('')}</div>`:''}</section>
+   ${prBanner()}</div>`}
+/* banner finito con todas las promociones, abajo de la foto de cada colección */
+function promosLista(){const L=[['Devolución gratis','Si no estás conforme, tenés 10 días desde que lo recibís para devolverlo. El envío de vuelta corre por nuestra cuenta.',0,'Devolución gratis']];
+  L.push([CU()+' cuotas sin interés','Con tarjeta de crédito, en cualquier compra.',0,CU()+' cuotas sin interés']);
+  CUT().forEach(t=>L.push([t.n+' cuotas sin interés','Con tarjeta de crédito, en compras desde '+ars(t.desde)+'.',t.desde,t.n+' cuotas sin interés desde '+corto(t.desde)]));
+  const T=TRT();if(T)T.forEach(([d,q])=>L.push([q+'% off con transferencia','Pagando con transferencia bancaria, en compras desde '+ars(d)+'.',d,q+'% off con transferencia']));
+  const g=envGratisDesde();if(g)L.push(['Envío gratis','En compras desde '+ars(g)+'.',g,'Envío gratis desde '+corto(g)]);
+  const r=RG();if(r)L.push([r.t,'Te lo sumamos a tu pedido en compras desde '+ars(r.d)+'.',r.d,r.t+' desde '+corto(r.d)]);
+  return L}
+function prBanner(){if(esProfT())return '';const L=promosLista();
+  return `<div class="prb"><div class="prb-t"><div class="prb-s">${[...L,...L].map((x,i)=>`<span${i>=L.length?' aria-hidden="true"':''}>${esc(x[3])}</span>`).join('')}</div></div><button type="button" class="prb-b" data-promos>Ver promociones</button></div>`}
+function subCarrito(){return cart.reduce((a,l)=>{const p=byId(l.id);return p?a+precioCk(p,false)*l.q:a},0)}
+function abrirPromos(){document.getElementById('pmod')?.remove();const L=promosLista(),sub=subCarrito();
+  const d=document.createElement('div');d.id='pmod';d.className='pmod';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Promociones');
+  d.innerHTML=`<div class="pmod-c"><button type="button" class="pmod-x" aria-label="Cerrar">×</button><h2>Promociones</h2><p class="pmod-s">Todo lo que podés aprovechar comprando en FORMA y cómo acceder.</p>
+   <ul class="pmod-l">${L.map(x=>`<li class="${x[2]&&sub>=x[2]||!x[2]?'ok':''}"><i></i><div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div></li>`).join('')}</ul>
+   <div class="pmod-a"><h3>Promociones alcanzadas con tu carrito</h3>${cart.length?`<p class="pmod-s">Tu carrito: <b>${ars(sub)}</b></p>${barra(sub)}`:`<p class="pmod-s">Todavía no agregaste productos. Cuando sumes, acá vas a ver qué promociones vas alcanzando.</p>${barra(0)}`}</div>
+   <button type="button" class="buy pmod-ok">Seguir viendo</button></div>`;
+  document.body.appendChild(d);requestAnimationFrame(()=>{d.classList.add('on');animBar(d,200)});
+  const x=()=>{d.classList.remove('on');setTimeout(()=>d.remove(),300)};d.querySelector('.pmod-x').onclick=x;d.querySelector('.pmod-ok').onclick=x;d.addEventListener('click',e=>{if(e.target===d)x()})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-promos]');if(b){e.preventDefault();abrirPromos()}});
+/* fotos de la portada de la colección: pasan solas y con los circulitos */
+function colxIr(i){const w=document.querySelector('.colx-sl');if(!w)return;const im=[...w.querySelectorAll('.colx-ims img')];if(!im.length)return;i=(i+im.length)%im.length;im.forEach((m,j)=>m.classList.toggle('on',j===i));w.querySelectorAll('[data-colx]').forEach((b,j)=>b.classList.toggle('on',j===i));w._t=Date.now()}
+setInterval(()=>{const w=document.querySelector('.colx-sl');if(!w||document.hidden||Date.now()-(w._t||0)<3000)return;const im=[...w.querySelectorAll('.colx-ims img')];colxIr(im.findIndex(x=>x.classList.contains('on'))+1)},4000);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-colx]');if(b)colxIr(+b.dataset.colx)});
+document.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('[data-colx]');if(b)colxIr(+b.dataset.colx)});
+{let x0=null;document.addEventListener('touchstart',e=>{if(e.target.closest&&e.target.closest('.colx-sl'))x0=e.touches[0].clientX},{passive:true});document.addEventListener('touchend',e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40){const im=[...document.querySelectorAll('.colx-ims img')];colxIr(im.findIndex(x=>x.classList.contains('on'))+(d<0?1:-1))}},{passive:true})}
+/* "En casas de verdad" de cada colección: fotos en ambientes que se acomodan en línea al bajar, con la reseña de un cliente abajo.
+   Las reseñas son de EJEMPLO: sólo las ven los admins hasta que se carguen las reales y se prenda testimonios_on=1. */
+const GAL2={Acero:['home_acero_2','home_acero_1','lnd_hero','hv_varilla','home_acero_3','hv_voladiza'],Laca:['laca_ambiente','ln_laca'],Fresno:['fresno-comedor','hv_envolvente','prj_cocina-madera','hv_linea','ctx_reunir','ctx_pause']};
+const RES={Acero:[[5,'Silla Varilla','Las compramos para el balcón y pasaron todo el invierno sin una marca. Son livianas y el color queda hermoso con las plantas.','Valeria M., Palermo'],
+  [5,'Silla Voladiza','Pensé que iba a ser incómoda y es al revés: tiene un rebote suave que se agradece en las sobremesas largas. Muy firme.','Diego R., Villa Urquiza'],
+  [5,'Mesa Acanalada 100','Es más linda en persona que en las fotos. Las acanaladuras le dan textura y la pintura es pareja. Entramos justo cuatro.','Sofía L., Belgrano'],
+  [4,'Mesa Acanalada 60','Chiquita y muy estable. Le saco una estrella porque tardó unos días más de lo que esperaba, pero me avisaron siempre por WhatsApp.','Pablo G., Caballito'],
+  [5,'Mesa ratona Disco','La pusimos en el living y no la movimos más. Se limpia con un trapo húmedo y queda como nueva.','Lucía F., Núñez'],
+  [5,'Mesa auxiliar Disco','La tengo al lado del sillón para el café y un libro. Simple, bien terminada y del tamaño justo.','Martina A., San Isidro']],
+ Laca:[[5,'Mesa Facetada','El brillo de la laca es impresionante, refleja la luz de la ventana todo el día. Nos ayudaron a elegir la medida por WhatsApp.','Carolina P., Recoleta'],
+  [5,'Mesa baja Triángulo','Es la pieza por la que todos preguntan cuando vienen a casa. La forma es distinta en el mejor sentido.','Tomás B., Colegiales'],
+  [4,'Mesa baja Orgánica','Hermosa. Hay que usar posavasos porque la laca marca si dejás algo mojado, pero eso ya te lo avisan.','Julieta S., Vicente López'],
+  [5,'Mesa ratona Reflejo','Llegó perfectamente embalada, sin un rayón. El color en persona es todavía más profundo.','Nicolás V., Almagro'],
+  [5,'Mesa Facetada','Valió la espera de la preventa. Es firme y la terminación es impecable incluso de cerca.','Andrea C., Olivos'],
+  [5,'Mesa baja Orgánica','Le cambió la cara al living: la forma suaviza todo y combina con lo que ya teníamos.','Federico M., Palermo']],
+ Fresno:[[5,'Butaca Envolvente','Es de esas butacas en las que te quedás leyendo una hora sin darte cuenta. La veta de la madera es hermosa.','Inés R., Belgrano'],
+  [5,'Butaca Línea','Liviana, cómoda y muy bien hecha. La pusimos en el dormitorio y quedó de revista.','Gonzalo T., Palermo'],
+  [4,'Butaca Plano','Muy linda y sólida. El armado fue fácil, aunque un tornillo venía un poco duro.','Paula N., Saavedra'],
+  [5,'Silla Tallo','Compramos cuatro para el comedor. Son cómodas y la calidad de la madera se nota al tacto.','Ezequiel D., Martínez'],
+  [5,'Mesa ratona Círculo','La madera es cálida y la terminación no le tapa la textura. Combina con todo.','Camila O., Villa Crespo'],
+  [5,'Banco Lámina','Lo usamos en la entrada para sentarnos a ponernos los zapatos. Simple y perfecto.','Rodrigo H., Coghlan']]};
+const estrellas=n=>`<span class="st" aria-label="${n} de 5 estrellas">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`;
+function fgal2(f){const G=GAL2[f];if(!G)return fgal();const R=RES[f]||[],ver=CFGT.testimonios_on==='1'||ISADM,ej=CFGT.testimonios_on!=='1',k='g2_'+f.toLowerCase()+'_';
+  return `<section class="fg2" aria-label="En casas de verdad"><div class="fgal-h">${tx(k+'t','En casas de verdad','h2')}${tx(k+'p','Así se ven nuestros muebles en los espacios de quienes ya nos eligieron.','p')}</div>
+   <div class="fg2-l">${R.map((r,i)=>{const d=G[i]||(P.find(p=>p.fam===f&&title(p).startsWith(r[1]))||P.find(p=>p.fam===f&&p.img)||{}).img||G[0];return `<figure class="fg2-i" style="--i:${i}"><div class="fg2-f${G[i]?'':' fg2-pr'}"><img src="${esc(src(FX(k+(i+1),d)))}" alt="Muebles FORMA en un ambiente" loading="lazy"></div>${ver&&r?`<figcaption>${ej?'<span class="fg-ej">Ejemplo · sólo lo ves vos</span>':''}${estrellas(r[0])}<p>${tx(k+'r'+(i+1),r[2],'span')}</p><small>${tx(k+'n'+(i+1),r[3],'span')} · ${esc(r[1])}</small></figcaption>`:''}</figure>`}).join('')}</div></section>`}
 
 const FLB={Fresno:'Madera',Acero:'Acero',Laca:'Laqueados',Nacional:'Nacional'};
 let PF=null,SHOPF='Todos',selK=new Set();

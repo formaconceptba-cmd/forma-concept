@@ -16,7 +16,7 @@ function medir(z){z.classList.add('zr-on');const car=z.querySelector('#car'),sec
 function zoom(){const z=document.getElementById('zr');if(!z||QUIETO||IOS)return;const car=z.querySelector('#car'),sec=z.querySelector('#estudio');if(!car||!sec)return;
   if(!base||base.z!==z)medir(z);if(z.classList.contains('zr-off')){car.style.transform='';return}
   {const zt=z.getBoundingClientRect(),stt=sec.getBoundingClientRect().top;if(zt.top<-60&&zt.bottom>innerHeight+60&&Math.abs(stt)>8){z.classList.add('zr-off','zr-x');z.classList.remove('zr-on');car.style.transform='';return}}
-  const r=z.getBoundingClientRect(),antes=innerHeight*.3,run=z.offsetHeight-innerHeight+antes-innerHeight*.6,p=suave(lim((antes-r.top)/run));
+  const r=z.getBoundingClientRect(),antes=innerHeight*.3,run=z.offsetHeight-innerHeight+antes-innerHeight*1.4,p=suave(lim((antes-r.top)/run));
   const st=sec.getBoundingClientRect().top,W=sec.clientWidth,H=innerHeight,S=Math.max(W/base.w,H/base.h)*1.002,k=1+(S-1)*p;
   const dx=(W/2-(base.x+base.w/2))*p,dy=((H/2-st)-(base.y+base.h/2))*p;
   car.style.transform=`translate(${dx}px,${dy}px) scale(${k})`;
@@ -26,8 +26,16 @@ function zoom(){const z=document.getElementById('zr');if(!z||QUIETO||IOS)return;
 function crecen(){
   document.querySelectorAll('.cl2-im').forEach(el=>{const r=el.getBoundingClientRect();if(r.top>innerHeight+50||r.bottom<-50)return;
     const p=suave(lim((innerHeight-r.top)/(innerHeight*.75)));el.style.transform=`scale(${(.72+.28*p).toFixed(4)})`});
-  document.querySelectorAll('.fn3 .st2-im').forEach(el=>{const r=el.getBoundingClientRect();if(r.top>innerHeight+50||r.bottom<-50)return;const s0=COMPU()?.2:.6;
-    const p=suave(lim((innerHeight-r.top)/(innerHeight*.7)));el.style.transform=`scale(${(s0+(1-s0)*p).toFixed(4)})`})}
+  document.querySelectorAll('.fn3 .st2-im').forEach(el=>{const r=el.getBoundingClientRect();if(r.top>innerHeight+50||r.bottom<-50)return;
+    if(!COMPU()){const p=suave(lim((innerHeight-r.top)/(innerHeight*.7)));el.style.transform=`scale(${(.6+.4*p).toFixed(4)})`;[...el.children].forEach(i=>{i.style.transform='';i.style.opacity=''});return}
+    el.style.transform='';const st=el.parentElement,W=st.clientWidth,H=st.clientHeight,p=suave(lim((innerHeight-r.top)/(innerHeight*.78))),e=1-p;
+    const S=[[-.12,-.42,.36,-7],[.02,.36,.3,4],[.13,-.34,.34,8]];
+    [...el.children].forEach((im,i)=>{const s=S[i%3];im.style.transform=`translate(${(s[0]*W*e).toFixed(1)}px,${(s[1]*H*e).toFixed(1)}px) scale(${(s[2]+(1-s[2])*p).toFixed(4)}) rotate(${(s[3]*e).toFixed(2)}deg)`;im.style.opacity=(.55+.45*p).toFixed(3)});
+    const cl=st.querySelector('.fn3-cl');if(cl){cl.style.opacity=Math.max(0,1-p*1.4).toFixed(3);cl.style.transform=`scale(${(1+.25*p).toFixed(3)})`}});
+  /* "En casas de verdad" (colecciones): las fotos llegan desordenadas y se acomodan en línea */
+  document.querySelectorAll('.fg2').forEach(s=>{const r=s.getBoundingClientRect();if(r.top>innerHeight+50||r.bottom<-50)return;
+    const p=suave(lim((innerHeight-r.top)/(innerHeight*.65))),e=1-p,m=COMPU()?1:.5;const D=[[-40,90,-5],[30,30,4],[-20,120,-3],[40,50,6],[-30,100,-4],[20,20,3]];
+    s.querySelectorAll('.fg2-i').forEach((c,i)=>{const d=D[i%6];c.style.transform=`translate(${(d[0]*e*m).toFixed(1)}px,${(d[1]*e*m).toFixed(1)}px) rotate(${(d[2]*e*m).toFixed(2)}deg)`;c.style.opacity=(.25+.75*p).toFixed(3)})})}
 /* FORMA Nacional (compu): el texto de la derecha arranca un 30% más abajo que la palabra "forma" de la izquierda */
 function nacAlinear(){const k=document.querySelector(".fn3-k"),l=document.querySelector(".fn3-b .lee");if(!k||!l)return;if(!COMPU()){l.style.marginTop="";return}l.style.marginTop="0px";const d=k.getBoundingClientRect().top+k.offsetHeight*.3-l.getBoundingClientRect().top;l.style.marginTop=Math.max(0,Math.round(d))+"px"}
 

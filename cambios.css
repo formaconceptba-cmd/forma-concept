@@ -279,3 +279,81 @@ html.xc-on input,html.xc-on textarea,html.xc-on select,html.xc-on [contenteditab
 /* categorías: la foto de Sillas 15% más chica para que no tape el texto */
 .cs a[href="#tienda/Sillas"] img{transform:scale(.68)!important}
 .cs a[href="#tienda/Sillas"]:hover img{transform:scale(.85)!important}
+
+/* ===== Notas, séptima tanda ===== */
+/* categorías de la portada: más altas y con la foto ya grande (al pasar el mouse crece sólo 10%) */
+@media(min-width:721px){.cs a{aspect-ratio:1.7!important}}
+.cs a.w img{transform:scale(1)!important;padding:3% 0 13%!important;transition:transform 1s var(--ease)!important}
+.cs a.w:hover img{transform:scale(1.1)!important}
+.cs a[href="#tienda/Sillas"] img{transform:scale(.85)!important}
+.cs a[href="#tienda/Sillas"]:hover img{transform:scale(.93)!important}
+/* FRM: más tiempo quieto al final antes de llegar al pie */
+.zr.zr-on{height:calc(100svh + 260vh)!important}
+/* FORMA Nacional: las fotos de los productos flotan y tres vuelan a su lugar */
+.fn3-st{position:relative}
+.fn3 .st2-im{position:relative;z-index:1}
+.fn3 .st2-im img{will-change:transform,opacity;transform-origin:center}
+.fn3-cl{position:absolute;inset:-6% 0;z-index:0;pointer-events:none;transform-origin:center}
+.fn3-cl img{position:absolute;width:11%;aspect-ratio:4/5;object-fit:cover;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.08);animation:fnFlota 7s ease-in-out infinite;animation-delay:calc(var(--i) * -.9s)}
+.fn3-cl img:nth-child(1){left:2%;top:6%}.fn3-cl img:nth-child(2){left:24%;top:62%}.fn3-cl img:nth-child(3){left:46%;top:2%}
+.fn3-cl img:nth-child(4){left:70%;top:58%}.fn3-cl img:nth-child(5){left:86%;top:10%}.fn3-cl img:nth-child(6){left:12%;top:40%}
+.fn3-cl img:nth-child(7){left:58%;top:34%}.fn3-cl img:nth-child(8){left:36%;top:80%}.fn3-cl img:nth-child(9){left:80%;top:78%}
+@keyframes fnFlota{0%,100%{translate:0 0;rotate:-2deg}50%{translate:0 -16px;rotate:2deg}}
+@media(max-width:720px){.fn3-cl{display:none}}
+@media(prefers-reduced-motion:reduce){.fn3-cl{display:none}}
+/* preguntas frecuentes sin subrayado */
+.cm-fq-i summary,.cm-fq-i summary *{text-decoration:none!important}
+/* colección: fotos que pasan con circulitos */
+.colx-ims{position:absolute;inset:0}
+.colx-ims img{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.colx-ims img.on{opacity:1}
+.colx-ht{z-index:2}
+.colx-d{bottom:16px!important;z-index:3}
+/* banner finito de promociones */
+.prb{display:flex;align-items:center;gap:18px;padding:11px var(--g);background:#fff;border-bottom:1px solid var(--line);font-size:12.5px;text-transform:none;letter-spacing:0}
+.prb-t{flex:1;min-width:0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.prb-s{display:flex;width:max-content;animation:prbMov 45s linear infinite}
+.prb-t:hover .prb-s{animation-play-state:paused}
+.prb-s span{white-space:nowrap;padding:0 22px;color:var(--ink)}
+.prb-s span::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:#6E1F2B;margin-right:22px;vertical-align:middle;transform:translateY(-1px)}
+@keyframes prbMov{to{transform:translateX(-50%)}}
+.prb-b{flex:none;border:0;background:none;padding:4px 0;font:inherit;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-transform:none;letter-spacing:0}
+@media(prefers-reduced-motion:reduce){.prb-s{animation:none}}
+@media(max-width:720px){.prb{padding:10px 12px;gap:10px;font-size:12px}}
+/* panel de promociones */
+.pmod{position:fixed;inset:0;z-index:75;background:rgba(20,20,20,.38);opacity:0;transition:opacity .3s}
+.pmod.on{opacity:1}
+.pmod-c{position:absolute;top:0;right:0;bottom:0;width:min(480px,100%);overflow:auto;background:var(--bg);padding:34px 28px 30px;box-sizing:border-box;transform:translateX(40px);transition:transform .4s cubic-bezier(.2,.7,.2,1);text-transform:none;letter-spacing:0}
+.pmod.on .pmod-c{transform:none}
+.pmod-c *{text-transform:none!important;letter-spacing:0!important}
+.pmod-x{position:absolute;top:14px;right:16px;width:36px;height:36px;border:0;border-radius:50%;background:#fff;font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+.pmod h2{font:500 30px/1.1 "Outfit","Inter Tight",sans-serif!important;margin:0 0 8px}
+.pmod h3{font:600 15px/1.3 var(--f)!important;margin:0 0 8px}
+.pmod-s{margin:0 0 18px;color:var(--soft);font-size:14px;line-height:1.5}
+.pmod-l{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:2px}
+.pmod-l li{display:grid;grid-template-columns:20px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.pmod-l li i{width:16px;height:16px;margin-top:2px;border-radius:50%;border:1.5px solid #cfcdc7}
+.pmod-l li.ok i{border-color:#2F6B4F;background:#2F6B4F url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E") center/12px no-repeat}
+.pmod-l b{display:block;font-size:15px;font-weight:600;margin-bottom:3px}
+.pmod-l span{display:block;font-size:13.5px;color:var(--soft);line-height:1.45}
+.pmod-a{padding:20px;background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:20px}
+.pmod-a .cbar2{border:0;padding:6px 0 0;margin:0}
+.pmod-ok{width:100%}
+/* "En casas de verdad" de cada colección: en línea, con reseñas */
+.fg2{padding:100px var(--g) 130px;border-top:1px solid var(--line);margin-top:40px;overflow:hidden}
+.fg2-l{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;align-items:start}
+.fg2-i{margin:0;will-change:transform,opacity}
+.fg2-f{overflow:hidden;background:var(--box)}
+.fg2-f img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.fg2-i figcaption{position:relative;padding:14px 2px 0;text-transform:none;letter-spacing:0}
+.fg2-i figcaption .fg-ej{top:-8px;left:8px}
+.fg2-i .st{display:block;color:var(--ink);font-size:13px;letter-spacing:2px;margin:6px 0 8px}
+.fg2-i .st i{font-style:normal;color:#d6d4ce}
+.fg2-i p,.fg2-i p *{margin:0 0 8px;font-size:14px!important;line-height:1.5!important;color:var(--ink);text-transform:none!important;letter-spacing:0!important}
+.fg2-i small,.fg2-i small *{font-size:12px!important;color:var(--soft)!important;text-transform:none!important;letter-spacing:0!important}
+@media(max-width:1100px){.fg2-l{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:34px}}
+@media(max-width:720px){.fg2{padding:64px 0 80px}.fg2 .fgal-h{padding:0 16px}.fg2-l{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:0 16px 10px;scrollbar-width:none}.fg2-l::-webkit-scrollbar{display:none}.fg2-i{flex:0 0 72%;scroll-snap-align:start}}
+.prb,.prb *{text-transform:none!important;letter-spacing:0!important}
+.fg2-pr{background:#fff;border:1px solid var(--line)}
+.fg2-pr img{object-fit:contain;padding:12%;box-sizing:border-box}
+.fn3-bt{position:relative;z-index:3}.fn3-bt .ob2{background:var(--bg)}
