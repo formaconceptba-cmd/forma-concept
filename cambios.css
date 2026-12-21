@@ -680,3 +680,17 @@ body.cmn:not(.pro) .mark::after,body.frm:not(.pro) .mark::after,body.pg-pro:not(
 .dd-m a,body.sobre.sobre-osc:not(.sol) header .dd-m a,body.home:not(.scrolled) header .dd-m a{color:var(--ink)!important;text-shadow:none!important}
 body.lnd .cta2{max-width:none!important;padding-left:max(var(--gut,40px),calc((100% - 1360px)/2))!important;padding-right:max(var(--gut,40px),calc((100% - 1360px)/2))!important}
 @media(max-width:720px){body.lnd .cta2{padding-left:16px!important;padding-right:16px!important}}
+
+/* ---- tanda 13 (21/12/2026) ---- */
+/* colecciones del inicio: la elegida, un poco menos gorda */
+.csw-n button.on,.csw-n button.on span{font-weight:500!important}
+.csw-n button span::after{font-weight:500!important}
+/* en vez del texto, el botón "Conocé la colección" */
+.csw-tx2{justify-content:center!important;padding:30px 12px 14px!important}
+.csw-bt{display:inline-flex!important;width:auto!important}
+.csw-bt *{text-transform:none!important;letter-spacing:.01em!important}
+/* ficha: los recuadros se llenan en gris clarito según el precio; lleno = con tilde */
+.pfx span{position:relative;overflow:hidden;background:linear-gradient(to right,#ecebe7 var(--f,0%),#fff var(--f,0%))!important}
+.pfx span>*{position:relative}
+.pfx span.ok{background:#ecebe7!important}
+.pfx-ok{margin-left:auto;font-style:normal;font-size:14px;color:var(--ink);font-weight:600}
