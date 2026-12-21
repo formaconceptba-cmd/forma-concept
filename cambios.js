@@ -51,7 +51,7 @@ new MutationObserver(()=>{base=null;setTimeout(tick,80);setTimeout(tick,700);set
 tick();
 
 /* aviso "bajá para conocer…": se va apenas bajás */
-addEventListener('scroll',()=>{const h=document.querySelector('.hs-hint');if(h&&scrollY>40)h.classList.add('fuera')},{passive:true});
+addEventListener('scroll',()=>{const h=document.querySelector('.hs-hint');if(h&&scrollY>40&&!window.__nudge)h.classList.add('fuera')},{passive:true});
 
 /* "También te puede gustar": flechas */
 function flechas(){document.querySelectorAll('.more2:not([data-ar])').forEach(s=>{s.dataset.ar=1;const t=s.querySelector('.more-t');if(!t)return;

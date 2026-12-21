@@ -650,7 +650,7 @@ body.fopen{overflow:hidden}
 .ask .ask-g{margin-top:18px;padding:0!important;grid-template-columns:repeat(4,minmax(0,1fr));text-align:left}
 @media (max-width:720px){.ask{padding:28px 12px 24px}.ask .ask-g{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 <script src="provincias.js"></script>
-<link rel="stylesheet" href="tienda2.css?v=15"><script src="tienda2.js?v=6" defer></script><script src="cambios.js?v=6" defer></script>
+<link rel="stylesheet" href="tienda2.css?v=15"><script src="tienda2.js?v=6" defer></script><script src="cambios.js?v=7" defer></script>
 
 <style>
 /* cursor más chico */
@@ -2151,6 +2151,13 @@ function nlpTab(pop){try{if(localStorage.getItem('fc_nl')||!localStorage.getItem
 setTimeout(nlpTab,1500);setTimeout(()=>nlpAbrir(),25000);
 addEventListener('scroll',function nlpS(){const h=document.documentElement.scrollHeight-innerHeight;if(h>0&&scrollY/h>0.45&&(!location.hash||location.hash==='#inicio')){removeEventListener('scroll',nlpS);nlpAbrir()}},{passive:true});
 /* aviso de que la página sigue: a los 2 s baja un poco y vuelve, como un resorte (una vez) */
-function nudge(){if(scrollY>5||REDUCED||document.body.classList.contains('menu-on')||(location.hash&&location.hash!=='#inicio'))return;const a=document.getElementById('app');a.classList.add('nudge');setTimeout(()=>a.classList.remove('nudge'),2000)}
+function nudge(){if(scrollY>5||REDUCED||document.body.classList.contains('menu-on')||(location.hash&&location.hash!=='#inicio'))return;
+  /* baja de verdad la página (se asoma lo que viene abajo) y vuelve al video; si la persona toca o scrollea, se corta */
+  const D=Math.round(Math.min(220,innerHeight*.24)),T1=750,P=250,T2=900,t0=performance.now();let cort=false;const corta=()=>{cort=true};
+  ['wheel','touchstart','keydown','mousedown'].forEach(ev=>addEventListener(ev,corta,{once:true,passive:true}));
+  const io=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,html=document.documentElement,sb=html.style.scrollBehavior;html.style.scrollBehavior='auto';
+  window.__nudge=1;const fin=()=>{html.style.scrollBehavior=sb;setTimeout(()=>{window.__nudge=0},80)};const paso=now=>{if(cort){fin();return}const t=now-t0;let y;
+    if(t<T1)y=D*io(t/T1);else if(t<T1+P)y=D;else if(t<T1+P+T2)y=D*(1-io((t-T1-P)/T2));else{scrollTo(0,0);fin();return}
+    scrollTo(0,y);requestAnimationFrame(paso)};requestAnimationFrame(paso)}
 save(); render(); window.pDB=loadDB().then(proLoad); frmLoad(); window.pSF=sfLoad(); track('visita');
 </script>
