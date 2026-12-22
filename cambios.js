@@ -175,7 +175,7 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.cs
 const J=[[0,-30,-3],[0,40,2],[0,-10,4],[0,55,-2],[0,-40,3],[0,20,-4]];
 function fg4(){document.querySelectorAll('.fg4').forEach(s=>{const v=s.querySelector('.fg4-v'),t=s.querySelector('.fg4-t');if(!v||!t)return;const r=v.getBoundingClientRect();if(r.top>innerHeight+60||r.bottom<-60)return;
   const it=[...t.children],n=it.length/2,W=v.clientWidth,w=it[0].offsetWidth,g=parseFloat(getComputedStyle(t).columnGap)||14;
-  const p=QUIETO?1:suave(lim((innerHeight-(r.top+r.height*.5))/(innerHeight*.45))),e=1-p;s._p=p;
+  const p=1,e=0;s._p=p; /* tanda 17: sin animación, las fotos quedan quietas en su lugar */
   it.forEach((c,i)=>{const k=i%n,x=k*(w+g)-v.scrollLeft,x0=W*(Math.min(k,5)+.5)/6-w/2,j=J[k%6],vis=k<6&&i<n;
     c.style.transform=e>.001?`translate(${((x0-x)*e).toFixed(1)}px,${(j[1]*e).toFixed(1)}px) scale(${(.6+.4*p).toFixed(4)}) rotate(${(j[2]*e).toFixed(2)}deg)`:'';
     c.style.opacity=vis?1:p.toFixed(3);const cap=c.querySelector('figcaption');if(cap)cap.style.opacity=p.toFixed(3)});
@@ -184,7 +184,29 @@ let raf=0;const tick=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;fg4
 new MutationObserver(()=>{setTimeout(tick,100);setTimeout(tick,800)}).observe(document.getElementById('app'),{childList:true});
 /* pasan solas: se corren de a poco y vuelven a empezar sin que se note (las fotos están dos veces) */
 let quieto=0;['touchstart','mousedown','wheel'].forEach(ev=>addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('.fg4-v'))quieto=Date.now()},{passive:true}));
-(function anda(){document.querySelectorAll('.fg4-v.listo').forEach(v=>{if(v.matches(':hover')||Date.now()-quieto<2500)return;const r=v.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+(function anda(){document.querySelectorAll('.fg4-v.listo.anda').forEach(v=>{if(v.matches(':hover')||Date.now()-quieto<2500)return;const r=v.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
   const h=v.scrollWidth/2;v.scrollLeft+=.5;if(v.scrollLeft>=h)v.scrollLeft-=h});requestAnimationFrame(anda)})();
-document.addEventListener('scroll',e=>{const v=e.target;if(v.classList&&v.classList.contains('fg4-v')){const h=v.scrollWidth/2;if(v.scrollLeft>=h)v.scrollLeft-=h}},true);
+document.addEventListener('scroll',e=>{const v=e.target;if(v.classList&&v.classList.contains('anda')){const h=v.scrollWidth/2;if(v.scrollLeft>=h)v.scrollLeft-=h}},true);
+})();
+
+/* ---- tanda 17 (22/12/2026) ---- */
+(function(){
+/* menú del celu: Colecciones, Tienda y FORMA se abren de a uno; lo demás queda borroso */
+document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('[data-mng]');if(!h)return;e.stopPropagation();e.preventDefault();
+  const g=h.closest('.mn-g'),mn=document.getElementById('mn'),ab=!g.classList.contains('ab');
+  mn.querySelectorAll('.mn-g').forEach(x=>{x.classList.toggle('ab',x===g&&ab);const b=x.querySelector('[data-mng]');if(b)b.setAttribute('aria-expanded',x===g&&ab)});
+  mn.classList.toggle('foco',ab)},true);
+/* al cerrar el menú, vuelve todo cerrado */
+new MutationObserver(()=>{if(!document.body.classList.contains('menu-on')){const mn=document.getElementById('mn');if(!mn)return;mn.classList.remove('foco');mn.querySelectorAll('.mn-g.ab').forEach(x=>x.classList.remove('ab'))}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+/* renglones del final (comunidad, diseño, gift card): en el celu se abren con el + */
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-cta3]');if(!x)return;e.stopPropagation();const i=x.closest('.cta3-i'),ab=!i.classList.contains('ab');i.classList.toggle('ab',ab);x.setAttribute('aria-expanded',ab)},true);
+/* selector de colecciones en el celu: se corre con el dedo y queda elegida la del medio */
+const MOB=()=>innerWidth<=720;
+function cswMid(n){if(!MOB())return;const c=n.getBoundingClientRect(),m=c.left+c.width/2;let best=null,d=1e9;
+  n.querySelectorAll('[data-csw]').forEach(b=>{const r=b.getBoundingClientRect(),x=Math.abs(r.left+r.width/2-m);if(x<d){d=x;best=b}});
+  if(best&&!best.classList.contains('on')&&typeof cswSel==='function'){n._mov=1;cswSel(best);n._mov=0}}
+document.addEventListener('scroll',e=>{const n=e.target;if(!n.classList||!n.classList.contains('csw-n'))return;clearTimeout(n._t);n._t=setTimeout(()=>cswMid(n),140)},true);
+function cswCentro(){if(!MOB())return;document.querySelectorAll('.csw-n:not([data-c])').forEach(n=>{const b=n.querySelector('button.on');if(!b)return;n.dataset.c=1;n._mov=1;n.scrollLeft=b.offsetLeft+b.offsetWidth/2-n.clientWidth/2;setTimeout(()=>{n._mov=0},300)})}
+new MutationObserver(()=>setTimeout(cswCentro,60)).observe(document.getElementById('app'),{childList:true});setTimeout(cswCentro,600);
+/* renglones del final, en la compu: al tocar el título va a la página */
 })();

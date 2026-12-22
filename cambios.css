@@ -719,3 +719,108 @@ body.lnd .cta2{max-width:none!important;padding-left:max(var(--gut,40px),calc((1
 .pfx-ok{transition:opacity .5s 1.9s,transform .5s 1.9s!important}
 .pfx>button.pum b{animation-delay:2.4s!important}
 .pfx>button.pum{animation-delay:2.4s!important}
+
+/* ---- tanda 17 (22/12/2026) ---- */
+/* menús de Comunidad, Studio y Profesionales: sólo el rectángulo blanco (sin la franja de arriba) */
+.dd-m::before{background:none!important;border:0!important;box-shadow:none!important}
+/* menú de las 3 rayitas en la compu: un rectángulo blanco del tamaño justo, como los otros menús */
+@media(min-width:721px){
+ .mn{left:max(12px,calc(var(--g) - 14px))!important;right:auto!important;top:50px!important;width:max-content;max-width:calc(100vw - 24px);grid-template-columns:repeat(3,auto)!important;gap:20px 54px!important;padding:22px 28px 24px!important;background:#fff!important;border:0!important;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.12);clip-path:inset(0 0 100% 0 round 10px)}
+ body.menu-on .mn{clip-path:inset(-40px -40px -60px -40px round 10px)}
+ .msh{display:none!important}
+ .mn .mn-h{all:unset;display:block;font:600 11px/1.2 inherit;font-family:inherit;color:var(--soft);pointer-events:none}
+ .mn .mn-h i{display:none}
+ .mn .mn-ct a.mn-btn{margin-top:0!important}
+}
+/* menú del celu: Colecciones y Tienda arriba, FORMA abajo; cada uno se abre con su + y lo demás queda borroso */
+@media(max-width:720px){
+ .mn{grid-template-columns:1fr 1fr!important;align-items:start;gap:26px 20px!important}
+ .mn .mn-forma,.mn .mn-ct{grid-column:1/-1}
+ .mn .mn-g>b{margin:0!important}
+ .mn .mn-h{all:unset;display:inline-flex;align-items:center;gap:10px;padding:6px 0;font:600 17px/1.2 "Outfit","Inter Tight",sans-serif;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+ .mn .mn-forma .mn-h{font-family:"Space Grotesk",sans-serif}
+ .mn .mn-h i{position:relative;width:11px;height:11px;flex:none}
+ .mn .mn-h i::before,.mn .mn-h i::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.3px solid currentColor;margin-top:-.65px;transition:transform .3s}
+ .mn .mn-h i::after{transform:rotate(90deg)}
+ .mn .mn-g.ab .mn-h i::after{transform:rotate(0)}
+ .mn .mn-l{max-height:0;overflow:hidden;transition:max-height .45s ease}
+ .mn .mn-g.ab .mn-l{max-height:420px}
+ .mn .mn-l a:first-child{margin-top:6px}
+ .mn .mn-g,.mn .mn-ct{transition:filter .35s,opacity .35s}
+ .mn.foco .mn-g:not(.ab){filter:blur(3px);opacity:.35}
+ .mn .mn-ct a.mn-btn{margin-top:6px!important}
+}
+/* al lado del logo: sólo "comunidad", "estudio" o "profesionales" (queda "forma comunidad") */
+body.cmn:not(.pro) .mark::after{content:"comunidad"!important}
+body.frm:not(.pro) .mark::after{content:"estudio"!important}
+body.pg-pro:not(.pro) .mark::after{content:"profesionales"!important}
+/* colecciones del inicio: el botón va adentro de la foto; el selector, más cerca de la foto y la elegida un 30% más grande */
+.csw-tg{display:none!important}
+.csw-n{padding:30px 12px 30px!important}
+.csw-n button{transition:transform .45s cubic-bezier(.2,.7,.2,1),color .35s!important;transform-origin:center 60%}
+.csw-n button.on{transform:scale(1.3)}
+.csw-pt{display:none}
+.cl2-im{position:relative}
+.cl2-bt{position:absolute!important;left:50%;bottom:44px;transform:translateX(-50%);z-index:4;background:#fff!important;color:var(--ink)!important;border-color:#fff!important;white-space:nowrap;margin:0!important}
+.cl2-bt *{text-transform:none!important;letter-spacing:.01em!important}
+@media(max-width:720px){
+ .csw-n{justify-content:flex-start!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:4px;padding:26px 0 6px!important;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22%,#000 78%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 22%,#000 78%,transparent 100%)}
+ .csw-n::-webkit-scrollbar{display:none}
+ .csw-n::before,.csw-n::after{content:"";flex:0 0 calc(50% - 50px)}
+ .csw-n button{flex:none;scroll-snap-align:center;padding:12px 16px!important}
+ .csw-n button,.csw-n button span{font-size:22px!important}
+ .csw-pt{display:flex;justify-content:center;gap:6px;padding:8px 0 22px}
+ .csw-pt i{width:5px;height:5px;border-radius:3px;background:#d3d1cb;transition:width .35s,background .35s}
+ .csw-pt i.on{width:16px;background:var(--ink)}
+ .cl2-bt{bottom:40px}
+}
+/* celu: sin la cinta de siluetas y sin el texto largo de FORMA Nacional (queda en su página) */
+@media(max-width:720px){.sil2{display:none!important}.fn3 .fn3-b{display:none!important}}
+/* colecciones: "Filtrar" del mismo tamaño que el título, y el título un poco más grande */
+.shead3 .s3-t{font-size:clamp(19px,1.55vw,24px)!important}
+.shead3 .fbtn{font-size:12px!important;padding:5px 12px!important;white-space:nowrap!important;min-height:0!important;height:auto!important;line-height:1.2!important;gap:6px!important}
+@media(max-width:720px){.shead3 .s3-t{font-size:17px!important}.shead3 .fbtn{font-size:11px!important;padding:4px 10px!important}}
+/* "En casas de verdad": sin animación, las fotos quietas */
+.fg4-i[aria-hidden]{display:none!important}
+.fg4-i{transform:none!important;opacity:1!important}
+/* foto principal de las colecciones: 15% más alta en la compu, 10% en el celu */
+body.lnd .colx-sl{height:97svh!important}
+body.lnd #app{background:linear-gradient(to bottom,transparent 0,transparent 97svh,var(--bg) 97svh)!important}
+@media(max-width:720px){body.lnd .colx-sl{height:86svh!important}body.lnd #app{background:linear-gradient(to bottom,transparent 0,transparent 86svh,var(--bg) 86svh)!important}}
+/* comunidad, diseño y gift card: renglones finitos de lado a lado; se abren al pasar el mouse (compu) o con el + (celu) */
+body .cta2.cta3{display:block!important;max-width:none!important;margin:0!important;padding:56px 0!important;gap:0!important;background:var(--bg)}
+.cta3-i{position:relative;border-bottom:1px solid var(--line)}
+.cta3-i:first-child{border-top:1px solid var(--line)}
+.cta3-h{display:flex!important;justify-content:space-between;align-items:center;gap:20px;min-height:62px;padding:0 var(--g,20px);box-sizing:border-box;color:var(--ink)!important;text-decoration:none!important}
+.cta3-h,.cta3-h *{font:300 clamp(18px,1.5vw,23px)/1.2 "Outfit","Inter Tight",sans-serif!important;letter-spacing:-.01em!important;text-transform:none!important}
+.cta3-h i{position:relative;width:14px;height:14px;flex:none}
+.cta3-h i::before,.cta3-h i::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.3px solid currentColor;margin-top:-.65px;transition:transform .35s}
+.cta3-h i::after{transform:rotate(90deg)}
+.cta3-x{display:none}
+.cta3-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s ease}
+.cta3-b>div{overflow:hidden;padding:0 var(--g,20px);display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 30px}
+.cta3-b p{margin:0 0 22px;max-width:640px;font-size:15px!important;line-height:1.55!important;color:var(--soft)}
+.cta3-b p *{text-transform:none!important;letter-spacing:0!important}
+.cta3-b .ctg-b{margin:0 0 22px;font-size:14px!important;color:var(--ink);white-space:nowrap}
+.cta3-i.ab .cta3-b{grid-template-rows:1fr}
+.cta3-i.ab .cta3-h i::after{transform:rotate(0)}
+@media(hover:hover) and (pointer:fine){.cta3-i:hover .cta3-b{grid-template-rows:1fr}.cta3-i:hover .cta3-h i::after{transform:rotate(0)}}
+@media(max-width:720px){
+ body .cta2.cta3{padding:40px 0!important}
+ .cta3-h{min-height:58px;padding:0 16px}
+ .cta3-x{display:block;position:absolute;left:0;right:0;top:0;height:58px;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ .cta3-b>div{padding:0 16px;display:block}
+ .cta3-b p{margin-bottom:12px}
+}
+.cta2.cta3+.fg4{padding-top:0!important}
+/* comunidad en el celu: título, qué te llevás, foto grande, beneficios y sumate */
+.cm-mh{padding:96px 16px 24px}
+.cm-mh h1,.cm-mh h1 *{font:400 34px/1.06 "Outfit","Inter Tight",sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important;margin:14px 0 16px}
+.cm-mq{margin:0;font-size:16px;line-height:1.55;color:var(--ink)}
+.cm-mi{margin:0 16px;aspect-ratio:4/5;overflow:hidden;border-radius:4px;background:var(--box)}
+.cm-mi img{width:100%;height:100%;object-fit:cover;display:block}
+.cm-m .cm-s{padding-top:40px!important}
+.cm-mt{padding:44px 16px 24px}
+.cm-mt h2,.cm-mt h2 *{font:400 28px/1.1 "Outfit","Inter Tight",sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important;margin:0 0 14px}
+@media(max-width:720px){.mn .mn-g .mn-h{font-size:15px!important;font-weight:600!important;letter-spacing:.04em!important;color:var(--ink)!important}}
+.cm-mq,.cm-mt p,.cm-mt p *{text-transform:none!important;letter-spacing:0!important}

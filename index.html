@@ -650,7 +650,7 @@ body.fopen{overflow:hidden}
 .ask .ask-g{margin-top:18px;padding:0!important;grid-template-columns:repeat(4,minmax(0,1fr));text-align:left}
 @media (max-width:720px){.ask{padding:28px 12px 24px}.ask .ask-g{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 <script src="provincias.js"></script>
-<link rel="stylesheet" href="tienda2.css?v=15"><script src="tienda2.js?v=6" defer></script><script src="cambios.js?v=11" defer></script>
+<link rel="stylesheet" href="tienda2.css?v=15"><script src="tienda2.js?v=6" defer></script><script src="cambios.js?v=12" defer></script>
 
 <style>
 /* cursor más chico */
@@ -856,7 +856,7 @@ body.ckp header,body.ckp .ftr,body.ckp .pbar{display:none!important}
 .ftr .fb{margin-top:40px}
 .ftr .wm{color:rgba(255,255,255,.92)!important;margin:40px 0 0!important}
 </style>
-<link rel="stylesheet" href="cambios.css?v=26">
+<link rel="stylesheet" href="cambios.css?v=27">
 <script>
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('a,button,summary');if(!el||el.classList.contains('lpz')||el.dataset.nopz)return;
   if(el.querySelector('img,video')||el.closest('.csw-t,.cm-fq,.pmod,.prb,.full,.cs,.c,.fpg-d,.dots,.car,.vk-m,.ico,.mn,.dd-m,.fgal,.ftr')||!el.textContent.trim()||el.offsetHeight>70)return;
@@ -871,9 +871,9 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.addEventListe
 <div class="ld" id="ld" role="status" aria-label="Cargando"><canvas id="ldc" width="260" height="260"></canvas><span class="fcl"><b>forma</b></span></div>
 <div class="msh" id="msh"></div>
 <nav class="mn" id="mn" aria-label="Menú">
-  <div><b>Tienda</b><a href="#tienda">Ver todo</a><a href="#tienda/Sillas">Sillas</a><a href="#tienda/Butacas">Sillones</a><a href="#tienda/Mesas">Mesas</a><a href="#tienda/Mesas bajas">Mesas bajas</a><a href="#tienda/Bancos">Bancos</a></div>
-  <div><b>Colecciones</b><a href="#tienda/Fresno">Madera</a><a href="#tienda/Acero">Acero</a><a href="#tienda/Laca">Laqueados</a><a href="#nacional">Nacional</a></div>
-  <div class="mn-forma"><b>FORMA</b><a href="#comunidad">Comunidad</a><a href="#frm">Studio</a><a href="#proyectos">Profesionales</a><a href="#comunidad" data-nlp>Quiero mi regalo</a><a href="https://wa.me/541139443055?text=Hola%21%20Quiero%20ayuda%20gratis%20con%20el%20dise%C3%B1o%20de%20mi%20espacio." target="_blank" rel="noopener">Diseño gratis de mi espacio</a></div>
+  <div class="mn-g"><b><button type="button" class="mn-h" data-mng aria-expanded="false">Colecciones<i aria-hidden="true"></i></button></b><div class="mn-l"><a href="#tienda/Fresno">Madera</a><a href="#tienda/Acero">Acero</a><a href="#tienda/Laca">Laqueados</a><a href="#nacional">Nacional</a></div></div>
+  <div class="mn-g"><b><button type="button" class="mn-h" data-mng aria-expanded="false">Tienda<i aria-hidden="true"></i></button></b><div class="mn-l"><a href="#categorias">Ver categorías</a><a href="#tienda">Ver todo</a><a href="#tienda/Sillas">Sillas</a><a href="#tienda/Butacas">Sillones</a><a href="#tienda/Mesas">Mesas</a><a href="#tienda/Mesas bajas">Mesas bajas</a><a href="#tienda/Bancos">Bancos</a></div></div>
+  <div class="mn-g mn-forma"><b><button type="button" class="mn-h" data-mng aria-expanded="false">FORMA<i aria-hidden="true"></i></button></b><div class="mn-l"><a href="#comunidad">Comunidad</a><a href="#frm">Estudio</a><a href="#proyectos">Profesionales</a><a href="#comunidad" data-nlp>Quiero mi regalo</a><a href="https://wa.me/541139443055?text=Hola%21%20Quiero%20ayuda%20gratis%20con%20el%20dise%C3%B1o%20de%20mi%20espacio." target="_blank" rel="noopener">Diseño gratis de mi espacio</a></div></div>
   <div class="mn-ct"><a href="#comunidad" data-ir="contactanos" class="mn-btn">Contactanos</a></div>
 </nav>
 <main id="app"></main>
@@ -1203,7 +1203,7 @@ function pgs(L,n,t){const pg=[];for(let i=0;i<L.length;i+=n)pg.push(L.slice(i,i+
 /* colección: productos de un lado y la foto (que va pasando) del otro, con la palabra que cae */
 function coleccion(t,k,href,L,I,inv){L=L.slice(0,8);
   return `<section class="cl2${inv?' inv':''} obs"><div class="cl2-p"><div class="solo-d">${pgs(L,4,t)}</div><div class="solo-m">${pgs(L,4,t)}</div></div>
-   <a class="cl2-im" href="${href}" aria-label="Ver ${t}"><div class="cl2-sl">${I.map((n,i)=>`<img class="${i?'':'on'}" src="${src(FX(k+'_img_'+(i+1),n))}" alt="Colección ${t} de FORMA Concept" loading="lazy">`).join('')}</div>${I.length>1?`<div class="dots cl2-d">${I.map((x,i)=>`<button type="button" class="${i?'':'on'}" data-cl2="${i}" aria-label="Ver foto ${i+1}"></button>`).join('')}</div>`:''}</a></section>`}
+   <a class="cl2-im" href="${href}" aria-label="Ver ${t}"><div class="cl2-sl">${I.map((n,i)=>`<img class="${i?'':'on'}" src="${src(FX(k+'_img_'+(i+1),n))}" alt="Colección ${t} de FORMA Concept" loading="lazy">`).join('')}</div><span class="ob ob2 cl2-bt"><span class="o1">${tx(k+'2_hb3','Conocé la colección','span')}</span></span>${I.length>1?`<div class="dots cl2-d">${I.map((x,i)=>`<button type="button" class="${i?'':'on'}" data-cl2="${i}" aria-label="Ver foto ${i+1}"></button>`).join('')}</div>`:''}</a></section>`}
 /* encabezado de cada colección en el inicio: título y texto a la izquierda, botón a la derecha */
 const colHead=(k,t,p,href,b)=>`<section class="clh"><div class="clh-t ap2">${tx(k+'_ht',t,'h2')}${tx(k+'_hp',p,'p')}</div><a class="clh-b ap2" href="${href}">${tx(k+'_hb',b,'span')}</a></section>`;
 /* Acero y Madera juntos: un selector con dos óvalos y cada colección aparece al elegirla */
@@ -1214,11 +1214,11 @@ function colSw(){const C=[['Acero','cac','cac2','#tienda/Acero','Muebles diseña
   if(!C.length)return '';
   const d0=Math.max(0,C.findIndex(c=>c[0]==='Madera'));
   const pane=(i,html)=>`<div class="csw-p${i===d0?' on':''}" data-cswp="${i}"${i!==d0?' aria-hidden="true"':''}>${html}</div>`;
-  return `<div class="csw"><div class="csw-n" role="tablist" aria-label="Elegí una colección">${C.map((c,i)=>`<button type="button" role="tab" aria-selected="${i===d0}" class="${i===d0?'on':''}" data-csw="${i}"><span data-t="${c[0]}">${c[0]}</span></button>`).join('')}</div>
-   <div class="csw-g csw-tg">${C.map(([t,k,k2,h,p],i)=>pane(i,`<div class="csw-tx csw-tx2"><a class="ob ob2 csw-bt" href="${h}"><span class="o1">${tx(k2+'_hb3','Conocé la colección','span')}</span></a></div>`)).join('')}</div>
+  return `<div class="csw"><div class="csw-n" role="tablist" aria-label="Elegí una colección">${C.map((c,i)=>`<button type="button" role="tab" aria-selected="${i===d0}" class="${i===d0?'on':''}" data-csw="${i}"><span data-t="${c[0]}">${c[0]}</span></button>`).join('')}</div><div class="csw-pt" aria-hidden="true">${C.map((c,i)=>`<i class="${i===d0?'on':''}"></i>`).join('')}</div>
    <div class="csw-g">${C.map(([t,k,k2,h,p,L,I],i)=>pane(i,coleccion(t,k,h,L,I,0))).join('')}</div></div>`}
 function cswSel(b){const w=b.closest('.csw'),i=+b.dataset.csw;if(b.classList.contains('on'))return;
-  w.querySelectorAll('[data-csw]').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-selected',j===i)});
+  w.querySelectorAll('[data-csw]').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-selected',j===i)});w.querySelectorAll('.csw-pt i').forEach((x,j)=>x.classList.toggle('on',j===i));
+  {const n=w.querySelector('.csw-n');if(n&&n.scrollWidth>n.clientWidth+4&&!n._mov)n.scrollTo({left:b.offsetLeft+b.offsetWidth/2-n.clientWidth/2,behavior:'smooth'})}
   w.querySelectorAll('[data-cswp]').forEach(x=>{const on=+x.dataset.cswp===i;x.classList.toggle('on',on);on?x.removeAttribute('aria-hidden'):x.setAttribute('aria-hidden','true');if(on)x.querySelectorAll('.ap2,.obs,.cae').forEach(a=>a.classList.add('in'))});dispatchEvent(new Event('scroll'))}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-csw]');if(b)cswSel(b)});
 /* compu: con sólo pasar el mouse por el título, se elige */
@@ -1257,6 +1257,15 @@ function viewComunidad(){const im=n=>src(FX(n[0],n[1]));
   const B=[['Regalo sorpresa con tu compra','Sin mínimo de compra: te registrás y aplicás.'],['Preventas 48 h antes','Elegís primero.'],['Descuentos de la comunidad','Promos que sólo mandamos a la comunidad, por mail y WhatsApp.'],['Consulta gratis con FRM Studio','Diseñá tu casa directamente con nuestros diseñadores: mandás fotos y medidas, y te ayudamos a elegir. La consulta corre por nuestra cuenta.']];
   const V=[['Diseño que dura','Elegimos cada pieza para que te acompañe muchos años, no una temporada.'],['Trato directo','Te atiende el mismo equipo que diseña y trae los muebles. Sin intermediarios.'],['Que te vayas contento','Nos importa más que vuelvas a que compres una vez. Cuidamos cada detalle, de la elección a la entrega.']];
   const n2=i=>String(i+1).padStart(2,'0');
+  /* celu: primero qué te llevás (título, lo que entregamos, foto grande, beneficios y sumate) y después la historia */
+  if(innerWidth<=720)return `<div class="cm cm-m">
+   <section class="cm-mh"><span class="k ap2">comunidad <b class="lgf">forma</b></span><h1 class="ap2">Queremos darte más de lo que viniste a buscar</h1><p class="cm-mq">Sumándote, recibís un regalo sorpresa con tu compra, entrás a las preventas 48 h antes, te llegan descuentos exclusivos y tenés una consulta gratis con nuestros diseñadores.</p></section>
+   <div class="cm-mi"><img src="${im(['cm_hero','home_acero_2'])}" alt="Mesa y sillas FORMA en una terraza" loading="lazy"></div>
+   <section class="cm-s" id="sumate"><div class="cm-sl"><span class="k">Si te sumás</span><h2 class="ap2">Beneficios de la comunidad</h2><ul>${B.map(([t,p],i)=>`<li class="ap2"><span class="cm-n">${n2(i)}</span><b>${t}</b><span>${p}</span></li>`).join('')}</ul></div>
+    <form class="cm-f ap2" id="cmF"><b>Sumate</b><p>Dejanos tu mail o tu celular. Te escribimos sólo con preventas, lanzamientos y descuentos. Sin spam.</p><input id="cm_e" placeholder="Mail o celular" aria-label="Mail o celular" autocomplete="email"><button type="submit" class="buy">Quiero ser parte</button><small>Podés darte de baja cuando quieras.</small></form></section>
+   <section class="cm-mt"><h2 class="ap2">Por qué FORMA</h2><div class="lee"><p>FORMA Concept nació de un estudio de diseño. Por eso no sólo vendemos muebles: queremos ayudarte a armar espacios que te gusten de verdad, y que comprar sea tan bueno como el mueble.</p></div></section>
+   <section class="cm-v">${V.map(([t,p],i)=>`<div class="ap2"><span class="cm-n">${n2(i)}</span><h3>${t}</h3><p>${p}</p></div>`).join('')}</section>
+   <section class="cm-frm" id="diseno"><a class="cm-frm-im" href="#frm"><img src="${im(['estudio_1','std_06'])}" alt="Proyecto de FRM Studio" loading="lazy"></a><div><span class="k ap2"><b>FRM</b> Studio</span><h2 class="ap2">El estudio detrás de FORMA</h2><div class="lee"><p>Proyectamos interiores y arquitectura. Como parte de la comunidad tenés una consulta gratis con nuestros diseñadores para pensar tu casa: qué muebles van, en qué medida y cómo combinarlos.</p></div>${ob2('#frm','cm_frm','Conocé FRM Studio')}</div></section>${cmContacto()}</div>`;
   return `<div class="cm">
    <section class="cm-h"><div class="cm-ht"><span class="k ap2">comunidad <b class="lgf">forma</b></span><h1 class="ap2">Queremos darte más de lo que viniste a buscar</h1><div class="lee"><p>FORMA Concept nació de un estudio de diseño. Por eso no sólo vendemos muebles: queremos ayudarte a armar espacios que te gusten de verdad, y que comprar sea tan bueno como el mueble.</p></div><a class="ob ob2 cm-go" href="#sumate"><span class="o1">Quiero ser parte</span></a></div>
     <div class="cm-hi ap2"><img src="${im(['cm_hero','home_acero_2'])}" alt="Mesa y sillas FORMA en una terraza" loading="lazy"></div></section>
@@ -1694,8 +1703,11 @@ function fgal2(f,prod){const col=!!GAL2[f],GG=['home_acero_2','hv_varilla','laca
   return `<section class="fg4${prod?' fg4-p':''}" aria-label="En casas de verdad"><div class="fgal-h">${prod?tx('fg4_tp','Clientes FORMA','h2')+tx('fg4_pp','Fotos de nuestros clientes, en sus casas.','p'):tx('fg3_t','En casas de verdad','h2')+tx('fg3_p','Así se ven nuestros muebles en los espacios de quienes los eligieron.','p')}</div>
    <div class="fg4-v"><div class="fg4-t">${G.map((d,i)=>it(d,i)).join('')}${G.map((d,i)=>it(d,i,1)).join('')}</div></div></section>`}
 /* "Unirme a la comunidad" y "Diseñá tu casa con FORMA": dos recuadros al terminar los productos */
-function dosCta(){if(esProfT())return '';return `<section class="cta2"><a class="cta2-a ap2" href="#comunidad" data-ir="sumate"><span class="k">Comunidad FORMA</span><h3>${tx('cta2_ct','Unite a la comunidad','span')}</h3><p>${tx('cta2_cp','Regalo con tu compra, preventas antes que nadie y descuentos que sólo mandamos a la comunidad.','span')}</p><span class="ctg-b">Quiero sumarme →</span></a>
-  <a class="cta2-b ap2" href="#comunidad" data-ir="diseno"><span class="k">Diseñá con FORMA</span><h3>${tx('cta2_dt','Consultá por el diseño de tu casa','span')}</h3><p>${tx('cta2_dp','Mandanos fotos y medidas de tu espacio y nuestros diseñadores te ayudan a elegir y combinar. Sin costo.','span')}</p><span class="ctg-b">Cómo funciona →</span></a></section>`}
+/* tres renglones finitos de lado a lado: en la compu se abren al pasar el mouse; en el celu, con el + */
+function dosCta(){if(esProfT())return '';const R=[['#comunidad','sumate','cta2_ct','Unite a la comunidad','cta2_cp','Regalo con tu compra, preventas antes que nadie y descuentos que sólo mandamos a la comunidad.','Quiero sumarme'],
+  ['#comunidad','diseno','cta2_dt','Consultá por el diseño de tu casa','cta2_dp','Mandanos fotos y medidas de tu espacio y nuestros diseñadores te ayudan a elegir y combinar. Sin costo.','Cómo funciona'],
+  ['#giftcard','','cta2_gt','Regalá FORMA a tu medida','cta2_gp','Armá una gift card por el monto que quieras y regalá un mueble FORMA. Quien la recibe elige la pieza.','Armar mi gift card']];
+  return `<section class="cta2 cta3">${R.map(([h,ir,kt,t,kp,p,b])=>`<div class="cta3-i"><a class="cta3-h" href="${h}"${ir?` data-ir="${ir}"`:''}>${tx(kt,t,'span')}<i aria-hidden="true"></i></a><button type="button" class="cta3-x" data-cta3 aria-label="Ver más: ${t}" aria-expanded="false"></button><div class="cta3-b"><div><p>${tx(kp,p,'span')}</p><a class="ctg-b" href="${h}"${ir?` data-ir="${ir}"`:''}>${b} →</a></div></div></div>`).join('')}</section>`}
 /* Gift card a tu medida: sumás de a $50.000 o $100.000 y ves los beneficios que va alcanzando */
 let GIFT=0;
 function viewGift(){const M=MIL(),b=GIFT?barra(GIFT):barra(0);
@@ -1779,7 +1791,7 @@ function viewProduct(p){
    <div class="pics" id="pgal">${pdpPics(p)}</div>
   </div>
   ${fgal2(p.fam&&GAL2[p.fam]?p.fam:'',1)}
-  ${more.length?`<section class="more more2"><h3>También te puede gustar</h3><div class="grid more-t">${more.map(x=>card(x)).join('')}</div></section>`:''}`;
+  ${more.length?`<section class="more more2"><h3>También te puede gustar</h3><div class="grid more-t">${more.map(x=>card(x)).join('')}</div></section>`:''}${dosCta()}`;
 }
 /* ---------- carrito ---------- */
 function drawCart(){
