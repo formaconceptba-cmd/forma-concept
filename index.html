@@ -650,7 +650,7 @@ body.fopen{overflow:hidden}
 .ask .ask-g{margin-top:18px;padding:0!important;grid-template-columns:repeat(4,minmax(0,1fr));text-align:left}
 @media (max-width:720px){.ask{padding:28px 12px 24px}.ask .ask-g{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 <script src="provincias.js"></script>
-<link rel="stylesheet" href="tienda2.css?v=15"><script src="tienda2.js?v=6" defer></script><script src="cambios.js?v=12" defer></script>
+<link rel="stylesheet" href="tienda2.css?v=15"><script src="tienda2.js?v=6" defer></script><script src="cambios.js?v=13" defer></script>
 
 <style>
 /* cursor más chico */
@@ -856,7 +856,7 @@ body.ckp header,body.ckp .ftr,body.ckp .pbar{display:none!important}
 .ftr .fb{margin-top:40px}
 .ftr .wm{color:rgba(255,255,255,.92)!important;margin:40px 0 0!important}
 </style>
-<link rel="stylesheet" href="cambios.css?v=27">
+<link rel="stylesheet" href="cambios.css?v=28">
 <script>
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('a,button,summary');if(!el||el.classList.contains('lpz')||el.dataset.nopz)return;
   if(el.querySelector('img,video')||el.closest('.csw-t,.cm-fq,.pmod,.prb,.full,.cs,.c,.fpg-d,.dots,.car,.vk-m,.ico,.mn,.dd-m,.fgal,.ftr')||!el.textContent.trim()||el.offsetHeight>70)return;
@@ -866,14 +866,14 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.addEventListe
 <header>
   <nav><button class="mbtn" id="menuBtn" aria-expanded="false" aria-controls="mn"><i></i><span class="sr">Menú</span></button><a class="hide-m" href="#tienda/Fresno" data-r="Fresno">Madera</a><a class="hide-m" href="#tienda/Acero" data-r="Acero">Acero</a><a class="hide-m" href="#tienda/Laca" data-r="Laca">Laqueados</a><a class="hide-m" href="#nacional" data-r="nacional">Nacional</a><a class="hide-m" href="#categorias" data-r="categorias">Ver categorías</a></nav>
   <a class="mark" href="#inicio" aria-label="FORMA Concept, inicio"><span class="fcl"><b>forma</b></span></a>
-  <nav class="r"><span class="dd hide-m"><a href="#comunidad" data-r="comunidad">Comunidad</a><span class="dd-m"><a href="#comunidad" data-ir="sumate">Unirme a la comunidad</a><a href="#comunidad" data-nlp>Quiero mi regalo de FORMA</a></span></span><span class="dd hide-m"><a href="#frm" data-r="frm">Studio</a><span class="dd-m"><a href="#frm">Conocé las obras del estudio</a><a href="https://wa.me/541139443055?text=Hola%21%20Quiero%20ayuda%20gratis%20con%20el%20dise%C3%B1o%20de%20mi%20espacio.%20Les%20mando%20fotos%20o%20un%20video%20y%20les%20cuento%20qu%C3%A9%20necesito%3A" target="_blank" rel="noopener">Ayuda gratis con el diseño de mi espacio</a></span></span><span class="dd hide-m"><a href="#proyectos" data-r="proyectos">Profesionales</a><span class="dd-m"><a href="#proyectos">Página especial para profesionales</a></span></span><a class="prolink" href="#pro-catalogo">Catálogo PRO</a><button class="ico" id="adminBtn" aria-label="Ingreso administrador"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button><button class="ico" id="cartBtn" aria-label="Abrir carrito"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><i id="cartN">0</i></button></nav>
+  <nav class="r"><span class="dd hide-m"><a href="#comunidad" data-r="comunidad">Comunidad</a><span class="dd-m"><a href="#comunidad" data-ir="sumate">Unirme a la comunidad</a><a href="#comunidad" data-nlp>Quiero mi regalo de FORMA</a></span></span><span class="dd hide-m"><a href="#frm" data-r="frm">Studio</a><span class="dd-m"><a href="#frm">Conocé las obras del estudio</a><a href="#comunidad" data-ir="diseno">Ayuda gratis con el diseño de mi espacio</a></span></span><span class="dd hide-m"><a href="#proyectos" data-r="proyectos">Profesionales</a><span class="dd-m"><a href="#proyectos">Página especial para profesionales</a></span></span><a class="prolink" href="#pro-catalogo">Catálogo PRO</a><button class="ico" id="adminBtn" aria-label="Ingreso administrador"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button><button class="ico" id="cartBtn" aria-label="Abrir carrito"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><i id="cartN">0</i></button></nav>
 </header>
 <div class="ld" id="ld" role="status" aria-label="Cargando"><canvas id="ldc" width="260" height="260"></canvas><span class="fcl"><b>forma</b></span></div>
 <div class="msh" id="msh"></div>
 <nav class="mn" id="mn" aria-label="Menú">
   <div class="mn-g"><b><button type="button" class="mn-h" data-mng aria-expanded="false">Colecciones<i aria-hidden="true"></i></button></b><div class="mn-l"><a href="#tienda/Fresno">Madera</a><a href="#tienda/Acero">Acero</a><a href="#tienda/Laca">Laqueados</a><a href="#nacional">Nacional</a></div></div>
   <div class="mn-g"><b><button type="button" class="mn-h" data-mng aria-expanded="false">Tienda<i aria-hidden="true"></i></button></b><div class="mn-l"><a href="#categorias">Ver categorías</a><a href="#tienda">Ver todo</a><a href="#tienda/Sillas">Sillas</a><a href="#tienda/Butacas">Sillones</a><a href="#tienda/Mesas">Mesas</a><a href="#tienda/Mesas bajas">Mesas bajas</a><a href="#tienda/Bancos">Bancos</a></div></div>
-  <div class="mn-g mn-forma"><b><button type="button" class="mn-h" data-mng aria-expanded="false">FORMA<i aria-hidden="true"></i></button></b><div class="mn-l"><a href="#comunidad">Comunidad</a><a href="#frm">Estudio</a><a href="#proyectos">Profesionales</a><a href="#comunidad" data-nlp>Quiero mi regalo</a><a href="https://wa.me/541139443055?text=Hola%21%20Quiero%20ayuda%20gratis%20con%20el%20dise%C3%B1o%20de%20mi%20espacio." target="_blank" rel="noopener">Diseño gratis de mi espacio</a></div></div>
+  <div class="mn-g mn-forma"><b><button type="button" class="mn-h" data-mng aria-expanded="false">FORMA<i aria-hidden="true"></i></button></b><div class="mn-l"><a href="#comunidad">Comunidad</a><a href="#frm">Estudio</a><a href="#proyectos">Profesionales</a><a href="#comunidad" data-nlp>Quiero mi regalo</a><a href="#comunidad" data-ir="diseno">Diseño gratis de mi espacio</a></div></div>
   <div class="mn-ct"><a href="#comunidad" data-ir="contactanos" class="mn-btn">Contactanos</a></div>
 </nav>
 <main id="app"></main>
@@ -1062,7 +1062,9 @@ function pfxUpd(anim){const w=document.querySelector('.pfx[data-pid]');if(!w)ret
   const c=document.querySelector('.pdp .pcu');if(c){const N=cuMonto(base),old=+c.dataset.n||0;c.dataset.n=N;c.textContent=`en ${N} cuotas sin interés de ${ars(p.price/N)}`;if(old&&N>old){c.classList.remove('pum');void c.offsetWidth;c.classList.add('pum')}}}
 /* cada vez que entrás a un producto los recuadros arrancan vacíos y se llenan de a poco; si cambia el carrito, se actualizan */
 new MutationObserver(()=>{const w=document.querySelector('.pfx[data-pid]');if(!w||w.dataset.go)return;w.dataset.go=1;const c=document.querySelector('.pdp .pcu');if(c)c.dataset.n=cuMonto(pfxBase(byId(w.dataset.pid)));
-  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>pfxUpd(true),250)))}).observe(document.getElementById('app'),{childList:true,subtree:true});
+  const go=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>pfxUpd(true),250)));
+  /* celu: arrancan a llenarse recién cuando los recuadros aparecen en pantalla */
+  if(innerWidth<=720&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();go()}},{threshold:.6});io.observe(w)}else go()}).observe(document.getElementById('app'),{childList:true,subtree:true});
 /* si cambia el carrito (desde la ficha, el carrito o cualquier lado), los recuadros se actualizan */
 {let firma='';setInterval(()=>{let f='';try{f=JSON.stringify(cart)}catch(e){}if(f===firma)return;const prim=!firma;firma=f;if(!prim)pfxUpd()},400)}
 function retiroTxt(){const c=typeof CFGT!=='undefined'?CFGT:{};return `Retiro sin costo en el depósito${c.retiro_dir?' ('+esc(c.retiro_dir)+')':''}, coordinando antes el día y horario.`}
@@ -1183,7 +1185,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='ckForm'){e.preventDefau
 function viewHome(){
   const pr=P.filter(p=>p.price), feat=[...pr.filter(p=>p.disp==="stock"),...pr.filter(p=>p.disp!=="stock"&&p.feat),...pr.filter(p=>p.disp!=="stock"&&!p.feat)].slice(0,12);
   const PS=(()=>{const S=P.filter(p=>p.cat==='Butacas'&&p.img);return S.length?S:P.filter(p=>p.img).slice(0,4)})();
-  const dest=()=>`<section class="sec ctr dst"><h3 class="ap2">${tx('dest_t3','Ingresos en stock')}</h3><div class="solo-d">${pgs(feat,3,'nuevos ingresos')}</div><div class="solo-m">${pgs(feat,2,'nuevos ingresos')}</div></section>`;
+  const dest=()=>`<section class="sec ctr dst"><h3 class="ap2">${tx('dest_t3','Ingresos en stock')}</h3><div class="solo-d">${pgs(feat,3,'nuevos ingresos',1)}</div><div class="solo-m">${pgs(feat,2,'nuevos ingresos',1)}</div></section>`;
   return `${promoBar()}<div class="full vid hero-cd hs">
    <${CD_PREV?'div':'a'} class="hs-s on"${CD_PREV?'':' href="#tienda"'}><video class="${innerWidth>720?'v-web':''}" src="${innerWidth>720?'img/teaser-master.mp4':'img/teaser-ambientes.mp4'}" poster="${esc(src(FX('inicio_portada','ctx_pause')))}" muted playsinline autoplay preload="auto" aria-label="Ambientes con muebles FORMA"></video></${CD_PREV?'div':'a'}>
    <${CD_PREV?'div':'a'} class="hs-s"${CD_PREV?'':' href="#tienda/Fresno"'}><img src="${esc(src(FX('inicio_portada','ctx_pause')))}" alt="Colección Madera" loading="lazy"></${CD_PREV?'div':'a'}>
@@ -1199,7 +1201,7 @@ function viewHome(){
 `;
 }
 /* páginas de productos con puntitos: n por página */
-function pgs(L,n,t){const pg=[];for(let i=0;i<L.length;i+=n)pg.push(L.slice(i,i+n));return `<div class="fpg"><div class="fpg-t" data-pg>${pg.map(c=>`<div class="fpg-p"><div class="grid">${c.map(x=>card(x)).join('')}</div></div>`).join('')}</div>${pg.length>1?`<div class="fpg-d">${pg.map((c,i)=>`<button data-fpg="${i}" class="${i?'':'on'}" aria-label="Ver ${t} ${i+1}"></button>`).join('')}</div>`:''}</div>`}
+function pgs(L,n,t,ar){const pg=[];for(let i=0;i<L.length;i+=n)pg.push(L.slice(i,i+n));return `<div class="fpg${ar&&pg.length>1?' fpg-ar':''}">${ar&&pg.length>1?`<button type="button" class="fpg-f pv" data-fpgm="-1" aria-label="Anteriores">${chev(0)}</button><button type="button" class="fpg-f nx" data-fpgm="1" aria-label="Siguientes">${chev(1)}</button>`:''}<div class="fpg-t" data-pg>${pg.map(c=>`<div class="fpg-p"><div class="grid">${c.map(x=>card(x)).join('')}</div></div>`).join('')}</div>${pg.length>1?`<div class="fpg-d">${pg.map((c,i)=>`<button data-fpg="${i}" class="${i?'':'on'}" aria-label="Ver ${t} ${i+1}"></button>`).join('')}</div>`:''}</div>`}
 /* colección: productos de un lado y la foto (que va pasando) del otro, con la palabra que cae */
 function coleccion(t,k,href,L,I,inv){L=L.slice(0,8);
   return `<section class="cl2${inv?' inv':''} obs"><div class="cl2-p"><div class="solo-d">${pgs(L,4,t)}</div><div class="solo-m">${pgs(L,4,t)}</div></div>
@@ -1245,7 +1247,7 @@ function fresnoEscena(){const a='fresno/assets/';return `<section class="forma-s
     </div></div></section>`}
 /* FORMA Nacional: como FRM Studio pero al revés (fotos a la izquierda, texto a la derecha) */
 function fnac(){if(!P.some(p=>p.fam==='Nacional'))return '';const I=[1,2,3].map(i=>FX('nacional_'+i,'nac_'+i));
-  return `<section class="fn3" id="fnac"><div class="fn3-a"><span class="fn3-k"><b class="lgf">forma</b> <span class="fn3-n">Nacional</span></span></div><div class="fn3-b"><div class="lee">${tx('fnac_p2','Conocé las piezas de FORMA diseñadas y fabricadas en Buenos Aires, por talleres con los que trabajamos hace años. Algunas están en stock para entrega inmediata y otras se hacen a pedido, en la medida y terminación que elijas.','p')}</div></div><div class="fn3-s ap2"><h2>Hecho en <b>Argentina</b>, a tu medida</h2></div>
+  return `<section class="fn3" id="fnac"><div class="fn3-a"><span class="fn3-k"><b class="lgf">forma</b> <span class="fn3-n">Nacional</span></span></div><div class="fn3-b"><div class="lee">${tx('fnac_p3','Conocé las piezas de FORMA diseñadas y fabricadas en Buenos Aires.','p')}</div></div><div class="fn3-s ap2"><h2>Hecho en <b>Argentina</b>, a tu medida</h2></div>
    <div class="fn3-im"><div class="fn3-bt">${ob2('#nacional','fnac_b','Ver FORMA Nacional')}</div><div class="fn3-st"><div class="st2-im">${I.map(s=>`<img src="${src(s)}" alt="FORMA Nacional: muebles hechos en Buenos Aires" loading="lazy">`).join('')}</div></div></div></section>`}
 let carNI=0,carNT=null;
 function carNGo(i){const c=document.getElementById('carN');if(!c)return;const im=c.querySelectorAll('img');carNI=(i+im.length)%im.length;im.forEach((m,j)=>m.classList.toggle('on',j===carNI));c.querySelectorAll('[data-carn]').forEach((b,j)=>b.classList.toggle('on',j===carNI))}
@@ -1754,6 +1756,8 @@ function pdpPics(p){const G=galeria(p,col),dr=p.d.every(x=>x>0);
 document.addEventListener('scroll',e=>{const t=e.target;if(!t.matches||!t.matches('[data-pg]'))return;const i=Math.round(t.scrollLeft/(t.clientWidth+(parseFloat(getComputedStyle(t).columnGap)||0)));t.parentElement.querySelectorAll('[data-fpg]').forEach((b,j)=>b.classList.toggle('on',j===i))},true);
 const fpgIr=b=>{const t=b.closest('.fpg').querySelector('[data-pg]');clearTimeout(t._sn);t.style.scrollSnapType='none';t.scrollTo({left:(t.clientWidth+(parseFloat(getComputedStyle(t).columnGap)||0))*+b.dataset.fpg,behavior:'smooth'});t._sn=setTimeout(()=>t.style.scrollSnapType='',900)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fpg]');if(b)fpgIr(b)});
+/* flechas de Ingresos en stock: pasan a la página de al lado (y de la última vuelven a la primera) */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-fpgm]');if(!a)return;const f=a.closest('.fpg'),D=[...f.querySelectorAll('[data-fpg]')];if(!D.length)return;const t=f.querySelector('[data-pg]'),w=t.clientWidth+(parseFloat(getComputedStyle(t).columnGap)||0),i=Math.round(t.scrollLeft/w);fpgIr(D[(i+ +a.dataset.fpgm+D.length)%D.length])});
 document.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('[data-fpg]');if(b&&!b.classList.contains('on'))fpgIr(b)});
 document.addEventListener('scroll',e=>{const t=e.target;if(!t.id||t.id!=='pswt')return;const i=Math.round(t.scrollLeft/t.clientWidth);t.parentElement.querySelectorAll('[data-psw]').forEach((b,j)=>b.classList.toggle('on',j===i))},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-psw]');if(!b)return;const t=$('#pswt');t.scrollTo({left:t.clientWidth*+b.dataset.psw,behavior:'smooth'})});

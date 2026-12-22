@@ -824,3 +824,19 @@ body .cta2.cta3{display:block!important;max-width:none!important;margin:0!import
 .cm-mt h2,.cm-mt h2 *{font:400 28px/1.1 "Outfit","Inter Tight",sans-serif!important;letter-spacing:-.02em!important;text-transform:none!important;margin:0 0 14px}
 @media(max-width:720px){.mn .mn-g .mn-h{font-size:15px!important;font-weight:600!important;letter-spacing:.04em!important;color:var(--ink)!important}}
 .cm-mq,.cm-mt p,.cm-mt p *{text-transform:none!important;letter-spacing:0!important}
+
+/* ---- tanda 18 (22/12/2026) ---- */
+/* recuadros de la ficha: se llenan un 50% más lento */
+.pfx>button::before{transition:width 4.2s cubic-bezier(.45,.05,.3,1)!important}
+.pfx-ok{transition:opacity .5s 2.85s,transform .5s 2.85s!important}
+.pfx>button.pum b,.pfx>button.pum{animation-delay:3.6s!important}
+/* categorías del inicio: flecha negra y un poco más grande; el óvalo del nombre, 40% más translúcido */
+.cs .ar{color:#141414!important;width:42px!important;height:66px!important}
+.cs .ar svg{width:19px;height:36px;stroke-width:2!important}
+.cs a.w b{background:rgba(255,255,255,.53)!important}
+/* Ingresos en stock: flechas a los costados para correr */
+.fpg-ar{position:relative}
+.fpg-f{position:absolute;top:36%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.75);color:#141414;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.fpg-f svg{width:9px;height:17px;stroke-width:1.8}
+.fpg-f.pv{left:8px}.fpg-f.nx{right:8px}
+@media(max-width:720px){.fpg-f{width:34px;height:34px;top:32%}.fpg-f.pv{left:4px}.fpg-f.nx{right:4px}}

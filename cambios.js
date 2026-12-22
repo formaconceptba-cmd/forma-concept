@@ -28,7 +28,7 @@ function crecen(){
     const p=suave(lim((innerHeight-r.top)/(innerHeight*.75)));el.style.transform=`scale(${(.72+.28*p).toFixed(4)})`});
   /* FORMA Nacional: las 3 fotos, una al lado de la otra, arrancan al 70% y crecen hasta su tamaño cuando el bloque llega abajo de todo de la pantalla */
   document.querySelectorAll('.fn3 .st2-im').forEach(el=>{const st=el.parentElement,r=st.getBoundingClientRect();if(r.top>innerHeight+50||r.bottom<-50)return;
-    const p=suave(lim((innerHeight-r.top)/Math.max(1,r.height)));el.style.transform=`scale(${(.7+.3*p).toFixed(4)})`;[...el.children].forEach(i=>{i.style.transform='';i.style.opacity=''})});
+    el.style.transform='';[...el.children].forEach(i=>{i.style.transform='';i.style.opacity=''})}); /* tanda 18: sin animación */
   /* "En casas de verdad": las fotos crecen hasta su tamaño al aparecer */
   document.querySelectorAll('.fg3').forEach(s=>{const t=s.querySelector('.fg3-t');if(!t)return;const r=t.getBoundingClientRect();if(r.top>innerHeight+50||r.bottom<-50)return;
     const p=suave(lim((innerHeight-r.top)/(innerHeight*.7)));t.style.transform=`scale(${(.82+.18*p).toFixed(4)})`;t.style.opacity=(.4+.6*p).toFixed(3)})}
