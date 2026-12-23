@@ -869,3 +869,25 @@ body .cta2.cta3{display:block!important;max-width:none!important;margin:0!import
 .pfx .pfx-i::after{background:var(--pfbg,#ecebe7);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='40'%3E%3Cpath d='M0 0H12C17 7 17 13 12 20C7 27 7 33 12 40H0Z'/%3E%3C/svg%3E") 0 0/24px 40px repeat-y;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='40'%3E%3Cpath d='M0 0H12C17 7 17 13 12 20C7 27 7 33 12 40H0Z'/%3E%3C/svg%3E") 0 0/24px 40px repeat-y;animation-name:pfxOla2}
 @keyframes pfxOla2{to{-webkit-mask-position:0 40px;mask-position:0 40px}}
 .pfx .pfx-i::before,.pfx .pfx-i::after{transition:background-color .6s}
+/* tanda 22: filas Comunidad / Diseño / Regalá sin líneas; la que se abre crece y las otras se difuminan */
+.cta3-i,.cta3-i:first-child{border:0!important}
+.cta3-h span{display:inline-block;transform-origin:left center;transition:transform .4s ease}
+.cta3-i{transition:filter .4s,opacity .4s}
+.cta3-i.ab .cta3-h span{transform:scale(1.3)}
+.cta3:has(.cta3-i.ab) .cta3-i:not(.ab){filter:blur(2.5px);opacity:.45}
+@media(hover:hover) and (pointer:fine){.cta3-i:hover .cta3-h span{transform:scale(1.3)}.cta3:hover .cta3-i:not(:hover){filter:blur(2.5px);opacity:.45}}
+/* tanda 22: promos con el color pleno del producto; si es oscuro, la letra se vuelve blanca donde llega el agua */
+.pfx .pfx-i::after{width:30px;transform:skewX(-9deg)!important;-webkit-mask-size:30px 64px;mask-size:30px 64px;animation-duration:3.2s!important;animation-name:pfxOla3}
+@keyframes pfxOla3{to{-webkit-mask-position:0 64px;mask-position:0 64px}}
+.pfx>button:nth-child(2) .pfx-i::after{transform:skewX(-6deg)!important;animation-duration:3.8s!important}
+.pfx>button:nth-child(3) .pfx-i::after{transform:skewX(-11deg)!important;animation-duration:2.9s!important}
+.pfx>button:nth-child(4) .pfx-i::after{transform:skewX(-8deg)!important;animation-duration:3.5s!important}
+.pfx>button:nth-child(1){transition:--pfw 10.3s cubic-bezier(.35,.08,.3,1) .05s}
+.pfx>button:nth-child(2){transition:--pfw 11.2s cubic-bezier(.45,.02,.35,1) .45s}
+.pfx>button:nth-child(3){transition:--pfw 9.6s cubic-bezier(.3,.12,.25,1) .2s}
+.pfx>button:nth-child(4){transition:--pfw 10.9s cubic-bezier(.5,.05,.4,1) .7s}
+.pfx .pfx-w{position:absolute!important;inset:0;z-index:2;pointer-events:none;color:#fff!important;display:none!important;clip-path:inset(0 calc(100% - (var(--pfw)*1.15 - 15px)) 0 0)}
+.pfx .pfx-w::before,.pfx .pfx-w::after{display:none!important}
+.pfx .pfx-w svg,.pfx .pfx-w b,.pfx .pfx-w i{color:#fff!important}
+.pfx.osc .pfx-w{display:flex!important}
+.cta3-h.lpz::after,.cta3 .lpz::after{display:none!important}
