@@ -891,3 +891,6 @@ body .cta2.cta3{display:block!important;max-width:none!important;margin:0!import
 .pfx .pfx-w svg,.pfx .pfx-w b,.pfx .pfx-w i{color:#fff!important}
 .pfx.osc .pfx-w{display:flex!important}
 .cta3-h.lpz::after,.cta3 .lpz::after{display:none!important}
+/* tanda 23: "Agregar al carrito" con el color elegido del producto (letra blanca si es oscuro) */
+.pdp .buy:not(.ghost){background:var(--pcol,var(--ink))!important;color:var(--pcolt,#fff)!important;transition:background-color .6s,color .6s,opacity .2s}
+.pdp .buy:not(.ghost){box-shadow:inset 0 0 0 1px rgba(20,20,20,.22)}
