@@ -864,3 +864,8 @@ body .cta2.cta3{display:block!important;max-width:none!important;margin:0!import
 @keyframes pfxOla{to{background-position:0 40px}}
 .pfx-ok{transition:opacity .5s 9.6s,transform .5s 9.6s!important}
 .pfx>button.pum b,.pfx>button.pum{animation-delay:10.4s!important}
+/* tanda 21: el agua de las promos toma el color elegido del producto (en versión clara para que se lea el texto) */
+.pfx .pfx-i::before{background:var(--pfbg,#ecebe7)}
+.pfx .pfx-i::after{background:var(--pfbg,#ecebe7);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='40'%3E%3Cpath d='M0 0H12C17 7 17 13 12 20C7 27 7 33 12 40H0Z'/%3E%3C/svg%3E") 0 0/24px 40px repeat-y;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='40'%3E%3Cpath d='M0 0H12C17 7 17 13 12 20C7 27 7 33 12 40H0Z'/%3E%3C/svg%3E") 0 0/24px 40px repeat-y;animation-name:pfxOla2}
+@keyframes pfxOla2{to{-webkit-mask-position:0 40px;mask-position:0 40px}}
+.pfx .pfx-i::before,.pfx .pfx-i::after{transition:background-color .6s}

@@ -212,3 +212,6 @@ new MutationObserver(()=>setTimeout(cswCentro,60)).observe(document.getElementBy
 })();
 /* tanda 19: si el celular muestra la página guardada en memoria (al volver a la pestaña), se recarga para que arranque siempre con el video y los datos al día */
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+/* tanda 21: el llenado de las promos usa el color elegido del producto (aclarado) */
+(()=>{const upd=()=>{const w=document.querySelector('.pfx');if(!w)return;const b=document.querySelector('.chips.sw button.on'),c=b&&b.style.getPropertyValue('--c').trim();const v=c?`color-mix(in srgb, ${c} 34%, #fff)`:'';if(w.dataset.pfc===v)return;w.dataset.pfc=v;if(v)w.style.setProperty('--pfbg',v);else w.style.removeProperty('--pfbg')};
+  new MutationObserver(upd).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});document.addEventListener('click',()=>setTimeout(upd,0))})();
