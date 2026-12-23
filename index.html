@@ -650,7 +650,7 @@ body.fopen{overflow:hidden}
 .ask .ask-g{margin-top:18px;padding:0!important;grid-template-columns:repeat(4,minmax(0,1fr));text-align:left}
 @media (max-width:720px){.ask{padding:28px 12px 24px}.ask .ask-g{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 <script src="provincias.js"></script>
-<link rel="stylesheet" href="tienda2.css?v=15"><script src="tienda2.js?v=6" defer></script><script src="cambios.js?v=13" defer></script>
+<link rel="stylesheet" href="tienda2.css?v=15"><script src="tienda2.js?v=6" defer></script><script src="cambios.js?v=14" defer></script>
 
 <style>
 /* cursor más chico */
@@ -856,7 +856,7 @@ body.ckp header,body.ckp .ftr,body.ckp .pbar{display:none!important}
 .ftr .fb{margin-top:40px}
 .ftr .wm{color:rgba(255,255,255,.92)!important;margin:40px 0 0!important}
 </style>
-<link rel="stylesheet" href="cambios.css?v=28">
+<link rel="stylesheet" href="cambios.css?v=29">
 <script>
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('a,button,summary');if(!el||el.classList.contains('lpz')||el.dataset.nopz)return;
   if(el.querySelector('img,video')||el.closest('.csw-t,.cm-fq,.pmod,.prb,.full,.cs,.c,.fpg-d,.dots,.car,.vk-m,.ico,.mn,.dd-m,.fgal,.ftr')||!el.textContent.trim()||el.offsetHeight>70)return;
@@ -1106,7 +1106,7 @@ const cdCfg=()=>typeof CFGT!=='undefined'?CFGT:{};
 const cdFin=()=>new Date((cdCfg().cd_fecha||'2027-03-20')+'T00:00:00-03:00');
 const cdTit=()=>cdCfg().cd_titulo||cdFin().toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Argentina/Buenos_Aires'}).replace(/ de (\d{4})$/,' $1');
 const CD_EDIT=typeof EDIT!=='undefined'&&EDIT&&/[?&]cd=1/.test(location.search),CD_PREV=CD_EDIT||(typeof EDIT!=='undefined'&&EDIT&&/[?&](prev|tx)=1/.test(location.search));
-function cdBox(){const c=cdCfg();if(c.cd_on==='0')return '';const m=matchMedia('(max-width:720px)').matches,x=+(m?c.cd_xm:c.cd_x)||50,y=+(m?c.cd_ym:c.cd_y)||(m?58:62),t=m?(+c.cd_tamm||0.38):(+c.cd_tam||0.55),P=cdPartes(),sub=c.cd_sub==null?'Diseño en madera, acero y laca':c.cd_sub;
+function cdBox(){const c=cdCfg();if(c.cd_on!=='1')return '';const m=matchMedia('(max-width:720px)').matches,x=+(m?c.cd_xm:c.cd_x)||50,y=+(m?c.cd_ym:c.cd_y)||(m?58:62),t=m?(+c.cd_tamm||0.38):(+c.cd_tam||0.55),P=cdPartes(),sub=c.cd_sub==null?'Diseño en madera, acero y laca':c.cd_sub;
   return `<div class="cd-box${CD_EDIT?' cd-drag':''}" style="left:${x}%;top:${y}%;--s:${t}"><div class="cd-f">${esc(cdTit())}</div><div class="cd-r">${[['d','Días'],['h','Horas'],['m','Minutos']].map(([k,tt])=>`<div class="cd-b"><b data-cdv="${k}">${P[k]}</b><small>${tt}</small></div>`).join('')}</div>${sub?`<div class="cd-s">${esc(sub)}</div>`:''}</div>`}
 if(CD_PREV&&!CD_EDIT)addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.cdcfg){Object.assign(CFGT,e.data.cdcfg);if(!animating)render()}});
 if(CD_EDIT){document.addEventListener('click',e=>{if(e.target.closest('.hero-cd'))e.preventDefault()},true);
@@ -1187,8 +1187,8 @@ function viewHome(){
   const PS=(()=>{const S=P.filter(p=>p.cat==='Butacas'&&p.img);return S.length?S:P.filter(p=>p.img).slice(0,4)})();
   const dest=()=>`<section class="sec ctr dst"><h3 class="ap2">${tx('dest_t3','Ingresos en stock')}</h3><div class="solo-d">${pgs(feat,3,'nuevos ingresos',1)}</div><div class="solo-m">${pgs(feat,2,'nuevos ingresos',1)}</div></section>`;
   return `${promoBar()}<div class="full vid hero-cd hs">
-   <${CD_PREV?'div':'a'} class="hs-s on"${CD_PREV?'':' href="#tienda"'}><video class="${innerWidth>720?'v-web':''}" src="${innerWidth>720?'img/teaser-master.mp4':'img/teaser-ambientes.mp4'}" poster="${esc(src(FX('inicio_portada','ctx_pause')))}" muted playsinline autoplay preload="auto" aria-label="Ambientes con muebles FORMA"></video></${CD_PREV?'div':'a'}>
-   <${CD_PREV?'div':'a'} class="hs-s"${CD_PREV?'':' href="#tienda/Fresno"'}><img src="${esc(src(FX('inicio_portada','ctx_pause')))}" alt="Colección Madera" loading="lazy"></${CD_PREV?'div':'a'}>
+   <${CD_PREV?'div':'a'} class="hs-s on"${CD_PREV?'':' href="#tienda"'}><video class="${innerWidth>720?'v-web':''}" src="${innerWidth>720?'img/teaser-master.mp4':'img/teaser-ambientes.mp4#t=0.001'}"${innerWidth>720?` poster="${esc(src(FX('inicio_portada','ctx_pause')))}"`:''} muted playsinline autoplay preload="auto" aria-label="Ambientes con muebles FORMA"></video></${CD_PREV?'div':'a'}>
+   <${CD_PREV?'div':'a'} class="hs-s"${CD_PREV?'':' href="#tienda/'+(innerWidth>720?'Fresno':'Acero')+'"'}><img src="${innerWidth>720?esc(src(FX('inicio_portada','ctx_pause'))):'img/hero_m2.jpg'}" alt="Mesa y sillas FORMA en un patio" loading="lazy"></${CD_PREV?'div':'a'}>
    <div class="vshade"></div>${innerWidth>720?`<div class="hs-ov" aria-hidden="true">${tx('hs_ov_i','FORMA Concept','span')}${tx('hs_ov_d','Coming soon','span')}</div>`:''}${cdBox()}<div class="hs-hint" aria-hidden="true">${tx('hint_bajar','Bajá para conocer la marca y los productos','span')}<i></i></div>
    <div class="hs-b">${[0,1].map(i=>`<button data-hs="${i}" aria-label="${i?'Ver la foto':'Ver el video'}"><span><i></i></span></button>`).join('')}</div></div>
   ${cats()}
@@ -1971,7 +1971,8 @@ function hsInit(){const h=document.querySelector('.hs');if(!h||h.dataset.ok)retu
   const go=n=>{i=n;S.forEach((s,k)=>s.classList.toggle('on',k===n));B.forEach(b=>b.style.width='0%');if(n){B[0].style.width='100%';t0=performance.now();v&&v.pause()}else if(v){try{v.currentTime=0}catch(e){}v.play().catch(()=>{})}};
   const tick=()=>{if(!h.isConnected)return;if(i===0){const d=v&&v.duration;B[0].style.width=d?Math.min(100,v.currentTime/d*100)+'%':'0%'}else{const p=(performance.now()-t0)/IMG;B[1].style.width=Math.min(100,p*100)+'%';if(p>=1)go(0)}requestAnimationFrame(tick)};
   if(v){v.addEventListener('ended',()=>go(1));v.addEventListener('error',()=>go(1))}else go(1);
-  h.querySelectorAll('[data-hs]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();go(+b.dataset.hs)}));requestAnimationFrame(tick)}
+  h.querySelectorAll('[data-hs]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();go(+b.dataset.hs)}));requestAnimationFrame(tick);
+  if(v){const f=()=>{if(i===0&&v.paused)v.play().catch(()=>{})};v.play().catch(()=>{['touchstart','scroll','click'].forEach(ev=>addEventListener(ev,f,{once:true,passive:true}))})}}
 /* foto del producto: lupita al pasar; clic para acercar y mover el mouse para recorrerla */
 const zoO=(e,m)=>{const i=m.querySelector('img');if(!i)return;const r=m.getBoundingClientRect();i.style.transformOrigin=`${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`};
 document.addEventListener('click',e=>{if(e.target.closest('[data-th]')){const m=$('#pmain');if(m)m.classList.remove('zm');return}const m=e.target.closest('#pmain');if(!m||!m.querySelector('img'))return;m.classList.toggle('zm');zoO(e,m)});

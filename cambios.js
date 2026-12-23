@@ -210,3 +210,5 @@ function cswCentro(){if(!MOB())return;document.querySelectorAll('.csw-n:not([dat
 new MutationObserver(()=>setTimeout(cswCentro,60)).observe(document.getElementById('app'),{childList:true});setTimeout(cswCentro,600);
 /* renglones del final, en la compu: al tocar el título va a la página */
 })();
+/* tanda 19: si el celular muestra la página guardada en memoria (al volver a la pestaña), se recarga para que arranque siempre con el video y los datos al día */
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});

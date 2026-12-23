@@ -840,3 +840,9 @@ body .cta2.cta3{display:block!important;max-width:none!important;margin:0!import
 .fpg-f svg{width:9px;height:17px;stroke-width:1.8}
 .fpg-f.pv{left:8px}.fpg-f.nx{right:8px}
 @media(max-width:720px){.fpg-f{width:34px;height:34px;top:32%}.fpg-f.pv{left:4px}.fpg-f.nx{right:4px}}
+/* tanda 19: llenado de las promos un 40% más lento (web y celular); flechas de Ingresos en stock más chicas y translúcidas en el celular */
+.pfx>button::before{transition:width 5.9s cubic-bezier(.45,.05,.3,1)!important}
+.pfx-ok{transition:opacity .5s 4s,transform .5s 4s!important}
+.pfx>button.pum b,.pfx>button.pum{animation-delay:5.05s!important}
+@media(max-width:720px){.fpg-f{width:28px;height:28px;background:rgba(255,255,255,.45);box-shadow:none}.fpg-f svg{width:7px;height:13px}}
+.hs .hs-s video{background:#111}
