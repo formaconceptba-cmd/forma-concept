@@ -847,16 +847,17 @@ body .cta2.cta3{display:block!important;max-width:none!important;margin:0!import
 @media(max-width:720px){.fpg-f{width:28px;height:28px;background:rgba(255,255,255,.45);box-shadow:none}.fpg-f svg{width:7px;height:13px}}
 .hs .hs-s video{background:#111}
 /* tanda 20: llenado tipo agua (borde ondulado e inclinado), ~75% más lento, cada recuadro a su ritmo y con desfasaje */
-@property --f{syntax:'<percentage>';inherits:true;initial-value:0%}
+@property --pfw{syntax:'<percentage>';inherits:true;initial-value:0%}
+.pfx>button{--pfw:var(--f)}
 .pfx>button::before{display:none!important}
-.pfx>button{transition:--f 10.3s cubic-bezier(.4,.1,.35,1)}
-.pfx>button:nth-child(1){transition:--f 10.3s linear(0,.06 8%,.09 15%,.22 26%,.27 34%,.44 46%,.5 55%,.68 66%,.74 75%,.9 87%,.96 94%,1) .05s}
-.pfx>button:nth-child(2){transition:--f 11.2s linear(0,.1 10%,.13 19%,.3 31%,.34 40%,.52 52%,.57 61%,.73 71%,.8 81%,.93 91%,1) .45s}
-.pfx>button:nth-child(3){transition:--f 9.6s linear(0,.04 7%,.12 17%,.17 25%,.36 39%,.41 48%,.6 60%,.66 70%,.84 83%,.9 92%,1) .2s}
-.pfx>button:nth-child(4){transition:--f 10.9s linear(0,.08 9%,.11 17%,.27 29%,.33 39%,.48 50%,.55 60%,.71 70%,.79 81%,.92 90%,1) .7s}
+.pfx>button{transition:--pfw 10.3s cubic-bezier(.4,.1,.35,1)}
+.pfx>button:nth-child(1){transition:--pfw 10.3s linear(0,.06 8%,.09 15%,.22 26%,.27 34%,.44 46%,.5 55%,.68 66%,.74 75%,.9 87%,.96 94%,1) .05s}
+.pfx>button:nth-child(2){transition:--pfw 11.2s linear(0,.1 10%,.13 19%,.3 31%,.34 40%,.52 52%,.57 61%,.73 71%,.8 81%,.93 91%,1) .45s}
+.pfx>button:nth-child(3){transition:--pfw 9.6s linear(0,.04 7%,.12 17%,.17 25%,.36 39%,.41 48%,.6 60%,.66 70%,.84 83%,.9 92%,1) .2s}
+.pfx>button:nth-child(4){transition:--pfw 10.9s linear(0,.08 9%,.11 17%,.27 29%,.33 39%,.48 50%,.55 60%,.71 70%,.79 81%,.92 90%,1) .7s}
 .pfx .pfx-i{overflow:hidden;isolation:isolate;border-radius:3px}
-.pfx .pfx-i::before{content:"";position:absolute;z-index:-1;left:0;top:0;bottom:0;width:calc(var(--f)*1.15 - 12px);background:#ecebe7}
-.pfx .pfx-i::after{content:"";position:absolute;z-index:-1;top:-20px;bottom:-20px;width:24px;left:calc(var(--f)*1.15 - 24px);transform:skewX(-14deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='40'%3E%3Cpath d='M0 0H12C17 7 17 13 12 20C7 27 7 33 12 40H0Z' fill='%23ecebe7'/%3E%3C/svg%3E") 0 0/24px 40px repeat-y;animation:pfxOla 1.8s linear infinite}
+.pfx .pfx-i::before{content:"";position:absolute;z-index:-1;left:0;top:0;bottom:0;width:calc(var(--pfw)*1.15 - 12px);background:#ecebe7}
+.pfx .pfx-i::after{content:"";position:absolute;z-index:-1;top:-20px;bottom:-20px;width:24px;left:calc(var(--pfw)*1.15 - 24px);transform:skewX(-14deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='40'%3E%3Cpath d='M0 0H12C17 7 17 13 12 20C7 27 7 33 12 40H0Z' fill='%23ecebe7'/%3E%3C/svg%3E") 0 0/24px 40px repeat-y;animation:pfxOla 1.8s linear infinite}
 .pfx>button:nth-child(2) .pfx-i::after{animation-duration:2.2s;transform:skewX(-10deg)}
 .pfx>button:nth-child(3) .pfx-i::after{animation-duration:1.6s;transform:skewX(-17deg)}
 .pfx>button:nth-child(4) .pfx-i::after{animation-duration:2s;transform:skewX(-12deg)}
