@@ -20,7 +20,7 @@ let VISTA='cierres',CFG={};
 const cfg=async()=>{const {data}=await sb.from('config_tienda').select('key,value').in('key',['cierre_auto','cierre_whatsapp']);CFG=Object.fromEntries((data||[]).map(x=>[x.key,x.value]));return CFG};
 const setCfg=async(k,v)=>{CFG[k]=v;await sb.from('config_tienda').upsert({key:k,value:String(v)})};
 const lib=(src,g)=>window[g]?Promise.resolve(window[g]):new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok(window[g]);s.onerror=no;document.head.appendChild(s)});
-const XL=()=>lib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','XLSX');
+const XL=()=>window.XLSX&&window.XLSX.style_version?Promise.resolve(window.XLSX):new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';s.onload=()=>ok(window.XLSX);s.onerror=no;document.head.appendChild(s)});
 const ZP=()=>lib('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','JSZip');
 const condIVA=t=>/A/.test(t||'')?'Responsable Inscripto':'Consumidor Final';
 const medioCobro=o=>/^nave:/.test(o.mp_payment||'')?'Nave':/transf/i.test(o.medio_pago||'')?'Transferencia':o.mp_payment?'Mercado Pago':(o.medio_pago||'');
@@ -78,42 +78,92 @@ function faltan(D,prev){const P=Object.fromEntries((prev||[]).map(x=>[x.k,x]));
   return L}
 
 /* ---------- Excel ---------- */
-function libro(X,D,adj){const wb=X.utils.book_new(),sum=(L,k)=>r2(L.reduce((a,x)=>a+(+x[k]||0),0));
-  const hoja=(nom,cab,filas,extra=[])=>{const ws=X.utils.aoa_to_sheet([cab,...filas,...extra]);ws['!cols']=cab.map((c,i)=>({wch:Math.min(40,Math.max(String(c).length+2,...filas.slice(0,200).map(f=>String(f[i]??'').length+1)))}));X.utils.book_append_sheet(wb,ws,nom)};
-  const grupo=(L,k,cols)=>{const G={};L.forEach(x=>{const g=x[k]||'(sin dato)';G[g]=G[g]||Object.fromEntries(cols.map(c=>[c,0]));cols.forEach(c=>G[g][c]+=+x[c]||0)});return Object.entries(G).map(([g,v])=>[g,...cols.map(c=>r2(v[c]))])};
+/* estilos del Excel (librería xlsx-js-style): colores FORMA, formato de dinero y anchos prolijos de entrada */
+const XC={ink:'141414',bor:'6E1F2B',soft:'77756F',line:'DDDBD6',zeb:'F7F7F5',tot:'ECECEA',sec:'F4ECEE',ok:'2E7D32',no:'B3261E'};
+const FM={m:'"$ "#,##0.00;[Red]-"$ "#,##0.00',u:'"US$ "#,##0.00',n:'#,##0.00',i:'#,##0;[Red]-#,##0'};
+const bdr=c=>({style:'thin',color:{rgb:c}});
+const fnt=(o={})=>({name:'Calibri',sz:10,color:{rgb:XC.ink},...o});
+/* R: filas {k,r,f} — k: tit, subt, cab, dat, zeb, tot, sec, sub, nota, vac o '' (vacía) */
+function pintar(X,ws,R,n,fmt){const M=ws['!merges']=ws['!merges']||[],H=ws['!rows']=[];
+  R.forEach((x,i)=>{const f=x.f||fmt,una=['tit','subt','sec','nota','vac'].includes(x.k);if(una&&n>1)M.push({s:{r:i,c:0},e:{r:i,c:n-1}});
+    if(x.k==='tit')H[i]={hpt:28};else if(x.k==='cab')H[i]={hpt:34};else if(x.k==='sec')H[i]={hpt:22};else if(x.k)H[i]={hpt:17};
+    for(let c=0;c<n;c++){const a=X.utils.encode_cell({r:i,c});let cl=ws[a];if(!cl){if(!x.k)continue;cl=ws[a]={t:'s',v:''}}
+      const num=cl.t==='n',ft=f[c]||'t',s={font:fnt(),alignment:{vertical:'center',horizontal:num?'right':ft==='d'?'center':'left'}};
+      if(num&&FM[ft]){s.numFmt=FM[ft];cl.z=FM[ft]}
+      if(x.k==='tit')s.font=fnt({sz:16,bold:true});
+      else if(x.k==='subt')s.font=fnt({color:{rgb:XC.soft}});
+      else if(x.k==='nota')s.font=fnt({italic:true,color:{rgb:XC.soft},sz:9});
+      else if(x.k==='vac')s.font=fnt({italic:true,color:{rgb:XC.soft}});
+      else if(x.k==='cab'){s.font=fnt({bold:true,color:{rgb:'FFFFFF'}});s.fill={fgColor:{rgb:XC.bor}};s.alignment={vertical:'center',horizontal:'center',wrapText:true};s.border={left:bdr('8A3A47'),right:bdr('8A3A47')}}
+      else if(x.k==='sub'){s.font=fnt({bold:true,color:{rgb:XC.bor}});s.fill={fgColor:{rgb:XC.sec}};s.border={bottom:bdr(XC.bor)};if(c)s.alignment.horizontal='right'}
+      else if(x.k==='sec'){s.font=fnt({bold:true,sz:11,color:{rgb:XC.bor}});s.border={bottom:bdr(XC.bor)}}
+      else if(x.k==='tot'){s.font=fnt({bold:true});s.fill={fgColor:{rgb:XC.tot}};s.border={top:bdr(XC.ink),bottom:bdr(XC.ink)}}
+      else if(x.k==='dat'||x.k==='zeb'){if(x.k==='zeb')s.fill={fgColor:{rgb:XC.zeb}};s.border={bottom:bdr(XC.line)};
+        if(cl.t==='s'&&/^(falta|FALTA|NO)$/.test(cl.v))s.font=fnt({bold:true,color:{rgb:XC.no}});else if(cl.t==='s'&&/^(✓ sí|sí)$/.test(cl.v))s.font=fnt({color:{rgb:XC.ok}})}
+      cl.s=s}});
+  ws['!rows']=H}
+/* anchos: lo que ocupa el dato más largo (el dinero se mide ya con formato); los títulos de columna se parten en 2 líneas */
+function anchos(R,n,fmt){const W=Array(n).fill(8);R.forEach(x=>{if(['tit','subt','sec','nota','vac'].includes(x.k))return;const f=x.f||fmt;
+  (x.r||[]).forEach((v,c)=>{if(c>=n||v==null||v==='')return;let w;
+    if(typeof v==='number'){const e=String(Math.trunc(Math.abs(v))).length,g=Math.floor((e-1)/3);w=e+g+(f[c]==='m'?5:f[c]==='u'?7:f[c]==='n'?3:0)+(v<0?1:0)+1}
+    else if(x.k==='cab'){const t=String(v),p=t.split(' ');w=Math.max(...p.map(s=>s.length),Math.ceil(t.length/2))+2}
+    else w=String(v).length+2;
+    W[c]=Math.max(W[c],Math.min(52,w))})});return W.map(w=>({wch:Math.round(w*1.08)+1}))}
+function hojaX(X,wb,nom,tit,mes,cab,fmt,filas,extra=[]){const n=cab.length;
+  const R=[{k:'tit',r:[tit]},{k:'subt',r:['Del Gruppo S.R.L. · Cierre de '+mesTxt(mes)+' · montos en pesos']},{k:'',r:[]},{k:'cab',r:cab},
+    ...(filas.length?filas.map((r,i)=>({k:i%2?'zeb':'dat',r})):[{k:'vac',r:['Sin movimientos en el mes']}]),...extra.map(e=>Array.isArray(e)?(e.length?{k:'dat',r:e}:{k:'',r:[]}):e)];
+  const ws=X.utils.aoa_to_sheet(R.map(x=>x.r));pintar(X,ws,R,n,fmt);ws['!cols']=anchos(R,n,fmt);
+  if(filas.length)ws['!autofilter']={ref:X.utils.encode_range({s:{r:3,c:0},e:{r:3+filas.length,c:n-1}})};
+  X.utils.book_append_sheet(wb,ws,nom);return ws}
+/* hoja de texto (ej. LÉAME): R = [{k:'tit'|'subt'|'sec'|'dat'|'nota'|'', r:[a,b]}] */
+function hojaTexto(X,wb,nom,R,W=[28,110]){const ws=X.utils.aoa_to_sheet(R.map(x=>x.r));
+  R.forEach((x,i)=>{for(let c=0;c<2;c++){const a=X.utils.encode_cell({r:i,c}),cl=ws[a];if(!cl)continue;
+    cl.s={font:x.k==='tit'?fnt({sz:16,bold:true}):x.k==='sec'?fnt({bold:true,sz:11,color:{rgb:XC.bor}}):x.k==='subt'||x.k==='nota'?fnt({color:{rgb:XC.soft},italic:x.k==='nota'}):fnt({bold:c===0&&x.r.length>1}),alignment:{vertical:'top',wrapText:c===1}};
+    if(x.k==='sec')cl.s.border={bottom:bdr(XC.bor)}}});
+  ws['!rows']=R.map(x=>({hpt:x.k==='tit'?28:x.k==='sec'?24:17}));ws['!cols']=W.map(w=>({wch:w}));X.utils.book_append_sheet(wb,ws,nom);return ws}
+function libro(X,D,adj){const wb=X.utils.book_new(),sum=(L,k)=>r2(L.reduce((a,x)=>a+(+x[k]||0),0)),mes=D.mes;
+  const grupo=(L,k,cols,suf='')=>{const G={};L.forEach(x=>{const g=x[k]||'(sin dato)';G[g]=G[g]||Object.fromEntries(cols.map(c=>[c,0]));cols.forEach(c=>G[g][c]+=+x[c]||0)});return Object.entries(G).map(([g,v])=>[g+suf,...cols.map(c=>r2(v[c]))])};
+  const F4=['t','m','m','m'],T=(r,f)=>({k:'tot',r,f}),SB=r=>({k:'sub',r}),SC=t=>({k:'sec',r:[t]}),G4=L=>L.map(r=>({k:'dat',r,f:F4}));
   /* 1 */
-  hoja('1 Ventas',['Fecha','Tipo','Punto de venta','Número','CAE','Cliente','CUIT / DNI','Condición IVA','Neto','IVA','Total','Pedido','Canal','Medio de pago','Provincia comprador','Provincia entrega'],
+  const f1=['d','t','i','i','t','t','t','t','m','m','m','i','t','t','t','t'];
+  hojaX(X,wb,'1 Ventas','Ventas: facturas emitidas',mes,['Fecha','Tipo','Punto de venta','Número','CAE','Cliente','CUIT / DNI','Condición IVA','Neto','IVA','Total','Pedido','Canal','Medio de pago','Provincia comprador','Provincia entrega'],f1,
     D.Fm.map(f=>[f.fecha,f.tipo,f.pv,f.num,f.cae,f.cli,f.doc,f.cond,f.neto,f.iva,f.total,f.ped,f.canal,f.medio,f.prov,f.provE]),
-    [[],['TOTAL','','','','','','','',sum(D.Fm,'neto'),sum(D.Fm,'iva'),sum(D.Fm,'total')],[],['Por tipo de comprobante','Neto','IVA','Total'],...grupo(D.Fm,'tipo',['neto','iva','total']),[],['Por alícuota de IVA (%)','Neto','IVA','Total'],...grupo(D.Fm,'alic',['neto','iva','total']),[],['Por provincia del comprador','Neto','IVA','Total'],...grupo(D.Fm,'prov',['neto','iva','total'])]);
+    [T(['TOTAL','','','','','','','',sum(D.Fm,'neto'),sum(D.Fm,'iva'),sum(D.Fm,'total')]),[],SC('Totales agrupados'),SB(['Por tipo de comprobante','Neto','IVA','Total']),...G4(grupo(D.Fm,'tipo',['neto','iva','total'])),[],SB(['Por alícuota de IVA','Neto','IVA','Total']),...G4(grupo(D.Fm,'alic',['neto','iva','total'],'%')),[],SB(['Por provincia del comprador','Neto','IVA','Total']),...G4(grupo(D.Fm,'prov',['neto','iva','total']))]);
   /* 2 */
-  const cc=['bruto','comision','iva_comision','costo_cuotas','ret_iibb','ret_iva','ret_gan','neto'];
-  hoja('2 Cobros',['Fecha','Pedido','Medio','Cuotas','Bruto','Comisión','IVA de la comisión','Costo de las cuotas','Retención IIBB','Retención IVA','Retención Ganancias','Neto acreditado','Fecha de acreditación','Cruza con pedido','Origen'],
+  const cc=['bruto','comision','iva_comision','costo_cuotas','ret_iibb','ret_iva','ret_gan','neto'],f2=['d','i','t','i','m','m','m','m','m','m','m','m','d','t','t'];
+  hojaX(X,wb,'2 Cobros','Cobros: Nave, Mercado Pago y transferencias',mes,['Fecha','Pedido','Medio','Cuotas','Bruto','Comisión','IVA de la comisión','Costo de las cuotas','Retención IIBB','Retención IVA','Retención Ganancias','Neto acreditado','Fecha de acreditación','Cruza con pedido','Origen'],f2,
     D.Cm.map(c=>[dmy(c.fecha),c.order_id||'',c.medio,c.cuotas||1,...cc.map(k=>r2(c[k])),dmy(c.fecha_acred),c.cruza===false?'NO':'sí',c.origen||'']),
-    [[],['TOTAL','','','',...cc.map(k=>sum(D.Cm,k))]]);
+    [T(['TOTAL','','','',...cc.map(k=>sum(D.Cm,k))])]);
   /* 3 */
+  const f3=['d','t','t','t','t','t','t','m','m','m','m','t','t','t'];
   const gr=D.Gm.map(g=>[g.tipo==='unico'?dmy(g.fecha):'Fijo del mes',g.proveedor||'',g.cuit||'',g.comp_tipo||'',g.comp_numero||'',g.concepto||g.categoria||'',g.descripcion||'',g.neto!=null?r2(g.neto):'',g.iva!=null?r2(g.iva):'',g.percepciones!=null?r2(g.percepciones):'',r2(g.monto),g.pagada?'sí':'no',g.provincia||'',g.pdf_path?'sí':'FALTA']);
-  hoja('3 Compras y gastos',['Fecha','Proveedor','CUIT','Tipo','Número','Concepto','Detalle','Neto','IVA','Percepciones','Total','Pagada','Provincia del servicio','PDF'],gr,[[],['TOTAL','','','','','','',sum(D.Gm,'neto'),sum(D.Gm,'iva'),sum(D.Gm,'percepciones'),sum(D.Gm,'monto')]]);
+  hojaX(X,wb,'3 Compras y gastos','Compras y gastos',mes,['Fecha','Proveedor','CUIT','Tipo','Número','Concepto','Detalle','Neto','IVA','Percepciones','Total','Pagada','Provincia del servicio','PDF'],f3,gr,[T(['TOTAL','','','','','','',sum(D.Gm,'neto'),sum(D.Gm,'iva'),sum(D.Gm,'percepciones'),sum(D.Gm,'monto')])]);
   /* 4 */
-  const ac=['valor_aduana','derechos','tasa_est','iva','percep_iva','percep_gan','percep_iibb','despachante','flete','seguro','puerto'];
-  hoja('4 Importaciones',['Despacho','Fecha de oficialización','Contenedor','Valor en aduana','Derechos','Tasa estadística','IVA','Percepción IVA','Percepción Ganancias','Percepción IIBB','Despachante','Flete','Seguro','Gastos de puerto','PDF'],
+  const ac=['valor_aduana','derechos','tasa_est','iva','percep_iva','percep_gan','percep_iibb','despachante','flete','seguro','puerto'],f4=['t','d','t',...ac.map(()=>'m'),'t'],fp=['d','t','u','n','m','t','t'];
+  hojaX(X,wb,'4 Importaciones','Importaciones: despachos de aduana',mes,['Despacho','Fecha de oficialización','Contenedor','Valor en aduana','Derechos','Tasa estadística','IVA','Percepción IVA','Percepción Ganancias','Percepción IIBB','Despachante','Flete','Seguro','Gastos de puerto','PDF'],f4,
     D.Am.map(a=>[a.numero||'',dmy(a.fecha),D.PED[a.pedido_id]||'',...ac.map(k=>r2(a[k])),(a.pdfs||[]).length?'sí':'FALTA']),
-    [[],['TOTAL','','',...ac.map(k=>sum(D.Am,k))],[],['PAGOS AL EXTERIOR'],['Fecha','Proveedor','Monto USD','Tipo de cambio','Pesos','Banco','Contenedor'],...D.Pm.map(p=>[dmy(p.fecha),p.proveedor||'',r2(p.usd),p.tc?r2(p.tc):'',p.tc?r2(p.usd*p.tc):'',p.banco||'',D.PED[p.pedido_id]||''])]);
+    [T(['TOTAL','','',...ac.map(k=>sum(D.Am,k))]),[],SC('Pagos al exterior'),{k:'sub',r:['Fecha','Proveedor','Monto USD','Tipo de cambio','Pesos','Banco','Contenedor'],f:fp},
+     ...D.Pm.map(p=>({k:'dat',f:fp,r:[dmy(p.fecha),p.proveedor||'',r2(p.usd),p.tc?r2(p.tc):'',p.tc?r2(p.usd*p.tc):'',p.banco||'',D.PED[p.pedido_id]||'']})),
+     ...(D.Pm.length?[T(['TOTAL','',sum(D.Pm,'usd'),'',r2(D.Pm.reduce((a,p)=>a+(p.tc?p.usd*p.tc:0),0))],fp)]:[{k:'vac',r:['Sin pagos al exterior en el mes']}])]);
   /* 5 */
-  const sc=['ini','ing','ven','dev','aj','fin'];
-  hoja('5 Stock',['SKU','Producto','Iniciales','Ingresos','Ventas','Devoluciones','Ajustes','Finales','Costo unitario puesto en depósito','Valor al costo'],D.St.map(s=>[s.sku,s.desc,...sc.map(k=>s[k]),s.cu??'',s.val??'']),[[],['TOTAL','',...sc.map(k=>D.St.reduce((a,s)=>a+s[k],0)),'',sum(D.St,'val')]]);
-  if(D.mes.slice(5,7)==='07')hoja('Inventario 31-07',['SKU','Producto','Unidades','Costo unitario','Valor al costo'],D.St.filter(s=>s.fin).map(s=>[s.sku,s.desc,s.fin,s.cu??'',s.val??'']),[[],['TOTAL','',D.St.reduce((a,s)=>a+s.fin,0),'',sum(D.St,'val')]]);
+  const sc=['ini','ing','ven','dev','aj','fin'],f5=['t','t','i','i','i','i','i','i','m','m'];
+  hojaX(X,wb,'5 Stock','Stock: movimiento por SKU',mes,['SKU','Producto','Iniciales','Ingresos','Ventas','Devoluciones','Ajustes','Finales','Costo unitario puesto en depósito','Valor al costo'],f5,D.St.map(s=>[s.sku,s.desc,...sc.map(k=>s[k]),s.cu??'',s.val??'']),[T(['TOTAL','',...sc.map(k=>D.St.reduce((a,s)=>a+s[k],0)),'',sum(D.St,'val')])]);
+  if(mes.slice(5,7)==='07')hojaX(X,wb,'Inventario 31-07','Inventario al 31 de julio',mes,['SKU','Producto','Unidades','Costo unitario','Valor al costo'],['t','t','i','m','m'],D.St.filter(s=>s.fin).map(s=>[s.sku,s.desc,s.fin,s.cu??'',s.val??'']),[T(['TOTAL','',D.St.reduce((a,s)=>a+s.fin,0),'',sum(D.St,'val')])]);
   /* 6 */
   const R=(F,C,G,A)=>({vn:sum(F,'neto'),iv:sum(F,'iva'),ivc:sum(G,'iva'),ivi:sum(A,'iva'),piv:sum(A,'percep_iva'),pg:sum(A,'percep_gan'),pib:sum(A,'percep_iibb'),pc:sum(G,'percepciones'),ri:sum(C,'ret_iibb'),rv:sum(C,'ret_iva'),rg:sum(C,'ret_gan')});
   const m=R(D.Fm,D.Cm,D.Gm,D.Am),e=R(D.Fe,D.Ce,D.Ge,D.Ae);
-  const fil=[['Ventas netas',m.vn,e.vn],['IVA de ventas (débito)',m.iv,e.iv],['IVA de compras y gastos (crédito)',m.ivc,e.ivc],['IVA de importación (crédito)',m.ivi,e.ivi],['Percepción de IVA en aduana',m.piv,e.piv],['Posición de IVA estimada (débito − créditos − percepciones)',r2(m.iv-m.ivc-m.ivi-m.piv),r2(e.iv-e.ivc-e.ivi-e.piv)],[],
-    ['RETENCIONES Y PERCEPCIONES SUFRIDAS'],['Retenciones de IIBB en cobros',m.ri,e.ri],['Retenciones de IVA en cobros',m.rv,e.rv],['Retenciones de Ganancias en cobros',m.rg,e.rg],['Percepciones en facturas de compras',m.pc,e.pc],['Percepción de Ganancias en aduana',m.pg,e.pg],['Percepción de IIBB en aduana',m.pib,e.pib]];
   const pv=(L,k,v)=>{const o={};L.forEach(x=>{const g=x[k]||'(sin dato)';o[g]=(o[g]||0)+(+x[v]||0)});return o};
   const vm=pv(D.Fm,'prov','neto'),ve=pv(D.Fe,'prov','neto'),gm=pv(D.Gm,'provincia','neto'),ge=pv(D.Ge,'provincia','neto');
-  hoja('6 Resumen',['Concepto',mesTxt(D.mes),'Acumulado del ejercicio ('+dmy(D.e0)+' a '+dmy(D.d1)+')'],fil,
-    [[],['VENTAS NETAS POR PROVINCIA'],...[...new Set([...Object.keys(vm),...Object.keys(ve)])].map(p=>[p,r2(vm[p]||0),r2(ve[p]||0)]),[],['GASTOS NETOS POR PROVINCIA'],...[...new Set([...Object.keys(gm),...Object.keys(ge)])].map(p=>[p,r2(gm[p]||0),r2(ge[p]||0)]),[],['Montos en pesos. Del Gruppo S.R.L. Generado por el panel de FORMA Concept el '+new Date().toLocaleDateString('es-AR')+'.']]);
+  const prov=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].map(p=>[p,r2(a[p]||0),r2(b[p]||0)]);
+  hojaX(X,wb,'6 Resumen','Resumen del mes',mes,['Concepto',mesTxt(mes),'Acumulado del ejercicio ('+dmy(D.e0)+' a '+dmy(D.d1)+')'],['t','m','m'],
+    [['Ventas netas',m.vn,e.vn],['IVA de ventas (débito)',m.iv,e.iv],['IVA de compras y gastos (crédito)',m.ivc,e.ivc],['IVA de importación (crédito)',m.ivi,e.ivi],['Percepción de IVA en aduana',m.piv,e.piv]],
+    [T(['Posición de IVA estimada (débito − créditos − percepciones)',r2(m.iv-m.ivc-m.ivi-m.piv),r2(e.iv-e.ivc-e.ivi-e.piv)]),[],
+     SC('Retenciones y percepciones sufridas'),['Retenciones de IIBB en cobros',m.ri,e.ri],['Retenciones de IVA en cobros',m.rv,e.rv],['Retenciones de Ganancias en cobros',m.rg,e.rg],['Percepciones en facturas de compras',m.pc,e.pc],['Percepción de Ganancias en aduana',m.pg,e.pg],['Percepción de IIBB en aduana',m.pib,e.pib],[],
+     SC('Ventas netas por provincia'),...prov(vm,ve),[],SC('Gastos netos por provincia'),...prov(gm,ge),[],{k:'nota',r:['Generado por el panel de FORMA Concept el '+new Date().toLocaleDateString('es-AR')+'.']}]);
   /* 7 */
-  hoja('7 Falta adjuntar',['Qué','¿Ya está?','Archivo'],adj.map(a=>[a.t,a.ok?'✓ sí':'falta',a.path?a.path.split('/').pop():'']));
+  hojaX(X,wb,'7 Falta adjuntar','Falta adjuntar',mes,['Qué','¿Ya está?','Archivo'],['t','t','t'],adj.map(a=>[a.t,a.ok?'✓ sí':'falta',a.path?a.path.split('/').pop():'']));
   return wb}
+window.__cierre={XL:()=>XL(),datos:m=>datos(m),faltan:(D,p)=>faltan(D,p),libro:(X,D,a)=>libro(X,D,a),hojaTexto:(...a)=>hojaTexto(...a)};
 
 /* ---------- generar ---------- */
 async function generar(mes,silencioso){const {data:prev}=await sb.from('cierres').select('*').eq('mes',mes).maybeSingle();
