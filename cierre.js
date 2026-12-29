@@ -90,6 +90,7 @@ function pintar(X,ws,R,n,fmt){const M=ws['!merges']=ws['!merges']||[],H=ws['!row
     for(let c=0;c<n;c++){const a=X.utils.encode_cell({r:i,c});let cl=ws[a];if(!cl){if(!x.k)continue;cl=ws[a]={t:'s',v:''}}
       const num=cl.t==='n',ft=f[c]||'t',s={font:fnt(),alignment:{vertical:'center',horizontal:num?'right':ft==='d'?'center':'left'}};
       if(num&&FM[ft]){s.numFmt=FM[ft];cl.z=FM[ft]}
+      if(una||(c===0&&(x.k==='tot'||x.k==='sub')))s.alignment.horizontal='left';
       if(x.k==='tit')s.font=fnt({sz:16,bold:true});
       else if(x.k==='subt')s.font=fnt({color:{rgb:XC.soft}});
       else if(x.k==='nota')s.font=fnt({italic:true,color:{rgb:XC.soft},sz:9});
@@ -106,7 +107,7 @@ function pintar(X,ws,R,n,fmt){const M=ws['!merges']=ws['!merges']||[],H=ws['!row
 function anchos(R,n,fmt){const W=Array(n).fill(8);R.forEach(x=>{if(['tit','subt','sec','nota','vac'].includes(x.k))return;const f=x.f||fmt;
   (x.r||[]).forEach((v,c)=>{if(c>=n||v==null||v==='')return;let w;
     if(typeof v==='number'){const e=String(Math.trunc(Math.abs(v))).length,g=Math.floor((e-1)/3);w=e+g+(f[c]==='m'?5:f[c]==='u'?7:f[c]==='n'?3:0)+(v<0?1:0)+1}
-    else if(x.k==='cab'){const t=String(v),p=t.split(' ');w=Math.max(...p.map(s=>s.length),Math.ceil(t.length/2))+2}
+    else if(x.k==='cab'){const t=String(v),p=t.split(' ');w=Math.max(...p.map(s=>s.length),Math.ceil(t.length/2))+5}
     else w=String(v).length+2;
     W[c]=Math.max(W[c],Math.min(52,w))})});return W.map(w=>({wch:Math.round(w*1.08)+1}))}
 function hojaX(X,wb,nom,tit,mes,cab,fmt,filas,extra=[]){const n=cab.length;
